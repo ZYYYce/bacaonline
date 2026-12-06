@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasbor · Admin Pustaka Purnama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --latar: #faf9f6;
+            --permukaan: #fffefa;
+            --teks: #2c2c2c;
+            --redup: #625c55;
+            --aksen: #7a5d4a;
+            --hover: #5e4739;
+            --lembut: #b7a089;
+            --garis: #e0dcd3;
+            --galat: #8a3027;
+            --samping: #302b28;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background: var(--latar);
+            color: var(--teks);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.55;
+        }
+
+        a, button, label[for] { cursor: pointer; }
+        button { font: inherit; }
+        button:disabled { cursor: not-allowed; }
+
+        :focus-visible {
+            outline: 3px solid var(--lembut);
+            outline-offset: 3px;
+        }
+
+        .prototype-banner {
+            position: sticky;
+            z-index: 50;
+            top: 0;
+            padding: 9px 16px;
+            background: #2c2c2c;
+            color: #faf9f6;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 248px minmax(0, 1fr);
+            min-height: calc(100vh - 38px);
+        }
+
+        .admin-sidebar {
+            display: flex;
+            flex-direction: column;
+            min-height: 100%;
+            padding: 24px 16px;
+            background: var(--samping);
+            color: #faf9f6;
+        }
+
+        .sidebar-brand {
+            margin: 0 10px 28px;
+            color: #faf9f6;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 25px;
+            font-weight: 600;
+            line-height: 1.1;
+        }
+
+        .sidebar-brand span {
+            display: block;
+            margin-top: 5px;
+            color: #d7c6b5;
+            font-family: 'Inter', sans-serif;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+        }
+
+        .admin-nav {
+            display: grid;
+            gap: 5px;
+        }
+
+        .admin-nav a,
+        .admin-nav button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 12px;
+            border: 0;
+            background: transparent;
+            color: #f5eee7;
+            font-size: 13px;
+            text-align: left;
+            text-decoration: none;
+        }
+
+        .admin-nav a:hover,
+        .admin-nav button:hover { background: #453b35; }
+
+        .admin-nav a:active,
+        .admin-nav button:active { background: #55463c; }
+
+        .admin-nav a[aria-current="page"] {
+            background: var(--hover);
+            color: #fff;
+        }
+
+        .nav-separator {
+            height: 1px;
+            margin: 12px 8px;
+            background: #66584d;
+        }
+
+        .sidebar-spacer { flex: 1; min-height: 30px; }
+
+        .sidebar-close { display: none !important; }
+        .sidebar-scrim { display: none; }
+
+        .admin-main {
+            min-width: 0;
+            padding: 0 clamp(18px, 4vw, 48px) 48px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 74px;
+            border-bottom: 1px solid var(--garis);
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 30px;
+            font-weight: 600;
+        }
+
+        .topbar-user {
+            color: var(--redup);
+            font-size: 12px;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 44px;
+            height: 44px;
+            border: 1px solid var(--garis);
+            background: var(--permukaan);
+            color: var(--aksen);
+        }
+
+        .content-wrap {
+            width: min(100%, 1120px);
+            margin: 0 auto;
+            padding-top: 28px;
+        }
+
+        .page-intro {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .page-intro h2 {
+            margin: 0 0 4px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 31px;
+            font-weight: 600;
+        }
+
+        .page-intro p,
+        .data-note {
+            margin: 0;
+            color: var(--redup);
+            font-size: 12px;
+        }
+
+        .data-note {
+            margin-bottom: 20px;
+            padding: 10px 12px;
+            border-left: 3px solid var(--lembut);
+            background: #f2eee7;
+        }
+
+        .loading-state { margin: 20px 0; color: var(--redup); font-size: 13px; }
+
+        .primary-link,
+        .primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 46px;
+            padding: 10px 16px;
+            border: 1px solid var(--aksen);
+            background: var(--aksen);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .primary-link:hover,
+        .primary-button:hover { border-color: var(--hover); background: var(--hover); }
+
+        .primary-link:active,
+        .primary-button:active { background: #4a382d; }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .summary-card {
+            min-height: 124px;
+            padding: 18px;
+            border: 1px solid var(--garis);
+            background: var(--permukaan);
+        }
+
+        .summary-card span {
+            display: block;
+            min-height: 38px;
+            color: var(--redup);
+            font-size: 12px;
+        }
+
+        .summary-card strong {
+            display: block;
+            margin-top: 6px;
+            color: var(--aksen);
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 37px;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 34px 0 12px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 26px;
+            font-weight: 600;
+        }
+
+        .section-heading a {
+            color: var(--aksen);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .recent-list {
+            display: grid;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .recent-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 70px;
+            padding: 12px 16px;
+            border: 1px solid var(--garis);
+            background: var(--permukaan);
+        }
+
+        .recent-item a {
+            overflow: hidden;
+            color: var(--teks);
+            font-size: 13px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            text-decoration: none;
+        }
+
+        .recent-item a:hover { color: var(--aksen-hover); }
+
+        .recent-item span {
+            flex: 0 0 auto;
+            color: var(--redup);
+            font-size: 11px;
+            text-align: right;
+        }
+
+        .empty-note {
+            padding: 18px;
+            border: 1px solid var(--garis);
+            color: var(--redup);
+            font-size: 13px;
+        }
+
+        .storage-error {
+            padding: 14px;
+            border: 1px solid #c7867d;
+            background: #fff4f1;
+            color: var(--galat);
+            font-size: 13px;
+        }
+
+        .access-panel {
+            width: min(100% - 32px, 560px);
+            margin: 12vh auto;
+            padding: clamp(24px, 5vw, 40px);
+            border: 1px solid var(--garis);
+            background: var(--permukaan);
+        }
+
+        .access-panel h1 {
+            margin: 0 0 8px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 36px;
+        }
+
+        .access-panel p { margin: 0 0 20px; color: var(--redup); font-size: 14px; }
+
+        .admin-footer {
+            grid-column: 2;
+            padding: 18px 16px 26px;
+            border-top: 1px solid var(--garis);
+            color: var(--redup);
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .menu-toggle:focus-visible,
+        .sidebar-close:focus-visible { outline-color: #e8c7a6; }
+
+        @media (max-width: 950px) {
+            .admin-layout { grid-template-columns: 210px minmax(0, 1fr); }
+            .admin-sidebar { padding-right: 12px; padding-left: 12px; }
+            .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 720px) {
+            .admin-layout { display: block; }
+            .admin-sidebar {
+                display: none;
+                position: fixed;
+                z-index: 42;
+                inset: 0 auto 0 0;
+                width: min(300px, 86vw);
+                min-height: 100vh;
+                padding-top: 16px;
+                box-shadow: 12px 0 30px rgb(34 27 22 / 20%);
+            }
+
+            .admin-sidebar.is-open { display: flex; }
+
+            .sidebar-close {
+                display: inline-flex !important;
+                align-items: center;
+                justify-content: flex-end;
+                min-height: 44px;
+                margin: 0 6px 12px 0;
+                border: 0;
+                background: transparent;
+                color: #faf9f6;
+                font-size: 13px;
+            }
+
+            .sidebar-scrim:not([hidden]) {
+                display: block;
+                position: fixed;
+                z-index: 41;
+                inset: 0;
+                width: 100%;
+                border: 0;
+                background: rgb(25 21 18 / 48%);
+            }
+
+            .admin-main { padding: 0 16px 36px; }
+            .topbar { justify-content: flex-start; min-height: 66px; }
+            .menu-toggle { display: inline-grid; flex: 0 0 auto; place-items: center; }
+            .topbar h1 { font-size: 27px; }
+            .topbar-user { margin-left: auto; }
+            .content-wrap { padding-top: 20px; }
+            .page-intro { align-items: flex-start; flex-direction: column; }
+            .admin-footer { padding-right: 16px; padding-left: 16px; }
+        }
+
+        @media (max-width: 480px) {
+            .prototype-banner { padding: 9px 12px; font-size: 11px; }
+            .summary-grid { gap: 9px; }
+            .summary-card { min-height: 112px; padding: 14px; }
+            .summary-card span { font-size: 11px; }
+            .summary-card strong { font-size: 33px; }
+            .recent-item { align-items: flex-start; flex-direction: column; gap: 5px; }
+            .recent-item span { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Keamanan sungguhan harus berada di sisi server: sesi PHP, pemeriksaan peran di setiap halaman admin, hash kata sandi dengan password_hash, dan token CSRF pada setiap form. Pemeriksaan JavaScript ini hanya simulasi dan tidak memberi keamanan apa pun. -->
+    <div class="prototype-banner">Mode prototipe: tidak ada autentikasi sungguhan; data hanya tersimpan di browser ini.</div>
+    <section class="access-panel" id="accessPanel" aria-labelledby="accessHeading">
+        <h1 id="accessHeading">Akses khusus admin</h1>
+        <p id="accessMessage">Masuk dengan sesi demo untuk membuka dasbor.</p>
+        <a class="primary-link" href="masuk.html">Masuk admin</a>
+        <a class="site-link" href="../index.html">Lihat situs</a>
+    </section>
+
+    <div class="admin-layout" id="adminLayout" hidden>
+        <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="Tutup menu admin" hidden></button>
+        <aside class="admin-sidebar" id="adminSidebar" aria-label="Navigasi admin">
+            <button class="sidebar-close" id="closeMenu" type="button" aria-label="Tutup navigasi">Tutup menu</button>
+            <p class="sidebar-brand">Pustaka Purnama<span>PANEL ADMIN</span></p>
+            <nav class="admin-nav">
+                <a href="index.html" aria-current="page"><i class="fas fa-th-large" aria-hidden="true"></i> Dasbor</a>
+                <a href="buku.html"><i class="fas fa-book" aria-hidden="true"></i> Buku</a>
+                <a href="buku-form.html"><i class="fas fa-plus" aria-hidden="true"></i> Tambah buku</a>
+                <div class="nav-separator"></div>
+                <a href="../index.html"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Lihat situs</a>
+                <button id="logoutButton" type="button"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> Keluar</button>
+            </nav>
+            <div class="sidebar-spacer"></div>
+        </aside>
+        <main class="admin-main">
+            <header class="topbar">
+                <button class="menu-toggle" id="openMenu" type="button" aria-label="Buka menu admin" aria-controls="adminSidebar" aria-expanded="false">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+                <h1>Dasbor</h1>
+                <span class="topbar-user" id="adminName"></span>
+            </header>
+            <div class="content-wrap">
+                <section class="page-intro">
+                    <div>
+                        <h2>Ringkasan katalog</h2>
+                        <p>Pengelolaan buku hanya dilakukan oleh admin.</p>
+                    </div>
+                    <a class="primary-link" href="buku-form.html"><i class="fas fa-plus" aria-hidden="true"></i> Tambah buku</a>
+                </section>
+                <p class="data-note">Data ini adalah salinan prototipe di browser. Perubahan di panel admin tidak memengaruhi situs publik.</p>
+                <p class="storage-error" id="storageError" role="alert" hidden></p>
+                <p class="loading-state" id="dashboardLoading" role="status">Memuat ringkasan katalog...</p>
+                <section id="dashboardContent" aria-label="Ringkasan buku" hidden>
+                    <div class="summary-grid">
+                        <article class="summary-card"><span>Total buku</span><strong id="totalBooks">0</strong></article>
+                        <article class="summary-card"><span>Buku terbit</span><strong id="publishedBooks">0</strong></article>
+                        <article class="summary-card"><span>Buku draf</span><strong id="draftBooks">0</strong></article>
+                        <article class="summary-card"><span>Akses anggota</span><strong id="memberBooks">0</strong></article>
+                    </div>
+                    <div class="section-heading">
+                        <h2>Terakhir diubah</h2>
+                        <a href="buku.html">Lihat semua buku</a>
+                    </div>
+                    <ul class="recent-list" id="recentBooks"></ul>
+                    <p class="empty-note" id="recentEmpty" hidden>Belum ada buku di katalog. Tambahkan buku pertama untuk memulai.</p>
+                </section>
+            </div>
+        </main>
+        <footer class="admin-footer">Panel admin prototipe · Pustaka Purnama</footer>
+    </div>
+    <script>
+        const ADMIN_SESSION_KEY = 'pp_admin';
+        const ADMIN_BOOKS_KEY = 'pp_admin_books';
+        // Data sementara yang akan diganti query database. Sumbernya adalah BOOKS di buku.html.
+        const BOOKS = [
+            { id: 'laut-bercerita', title: 'Laut Bercerita', author: 'Leila S. Chudori', year: '1998', rating: '4.8', genre: 'Fiksi Sejarah', pages: '342', synopsis: 'Novel sejarah Leila S. Chudori ini mengisahkan perjuangan intelektual di era Orde Baru. Melalui kisah Mai dan teman-temannya, buku ini mengeksplorasi tema pengkhianatan, cinta, dan pencarian jati diri di tengah tekanan politik.', quote: "'Kita harus berani memilih, meski pilihan itu menyakitkan.'", coverClass: 'cover-1', icon: 'fas fa-feather' },
+            { id: 'ronggeng-dukuh-paruk', title: 'Ronggeng Dukuh Paruk', author: 'Ahmad Tohari', year: '1982', rating: '4.9', genre: 'Fiksi Desa', pages: '306', synopsis: 'Kisah tragis Srintil, penari ronggeng di Dukuh Paruk, yang menjadi simbol kebebasan di tengah kemiskinan dan tradisi desa. Novel trilogi ini menggambarkan konflik antara hasrat individu dan norma sosial masyarakat Jawa.', quote: "'Ronggeng bukan hanya tarian, tapi juga pemberontakan.'", coverClass: 'cover-2', icon: 'fas fa-tree' },
+            { id: 'pulang', title: 'Pulang', author: 'Tere Liye', year: '2015', rating: '4.7', genre: 'Fiksi Keluarga', pages: '512', synopsis: "Dimas Suryo, seorang penggiat seni dari Indonesia yang terdampar di Belanda selama 22 tahun, berjuang untuk pulang ke tanah air. Novel ini mengisahkan perjuangan keluarga, pengorbanan, dan makna 'pulang' bagi diaspora.", quote: "'Pulang bukan hanya soal tempat, tapi hati.'", coverClass: 'cover-3', icon: 'fas fa-mountain' },
+            { id: 'cantik-itu-luka', title: 'Cantik Itu Luka', author: 'Eka Kurniawan', year: '2002', rating: '4.6', genre: 'Magis Realisme', pages: '500', synopsis: 'Novel magis Eka Kurniawan mengisahkan sejarah keluarga dan bangsa Indonesia melalui tiga generasi perempuan. Dari masa penjajahan Jepang hingga era Soeharto, cerita penuh kekerasan, cinta, dan mistisisme Jawa.', quote: "'Cantik itu luka, karena selalu ada yang ingin melukainya.'", coverClass: 'cover-4', icon: 'fas fa-crown' },
+            { id: 'bumi-manusia', title: 'Bumi Manusia', author: 'Pramoedya Ananta Toer', year: '1980', rating: '4.9', genre: 'Sastra Kolonial', pages: '268', synopsis: 'Buku pertama Tetralogi Buru ini mengisahkan Minke, pemuda Jawa cerdas yang terdidik di sekolah Belanda. Melalui kisah cintanya dengan Annelies, Pramoedya menggambarkan kesadaran nasionalisme dan perjuangan melawan kolonialisme.', quote: "'Manusia Indonesia harus bangkit dari tanah dan budayanya sendiri.'", coverClass: 'cover-5', icon: 'fas fa-cloud-sun' },
+            { id: 'gadis-kretek', title: 'Gadis Kretek', author: 'Ratih Kumala', year: '2012', rating: '4.5', genre: 'Biografi Fiksi', pages: '384', synopsis: 'Novel sejarah modern tentang SoeKARNO, pendiri Djarum, dari anak pedagang rokok kretek hingga pengusaha sukses. Kisah cinta, ambisi, dan industri kretek di Kudus tahun 1960an.', quote: "'Dari asap kretek lahir mimpi besar.'", coverClass: 'cover-6', icon: 'fas fa-compass' },
+            { id: 'perahu-kertas', title: 'Perahu Kertas', author: 'Dee Lestari', year: '2009', rating: '4.7', genre: 'Romansa', pages: '448', synopsis: 'Dee Lestari menyajikan kisah cinta Kugy dan Keenan yang terhubung melalui lagu dan buku anak. Novel romansa ini juga mengeksplorasi passion menulis, bermusik, dan bagaimana seni menyatukan jiwa-jiwa yang berbeda.', quote: "'Cinta sejati ditemukan di tempat yang tak terduga.'", coverClass: 'cover-7', icon: 'fas fa-water' },
+            { id: 'laskar-pelangi', title: 'Laskar Pelangi', author: 'Andrea Hirata', year: '2005', rating: '4.9', genre: 'Semi-Autobiografi', pages: '508', synopsis: 'Ikal dan teman-temannya berjuang mengejar mimpi di Belitung miskin. Kisah nyata tentang persahabatan, guru Lintang yang berjalan kaki 25km sekolah, dan semangat belajar anak desa yang menginspirasi jutaan pembaca.', quote: "'Kegagalan hanyalah awal dari kisah sukses.'", coverClass: 'cover-8', icon: 'fas fa-moon' },
+            { id: 'sang-pemimpi', title: 'Sang Pemimpi', author: 'Andrea Hirata', year: '', rating: '4.7', genre: 'Biografi', pages: '', synopsis: '', quote: '', coverClass: 'cover-7', icon: 'fas fa-user' },
+            { id: 'filosofi-teras', title: 'Filosofi Teras', author: 'Henry Manampiring', year: '', rating: '4.9', genre: 'Filsafat', pages: '', synopsis: '', quote: '', coverClass: 'cover-8', icon: 'fas fa-brain' },
+            { id: 'cosmos', title: 'Cosmos', author: 'Carl Sagan', year: '', rating: '4.9', genre: 'Sains', pages: '', synopsis: '', quote: '', coverClass: 'cover-9', icon: 'fas fa-flask' },
+            { id: 'negeri-5-menara', title: 'Negeri 5 Menara', author: 'A. Fuadi', year: '', rating: '', genre: '', pages: '', synopsis: '', quote: '', coverClass: 'cover-3', icon: 'fas fa-mountain' },
+            { id: 'supernova', title: 'Supernova', author: 'Dee Lestari', year: '', rating: '', genre: '', pages: '', synopsis: '', quote: '', coverClass: 'cover-4', icon: 'fas fa-compass' }
+        ];
+        const SAMPLE_CHAPTERS = [
+            'Bab 1 · Permulaan',
+            'Bab 2 · Jejak Langkah',
+            'Bab 3 · Persimpangan',
+            'Bab 4 · Di Balik Kabut',
+            'Bab 5 · Menuju Purnama'
+        ];
+
+        function createSeedBooks() {
+            return BOOKS.map(function (book) {
+                return {
+                    ...book,
+                    status: 'terbit',
+                    akses: 'gratis',
+                    bab: SAMPLE_CHAPTERS.map(function (judul) {
+                        return { judul: judul, isi: '' };
+                    }),
+                    updatedAt: ''
+                };
+            });
+        }
+
+        function readAdminSession() {
+            try {
+                const raw = localStorage.getItem(ADMIN_SESSION_KEY);
+                const session = raw ? JSON.parse(raw) : null;
+                return {
+                    session: session && session.role === 'admin' && typeof session.name === 'string' ? session : null,
+                    unavailable: false
+                };
+            } catch (error) {
+                return { session: null, unavailable: true };
+            }
+        }
+
+        function readBooks() {
+            try {
+                const raw = localStorage.getItem(ADMIN_BOOKS_KEY);
+                if (raw === null) {
+                    const seed = createSeedBooks();
+                    localStorage.setItem(ADMIN_BOOKS_KEY, JSON.stringify(seed));
+                    return seed;
+                }
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) throw new Error('Data katalog tidak berbentuk daftar.');
+                return parsed;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function closeSidebar() {
+            document.getElementById('adminSidebar').classList.remove('is-open');
+            document.getElementById('sidebarScrim').hidden = true;
+            document.getElementById('openMenu').setAttribute('aria-expanded', 'false');
+            document.getElementById('openMenu').focus();
+        }
+
+        const authState = readAdminSession();
+        const accessPanel = document.getElementById('accessPanel');
+        const accessMessage = document.getElementById('accessMessage');
+        const adminLayout = document.getElementById('adminLayout');
+
+        if (authState.session) {
+            accessPanel.hidden = true;
+            adminLayout.hidden = false;
+            document.getElementById('adminName').textContent = authState.session.name;
+
+            const books = readBooks();
+            if (books) {
+                document.getElementById('dashboardLoading').hidden = true;
+                document.getElementById('dashboardContent').hidden = false;
+                document.getElementById('totalBooks').textContent = String(books.length);
+                document.getElementById('publishedBooks').textContent = String(books.filter(book => book.status === 'terbit').length);
+                document.getElementById('draftBooks').textContent = String(books.filter(book => book.status === 'draf').length);
+                document.getElementById('memberBooks').textContent = String(books.filter(book => book.akses === 'anggota').length);
+
+                const recentBooks = document.getElementById('recentBooks');
+                const recent = books.slice().sort(function (a, b) {
+                    return (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0);
+                }).slice(0, 5);
+
+                if (recent.length === 0) {
+                    document.getElementById('recentEmpty').hidden = false;
+                } else {
+                    recent.forEach(function (book) {
+                        const item = document.createElement('li');
+                        const link = document.createElement('a');
+                        const changed = document.createElement('span');
+                        const date = book.updatedAt ? new Date(book.updatedAt) : null;
+                        item.className = 'recent-item';
+                        link.href = 'buku-form.html?id=' + encodeURIComponent(book.id);
+                        link.textContent = book.title || 'Judul belum diisi';
+                        changed.textContent = date && !Number.isNaN(date.getTime())
+                            ? 'Diubah ' + new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(date)
+                            : 'Belum diubah dalam demo';
+                        item.append(link, changed);
+                        recentBooks.append(item);
+                    });
+                }
+            } else {
+                document.getElementById('dashboardContent').hidden = true;
+                document.getElementById('dashboardLoading').hidden = true;
+                const error = document.getElementById('storageError');
+                error.textContent = 'Data buku tidak dapat dibaca dari penyimpanan browser. Muat ulang atau periksa penyimpanan situs.';
+                error.hidden = false;
+            }
+
+            const menuButton = document.getElementById('openMenu');
+            const sidebar = document.getElementById('adminSidebar');
+            const scrim = document.getElementById('sidebarScrim');
+            menuButton.addEventListener('click', function () {
+                sidebar.classList.add('is-open');
+                scrim.hidden = false;
+                menuButton.setAttribute('aria-expanded', 'true');
+                document.getElementById('closeMenu').focus();
+            });
+            document.getElementById('closeMenu').addEventListener('click', closeSidebar);
+            scrim.addEventListener('click', closeSidebar);
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && sidebar.classList.contains('is-open')) closeSidebar();
+            });
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    if (window.matchMedia('(max-width: 720px)').matches) closeSidebar();
+                });
+            });
+
+            document.getElementById('logoutButton').addEventListener('click', function () {
+                try {
+                    localStorage.removeItem(ADMIN_SESSION_KEY);
+                    window.location.href = 'masuk.html';
+                } catch (error) {
+                    const storageError = document.getElementById('storageError');
+                    storageError.textContent = 'Sesi demo tidak dapat dihapus. Periksa penyimpanan browser.';
+                    storageError.hidden = false;
+                }
+            });
+        } else {
+            if (authState.unavailable) {
+                accessMessage.textContent = 'Penyimpanan browser tidak tersedia. Sesi admin demo tidak dapat diperiksa.';
+            }
+            accessPanel.hidden = false;
+        }
+    </script>
+</body>
+</html>

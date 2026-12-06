@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk · Admin Pustaka Purnama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --latar: #faf9f6;
+            --permukaan: #fffefa;
+            --teks: #2c2c2c;
+            --teks-redup: #625c55;
+            --aksen: #7a5d4a;
+            --aksen-hover: #5e4739;
+            --garis: #e0dcd3;
+            --aksen-lembut: #b7a089;
+            --galat: #8a3027;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background: var(--latar);
+            color: var(--teks);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.55;
+        }
+
+        button, input { font: inherit; }
+        a, button, label[for] { cursor: pointer; }
+        button:disabled { cursor: not-allowed; }
+
+        :focus-visible {
+            outline: 3px solid var(--aksen-lembut);
+            outline-offset: 3px;
+        }
+
+        [hidden] { display: none !important; }
+
+        .prototype-banner {
+            position: sticky;
+            z-index: 5;
+            top: 0;
+            padding: 10px 16px;
+            background: #2c2c2c;
+            color: #faf9f6;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 22px 24px;
+        }
+
+        .brand {
+            color: var(--teks);
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 25px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .site-link {
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--aksen);
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .site-link:hover { color: var(--aksen-hover); }
+
+        .page-footer {
+            padding: 18px 16px 26px;
+            border-top: 1px solid var(--garis);
+            color: var(--teks-redup);
+            font-size: 11px;
+            text-align: center;
+        }
+
+        main {
+            display: grid;
+            min-height: calc(100vh - 112px);
+            place-items: start center;
+            padding: 50px 18px 72px;
+        }
+
+        .login-card {
+            width: min(100%, 440px);
+            padding: clamp(24px, 6vw, 42px);
+            border: 1px solid var(--garis);
+            background: var(--permukaan);
+        }
+
+        .eyebrow {
+            margin: 0 0 6px;
+            color: var(--aksen);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 38px;
+            font-weight: 600;
+            line-height: 1.05;
+        }
+
+        .intro, .demo-note {
+            color: var(--teks-redup);
+            font-size: 13px;
+        }
+
+        .intro { margin: 0 0 22px; }
+
+        .demo-note {
+            margin: 0 0 22px;
+            padding: 10px 12px;
+            border-left: 3px solid var(--aksen-lembut);
+            background: #f3efe8;
+        }
+
+        .field { margin-bottom: 17px; }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 12px;
+            border: 1px solid #9a8f83;
+            border-radius: 2px;
+            background: var(--permukaan);
+            color: var(--teks);
+        }
+
+        input[aria-invalid="true"] { border-color: var(--galat); }
+
+        .field-error {
+            display: block;
+            min-height: 0;
+            margin-top: 5px;
+            color: var(--galat);
+            font-size: 12px;
+        }
+
+        .field-error:empty { display: none; }
+
+        .submit-button {
+            width: 100%;
+            min-height: 48px;
+            margin-top: 4px;
+            border: 0;
+            background: var(--aksen);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .submit-button:hover { background: var(--aksen-hover); }
+        .submit-button:active { background: #4a382d; }
+
+        .form-status {
+            min-height: 22px;
+            margin: 12px 0 0;
+            color: var(--galat);
+            font-size: 12px;
+        }
+
+        @media (max-width: 520px) {
+            .page-header { padding: 16px; }
+            main { min-height: calc(100vh - 84px); padding-top: 24px; }
+            .site-link { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Keamanan sungguhan harus berada di sisi server: sesi PHP, pemeriksaan peran di setiap halaman admin, hash kata sandi dengan password_hash, dan token CSRF pada setiap form. Pemeriksaan JavaScript ini hanya simulasi dan tidak memberi keamanan apa pun. -->
+    <div class="prototype-banner">Mode prototipe: tidak ada autentikasi sungguhan; data hanya tersimpan di browser ini.</div>
+    <header class="page-header">
+        <span class="brand">Pustaka Purnama · Admin</span>
+        <a class="site-link" href="../index.html"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Lihat situs</a>
+    </header>
+    <main>
+        <section class="login-card" aria-labelledby="loginHeading">
+            <p class="eyebrow">RUANG PENGELOLAAN</p>
+            <h1 id="loginHeading">Masuk admin</h1>
+            <p class="intro">Kelola katalog buku untuk prototipe Pustaka Purnama.</p>
+            <p class="demo-note">Demo: isi email dan kata sandi apa saja</p>
+            <form id="loginForm" novalidate>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="emailError">
+                    <small class="field-error" id="emailError"></small>
+                </div>
+                <div class="field">
+                    <label for="password">Kata sandi</label>
+                    <input id="password" name="password" type="password" autocomplete="off" required aria-describedby="passwordError">
+                    <small class="field-error" id="passwordError"></small>
+                </div>
+                <button class="submit-button" type="submit">Masuk ke panel</button>
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+    <footer class="page-footer">Panel admin prototipe · Pustaka Purnama</footer>
+    <script>
+        const ADMIN_SESSION_KEY = 'pp_admin';
+        const loginStatus = document.getElementById('formStatus');
+
+        function readAdminSession() {
+            try {
+                const raw = localStorage.getItem(ADMIN_SESSION_KEY);
+                const session = raw ? JSON.parse(raw) : null;
+                return {
+                    session: session && session.role === 'admin' && typeof session.name === 'string' ? session : null,
+                    unavailable: false
+                };
+            } catch (error) {
+                return { session: null, unavailable: true };
+            }
+        }
+
+        const currentSession = readAdminSession();
+        if (currentSession.session) {
+            window.location.replace('index.html');
+        } else if (currentSession.unavailable) {
+            loginStatus.textContent = 'Penyimpanan browser tidak tersedia. Sesi demo tidak dapat dibuat.';
+        }
+
+        const loginForm = document.getElementById('loginForm');
+        const emailField = document.getElementById('email');
+        const passwordField = document.getElementById('password');
+        const emailError = document.getElementById('emailError');
+        const passwordError = document.getElementById('passwordError');
+
+        loginForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            emailError.textContent = '';
+            passwordError.textContent = '';
+            emailField.removeAttribute('aria-invalid');
+            passwordField.removeAttribute('aria-invalid');
+            loginStatus.textContent = '';
+
+            const email = emailField.value.trim();
+            const password = passwordField.value;
+            const invalidFields = [];
+
+            if (!email) {
+                emailError.textContent = 'Email wajib diisi.';
+                invalidFields.push(emailField);
+            } else if (!emailField.validity.valid) {
+                emailError.textContent = 'Masukkan alamat email yang valid.';
+                invalidFields.push(emailField);
+            }
+
+            if (!password.trim()) {
+                passwordError.textContent = 'Kata sandi wajib diisi.';
+                invalidFields.push(passwordField);
+            }
+
+            invalidFields.forEach(function (field) {
+                field.setAttribute('aria-invalid', 'true');
+            });
+
+            if (invalidFields.length) {
+                passwordField.value = '';
+                invalidFields[0].focus();
+                return;
+            }
+
+            const name = email.slice(0, email.indexOf('@')) || 'Admin';
+            try {
+                localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ name: name, role: 'admin' }));
+            } catch (error) {
+                loginStatus.textContent = 'Sesi demo tidak dapat disimpan. Periksa pengaturan penyimpanan browser.';
+                passwordField.value = '';
+                return;
+            }
+
+            passwordField.value = '';
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

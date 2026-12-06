@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk · Pustaka Purnama</title>
+    <!-- Font & Icons (konsisten) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #faf9f6;
+            font-family: 'Inter', sans-serif;
+            color: #2c2c2c;
+            line-height: 1.5;
+            padding: 2rem 1.5rem;
+        }
+
+        .wrapper {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* === HEADER — identik dengan halaman lain === */
+        .main-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #e0dcd3;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            color: #7a5d4a;
+        }
+
+        .logo-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #2b2a28;
+        }
+
+        .logo-sub {
+            font-family: 'Inter', sans-serif;
+            font-weight: 300;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            color: #7e7a72;
+            margin-left: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 400;
+            color: #3e3a34;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+            letter-spacing: -0.01em;
+            border-bottom: 1px solid transparent;
+            padding-bottom: 4px;
+        }
+
+        .nav-links a.active {
+            color: #7a5d4a;
+            border-bottom: 1px solid #7a5d4a;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: #7a5d4a;
+            border-bottom: 1px solid #7a5d4a;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 1.2rem;
+        }
+
+        .user-actions a {
+            color: #3e3a34;
+            font-size: 1.3rem;
+            transition: color 0.2s;
+        }
+
+        .user-actions a:hover {
+            color: #7a5d4a;
+        }
+
+        /* === STATUS MASUK (simulasi prototipe) === */
+        .user-actions {
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .akun-nama {
+            display: inline-block;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #7a5d4a;
+            max-width: 9em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .btn-keluar {
+            background: transparent;
+            border: 1px solid #e0dcd3;
+            border-radius: 30px;
+            padding: 0.2rem 0.75rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.78rem;
+            color: #5e4739;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .btn-keluar:hover {
+            background: #f0ebe3;
+            border-color: #b7a089;
+        }
+
+        #profilLink:focus-visible,
+        .btn-keluar:focus-visible {
+            outline: 2px solid #7a5d4a;
+            outline-offset: 3px;
+        }
+
+        /* === FORMULIR AKUN === */
+        .auth-area {
+            display: flex;
+            justify-content: center;
+            padding: 0.5rem 0 1rem;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 470px;
+            background: #ffffffd6;
+            border: 1px solid #e4dfd7;
+            border-radius: 28px;
+            padding: 2.4rem 1.9rem;
+            box-shadow: 0 8px 18px -8px rgba(70, 50, 35, 0.08);
+        }
+
+        .auth-card h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.3rem;
+            font-weight: 600;
+            color: #1f1e1c;
+            margin-bottom: 0.3rem;
+            line-height: 1.2;
+        }
+
+        .auth-intro {
+            color: #6f675d;
+            font-weight: 300;
+            font-size: 0.95rem;
+            margin-bottom: 1.3rem;
+        }
+
+        .catatan-prototipe {
+            background: #f3efe9;
+            border-left: 3px solid #b7a089;
+            border-radius: 0 10px 10px 0;
+            padding: 0.55rem 0.85rem;
+            font-size: 0.8rem;
+            color: #5f584f;
+            margin-bottom: 1.5rem;
+        }
+
+        .catatan-prototipe i {
+            color: #7a5d4a;
+            margin-right: 5px;
+        }
+
+        .field {
+            margin-bottom: 0.4rem;
+        }
+
+        .field > label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: #4f443b;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .field input[type="text"],
+        .field input[type="email"],
+        .field input[type="password"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e0dcd3;
+            border-radius: 14px;
+            background: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            color: #2c2c2c;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .field .input-wrap input {
+            padding-right: 2.7rem;
+        }
+
+        .field input:focus {
+            border-color: #7a5d4a;
+            box-shadow: 0 0 0 3px rgba(122, 93, 74, 0.16);
+        }
+
+        .field input[aria-invalid="true"] {
+            border-color: #a4472f;
+        }
+
+        .toggle-pass {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #7a7166;
+            font-size: 1rem;
+            padding: 6px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        .toggle-pass:hover {
+            color: #5e4739;
+            background: #f0ebe3;
+        }
+
+        .toggle-pass:focus-visible {
+            outline: 2px solid #7a5d4a;
+            outline-offset: 2px;
+        }
+
+        .field-error {
+            min-height: 1.1rem;
+            font-size: 0.8rem;
+            color: #a4472f;
+            margin-top: 0.3rem;
+        }
+
+        .check-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.55rem;
+            font-size: 0.88rem;
+            color: #5f584f;
+            margin: 0.4rem 0 0.9rem;
+        }
+
+        .check-row input[type="checkbox"] {
+            width: 1rem;
+            height: 1rem;
+            margin-top: 0.2rem;
+            accent-color: #7a5d4a;
+            flex-shrink: 0;
+        }
+
+        .check-row label {
+            cursor: pointer;
+        }
+
+        .form-status {
+            min-height: 1.2rem;
+            font-size: 0.88rem;
+            color: #5e4739;
+            margin-bottom: 0.7rem;
+        }
+
+        .btn-utama {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            background: #7a5d4a;
+            color: #ffffff;
+            border: 1px solid #7a5d4a;
+            padding: 0.85rem 1.5rem;
+            border-radius: 40px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .btn-utama:hover {
+            background: #5e4739;
+            border-color: #5e4739;
+        }
+
+        .btn-utama:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        .btn-samping {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background: transparent;
+            color: #5e4739;
+            border: 1px solid #b7a089;
+            padding: 0.85rem 1.5rem;
+            border-radius: 40px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            margin-top: 0.8rem;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .btn-samping:hover {
+            background: #f0ebe3;
+            border-color: #7a5d4a;
+        }
+
+        .btn-utama:focus-visible,
+        .btn-samping:focus-visible {
+            outline: 2px solid #7a5d4a;
+            outline-offset: 3px;
+        }
+
+        .auth-tambahan {
+            text-align: center;
+            font-size: 0.88rem;
+            color: #6f675d;
+            margin-top: 1.1rem;
+        }
+
+        .auth-tambahan a {
+            color: #7a5d4a;
+            text-decoration: none;
+            border-bottom: 1px dotted #b7a089;
+        }
+
+        .auth-tambahan a:hover {
+            color: #5e4739;
+        }
+
+        .auth-atas {
+            margin-top: 1rem;
+            text-align: right;
+            font-size: 0.85rem;
+        }
+
+        .auth-atas a {
+            color: #7a5d4a;
+            text-decoration: none;
+            border-bottom: 1px dotted #b7a089;
+        }
+
+        .auth-atas a:hover {
+            color: #5e4739;
+        }
+
+        /* === TOAST === */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: #2c2c2c;
+            color: #faf9f6;
+            padding: 0.75rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.92rem;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* === FOOTER === */
+        .main-footer {
+            margin-top: 4rem;
+            padding-top: 2.5rem;
+            border-top: 1px solid #e0dcd3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #6f685f;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: #6f685f;
+            font-weight: 300;
+        }
+
+        .footer-links a:hover {
+            color: #7a5d4a;
+        }
+
+        /* responsif */
+        @media (max-width: 900px) {
+            .main-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .nav-links {
+                gap: 1.2rem;
+                flex-wrap: wrap;
+            }
+            .auth-card {
+                padding: 1.8rem 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <!-- header (konsisten) -->
+    <header class="main-header">
+        <div class="logo-area">
+            <i class="fas fa-feather-alt logo-icon" aria-hidden="true"></i>
+            <span class="logo-text">Pustaka Purnama</span>
+            <span class="logo-sub">MASUK</span>
+        </div>
+        <nav class="nav-links" aria-label="Navigasi utama">
+            <a href="index.html">Beranda</a>
+            <a href="jelajah.html">Jelajah</a>
+            <a href="koleksi.html">Koleksi</a>
+            <a href="bisnis.html">Bisnis</a>
+            <a href="tentang.html">Tentang</a>
+        </nav>
+        <div class="user-actions">
+            <a href="#" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Favorit"><i class="far fa-bookmark" aria-hidden="true"></i></a>
+            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
+        </div>
+    </header>
+
+    <main class="auth-area">
+        <!-- Kartu formulir masuk -->
+        <section class="auth-card" id="kartuMasuk" aria-labelledby="judulMasuk">
+            <h1 id="judulMasuk">Masuk</h1>
+            <p class="auth-intro">Selamat datang kembali. Lanjutkan bacaanmu di Pustaka Purnama.</p>
+            <p class="catatan-prototipe"><i class="fas fa-info-circle" aria-hidden="true"></i> Mode prototipe: data tidak dikirim ke server.</p>
+
+            <form id="formMasuk" novalidate>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" autocomplete="email" placeholder="nama@email.com" aria-describedby="err-email">
+                    <p class="field-error" id="err-email" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                    <label for="sandi">Kata sandi</label>
+                    <div class="input-wrap">
+                        <input type="password" id="sandi" name="sandi" autocomplete="current-password" aria-describedby="err-sandi">
+                        <button type="button" class="toggle-pass" id="toggleSandi" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                            <i class="far fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <p class="field-error" id="err-sandi" aria-live="polite"></p>
+                </div>
+
+                <div class="check-row">
+                    <input type="checkbox" id="ingat" name="ingat">
+                    <label for="ingat">Ingat saya</label>
+                </div>
+
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+
+                <button type="submit" class="btn-utama" id="btnMasuk">Masuk</button>
+            </form>
+
+            <p class="auth-atas"><a href="#" id="lupaSandi">Lupa kata sandi?</a></p>
+            <p class="auth-tambahan">Belum punya akun? <a href="daftar.html">Daftar</a></p>
+        </section>
+
+        <!-- Keadaan sudah masuk -->
+        <section class="auth-card" id="kartuSudahMasuk" hidden aria-labelledby="judulSudahMasuk">
+            <h1 id="judulSudahMasuk">Kamu sudah masuk sebagai <span id="namaSesi"></span></h1>
+            <p class="auth-intro">Koleksi dan progres bacamu sudah siap dilanjutkan.</p>
+            <p class="catatan-prototipe"><i class="fas fa-info-circle" aria-hidden="true"></i> Mode prototipe: data tidak dikirim ke server.</p>
+            <a class="btn-utama" href="koleksi.html">Ke Koleksi</a>
+            <button type="button" class="btn-samping" id="btnKeluarKartu">Keluar</button>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div>© 2025 Pustaka Purnama · Baca dengan rasa</div>
+        <div class="footer-links">
+            <a href="#">Privasi</a>
+            <a href="#">Bantuan</a>
+            <a href="#">Kontak</a>
+            <a href="#"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+            <a href="#"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+        </div>
+    </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+    // ===== Alur masuk (prototipe) ===========================================
+    // Status masuk hanya SIMULASI di browser: localStorage `pp_session` berisi
+    // { name, email }. Kata sandi TIDAK PERNAH disimpan — hanya dibaca saat
+    // validasi lalu dibuang. Autentikasi sungguhan menyusul di sisi server
+    // dengan PHP: hash kata sandi memakai password_hash() dan sesi memakai
+    // session_start(), bukan localStorage.
+    (function () {
+        var TUJUAN_DEFAULT = 'koleksi.html';
+        // Daftar halaman repo yang boleh dipakai sebagai tujuan (?next=).
+        var HALAMAN_DIBOLEHKAN = ['index.html', 'jelajah.html', 'koleksi.html', 'bisnis.html', 'tentang.html', 'buku.html', 'reader.html'];
+
+        function bacaSesi() {
+            try {
+                var mentah = localStorage.getItem('pp_session');
+                return mentah ? JSON.parse(mentah) : null;
+            } catch (err) {
+                return null; // penyimpanan gagal: anggap belum masuk
+            }
+        }
+
+        function simpanSesi(nama, email) {
+            try {
+                localStorage.setItem('pp_session', JSON.stringify({ name: nama, email: email }));
+            } catch (err) {
+                // Penyimpanan gagal: halaman tetap berfungsi, halaman berikutnya dianggap belum masuk.
+            }
+        }
+
+        // Tujuan setelah masuk: hanya nama file .html relatif dari daftar halaman
+        // repo beserta query-nya (mis. buku.html?id=laut-bercerita). Nilai lain —
+        // URL absolut, diawali `//`, `javascript:`, atau halaman di luar daftar —
+        // diabaikan agar tidak terjadi open redirect.
+        function tujuanAman() {
+            var nilai = new URLSearchParams(window.location.search).get('next');
+            if (!nilai) return TUJUAN_DEFAULT;
+            var cocok = /^([a-z0-9-]+\.html)(\?[a-z0-9\-_=&.%]*)?$/i.exec(nilai.trim());
+            if (!cocok) return TUJUAN_DEFAULT;
+            if (HALAMAN_DIBOLEHKAN.indexOf(cocok[1].toLowerCase()) === -1) return TUJUAN_DEFAULT;
+            return cocok[1] + (cocok[2] || '');
+        }
+
+        function tampilkanToast(pesan) {
+            var toast = document.getElementById('toast');
+            toast.textContent = pesan;
+            toast.classList.add('show');
+            window.clearTimeout(tampilkanToast._timer);
+            tampilkanToast._timer = window.setTimeout(function () {
+                toast.classList.remove('show');
+            }, 2600);
+        }
+
+        function tampilkanGalat(idInput, idGalat, pesan) {
+            var input = document.getElementById(idInput);
+            var galat = document.getElementById(idGalat);
+            galat.textContent = pesan || '';
+            if (pesan) {
+                input.setAttribute('aria-invalid', 'true');
+                return false;
+            }
+            input.removeAttribute('aria-invalid');
+            return true;
+        }
+
+        function validEmail(nilai) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nilai);
+        }
+
+        // Nama tampilan: bagian sebelum @ pada email, huruf pertama kapital.
+        function namaDariEmail(email) {
+            var bagian = email.split('@')[0];
+            if (!bagian) return 'Pembaca';
+            return bagian.charAt(0).toUpperCase() + bagian.slice(1);
+        }
+
+        var sesi = bacaSesi();
+
+        // Sudah ada sesi: tampilkan keadaan "sudah masuk", bukan formulir.
+        if (sesi && typeof sesi.name === 'string' && sesi.name.trim()) {
+            document.getElementById('namaSesi').textContent = sesi.name.trim();
+            document.getElementById('kartuMasuk').hidden = true;
+            document.getElementById('kartuSudahMasuk').hidden = false;
+            document.getElementById('btnKeluarKartu').addEventListener('click', function () {
+                try {
+                    localStorage.removeItem('pp_session');
+                } catch (err) {}
+                window.location.href = 'index.html';
+            });
+            return;
+        }
+
+        var form = document.getElementById('formMasuk');
+        var emailInput = document.getElementById('email');
+        var sandiInput = document.getElementById('sandi');
+
+        // Bersihkan galat begitu pengguna memperbaiki isian.
+        [[emailInput, 'err-email'], [sandiInput, 'err-sandi']].forEach(function (pasangan) {
+            pasangan[0].addEventListener('input', function () {
+                if (document.getElementById(pasangan[1]).textContent) {
+                    tampilkanGalat(pasangan[0].id, pasangan[1], '');
+                }
+            });
+        });
+
+        // Tombol tampilkan/sembunyikan kata sandi.
+        document.getElementById('toggleSandi').addEventListener('click', function () {
+            var sedangTampil = sandiInput.type === 'password';
+            sandiInput.type = sedangTampil ? 'text' : 'password';
+            this.setAttribute('aria-pressed', sedangTampil ? 'true' : 'false');
+            this.setAttribute('aria-label', sedangTampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            this.querySelector('i').className = sedangTampil ? 'far fa-eye-slash' : 'far fa-eye';
+        });
+
+        // "Lupa kata sandi?" belum punya halaman di prototipe.
+        document.getElementById('lupaSandi').addEventListener('click', function (e) {
+            e.preventDefault();
+            tampilkanToast('Fitur ini belum tersedia di prototipe');
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            var email = emailInput.value.trim();
+            var sandi = sandiInput.value;
+            var pesanEmail = !email
+                ? 'Email wajib diisi.'
+                : (validEmail(email) ? '' : 'Format email belum benar, contoh: nama@email.com.');
+            var pesanSandi = sandi ? '' : 'Kata sandi wajib diisi.';
+
+            var okEmail = tampilkanGalat('email', 'err-email', pesanEmail);
+            var okSandi = tampilkanGalat('sandi', 'err-sandi', pesanSandi);
+
+            // Fokus pindah ke field pertama yang salah.
+            if (!okEmail) {
+                emailInput.focus();
+                return;
+            }
+            if (!okSandi) {
+                sandiInput.focus();
+                return;
+            }
+
+            // Kata sandi hanya dipakai untuk validasi ini lalu dibuang.
+            var nama = namaDariEmail(email);
+            simpanSesi(nama, email);
+
+            document.getElementById('formStatus').textContent = 'Berhasil masuk sebagai ' + nama + '. Mengalihkan…';
+            document.getElementById('btnMasuk').disabled = true;
+
+            var tujuan = tujuanAman();
+            window.setTimeout(function () {
+                window.location.href = tujuan;
+            }, 900);
+        });
+    })();
+</script>
+
+<!-- Duplikasi cuplikan header di bawah ini akan hilang saat header menjadi include PHP. -->
+<script>
+    // Status masuk hanya simulasi di browser; autentikasi sungguhan nanti dibuat
+    // di sisi server dengan PHP (password_hash + sesi PHP).
+    (function () {
+        var tautan = document.getElementById('profilLink');
+        if (!tautan) return;
+
+        var sesi = null;
+        try {
+            var mentah = localStorage.getItem('pp_session');
+            sesi = mentah ? JSON.parse(mentah) : null;
+        } catch (err) {
+            sesi = null; // penyimpanan gagal: anggap belum masuk
+        }
+        if (!sesi || typeof sesi.name !== 'string' || !sesi.name.trim()) return;
+
+        var nama = sesi.name.trim();
+        var tampil = nama.length > 16 ? nama.slice(0, 15) + '…' : nama;
+
+        tautan.textContent = '';
+        var label = document.createElement('span');
+        label.className = 'akun-nama';
+        label.textContent = tampil;
+        tautan.appendChild(label);
+        tautan.href = 'koleksi.html';
+        tautan.setAttribute('aria-label', 'Akun ' + nama);
+
+        var keluar = document.createElement('button');
+        keluar.type = 'button';
+        keluar.className = 'btn-keluar';
+        keluar.textContent = 'Keluar';
+        keluar.addEventListener('click', function () {
+            try {
+                localStorage.removeItem('pp_session');
+            } catch (err) {}
+            window.location.href = 'index.html';
+        });
+        tautan.parentNode.appendChild(keluar);
+    })();
+</script>
+
+</body>
+</html>

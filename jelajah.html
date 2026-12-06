@@ -111,6 +111,47 @@
             color: #7a5d4a;
         }
 
+        /* === STATUS MASUK (simulasi prototipe) === */
+        .user-actions {
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .akun-nama {
+            display: inline-block;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #7a5d4a;
+            max-width: 9em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .btn-keluar {
+            background: transparent;
+            border: 1px solid #e0dcd3;
+            border-radius: 30px;
+            padding: 0.2rem 0.75rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.78rem;
+            color: #5e4739;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .btn-keluar:hover {
+            background: #f0ebe3;
+            border-color: #b7a089;
+        }
+
+        #profilLink:focus-visible,
+        .btn-keluar:focus-visible {
+            outline: 2px solid #7a5d4a;
+            outline-offset: 3px;
+        }
+
         /* === BREADCRUMB / JUDUL HALAMAN === */
         .page-title-section {
             margin-bottom: 2rem;
@@ -456,6 +497,15 @@
 document.addEventListener('DOMContentLoaded', function() {
   const modal = document.getElementById('bookModal');
   const covers = document.querySelectorAll('.cover-wrapper');
+  const detailLink = document.querySelector('.btn-detail');
+
+  function createBookSlug(title) {
+    return String(title || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
   
   covers.forEach(cover => {
     cover.style.cursor = 'pointer';
@@ -479,11 +529,19 @@ document.addEventListener('DOMContentLoaded', function() {
       document.querySelector('.modal-synopsis').textContent = synopsis;
       document.querySelector('.modal-quote').textContent = quote;
       document.querySelector('.modal-cover i').className = iconClass;
+      if (detailLink) {
+        const slug = createBookSlug(title);
+        detailLink.href = slug ? 'buku.html?id=' + encodeURIComponent(slug) : 'buku.html';
+      }
       
       modal.style.display = 'block';
     });
   });
   
+  document.querySelector('.btn-read').addEventListener('click', () => {
+    window.location.href = 'reader.html';
+  });
+
   // Close modal
   const closeBtn = document.querySelector('.modal-close');
   const backdrop = document.querySelector('.modal-backdrop');
@@ -520,7 +578,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="user-actions">
             <a href="#" aria-label="Pencarian"><i class="fas fa-search"></i></a>
             <a href="#" aria-label="Favorit"><i class="far fa-bookmark"></i></a>
-            <a href="#" aria-label="Profil"><i class="far fa-user-circle"></i></a>
+            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
         </div>
     </header>
 
@@ -743,12 +801,54 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
     </footer>
 </div>
+<!-- Duplikasi cuplikan header di bawah ini akan hilang saat header menjadi include PHP. -->
+<script>
+    // Status masuk hanya simulasi di browser; autentikasi sungguhan nanti dibuat
+    // di sisi server dengan PHP (password_hash + sesi PHP).
+    (function () {
+        var tautan = document.getElementById('profilLink');
+        if (!tautan) return;
+
+        var sesi = null;
+        try {
+            var mentah = localStorage.getItem('pp_session');
+            sesi = mentah ? JSON.parse(mentah) : null;
+        } catch (err) {
+            sesi = null; // penyimpanan gagal: anggap belum masuk
+        }
+        if (!sesi || typeof sesi.name !== 'string' || !sesi.name.trim()) return;
+
+        var nama = sesi.name.trim();
+        var tampil = nama.length > 16 ? nama.slice(0, 15) + '…' : nama;
+
+        tautan.textContent = '';
+        var label = document.createElement('span');
+        label.className = 'akun-nama';
+        label.textContent = tampil;
+        tautan.appendChild(label);
+        tautan.href = 'koleksi.html';
+        tautan.setAttribute('aria-label', 'Akun ' + nama);
+
+        var keluar = document.createElement('button');
+        keluar.type = 'button';
+        keluar.className = 'btn-keluar';
+        keluar.textContent = 'Keluar';
+        keluar.addEventListener('click', function () {
+            try {
+                localStorage.removeItem('pp_session');
+            } catch (err) {}
+            window.location.href = 'index.html';
+        });
+        tautan.parentNode.appendChild(keluar);
+    })();
+</script>
+
 <!-- Modal Detail Buku -->
 <div id="bookModal" class="book-modal">
   <div class="modal-backdrop"></div>
   <div class="modal-content">
     <button class="modal-close">&amp;#215;</button>
-    <div class="modal-cover"></div>
+    <div class="modal-cover"><i aria-hidden="true"></i></div>
     <div class="modal-details">
       <h2 class="modal-title"></h2>
       <div class="modal-author"></div>
@@ -763,6 +863,7 @@ document.addEventListener('DOMContentLoaded', function() {
       <div class="modal-actions">
         <button class="btn-read"><i class="fas fa-book-reader"></i> Mulai Baca</button>
         <button class="btn-collection"><i class="far fa-bookmark"></i> Ke Koleksi</button>
+        <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
       </div>
     </div>
   </div>
@@ -897,9 +998,10 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 .modal-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
 }
-.btn-read, .btn-collection {
+.btn-read, .btn-collection, .btn-detail {
   padding: 1rem 2rem;
   border-radius: 40px;
   font-weight: 500;
@@ -907,6 +1009,19 @@ document.addEventListener('DOMContentLoaded', function() {
   transition: all 0.2s;
   border: none;
   font-family: 'Inter', sans-serif;
+}
+.btn-detail {
+  background: transparent;
+  color: #5e4739;
+  border: 1px solid #b7a089;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.btn-detail:hover {
+  background: #7a5d4a;
+  color: white;
 }
 .btn-read {
   background: #7a5d4a;

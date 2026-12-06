@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Membaca · Pustaka Purnama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            color-scheme: light;
+            --page-bg: #faf9f6;
+            --surface: #fffefa;
+            --text: #2c2c2c;
+            --muted: #625c55;
+            --accent: #7a5d4a;
+            --accent-hover: #5e4739;
+            --soft-accent: #b7a089;
+            --line: #e0dcd3;
+            --reader-size: 20px;
+            --reader-font: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        :root[data-theme="sepia"] {
+            color-scheme: light;
+            --page-bg: #f2e8d7;
+            --surface: #f8f0e2;
+            --text: #382d22;
+            --muted: #5f4b39;
+            --accent: #76543b;
+            --accent-hover: #593e2c;
+            --soft-accent: #9c7959;
+            --line: #cbb89f;
+        }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --page-bg: #24211f;
+            --surface: #302b28;
+            --text: #f4eee7;
+            --muted: #d1c5b8;
+            --accent: #d1a783;
+            --accent-hover: #e5bd9d;
+            --soft-accent: #b7a089;
+            --line: #514840;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-width: 320px;
+            scroll-behavior: smooth;
+            background: var(--page-bg);
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background: var(--page-bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+        }
+
+        button,
+        a {
+            color: inherit;
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+        }
+
+        a {
+            cursor: pointer;
+        }
+
+        button,
+        a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--soft-accent);
+            outline-offset: 3px;
+        }
+
+        .progress-track {
+            position: fixed;
+            z-index: 20;
+            inset: 0 0 auto;
+            height: 4px;
+            background: var(--line);
+        }
+
+        .progress-track progress {
+            display: block;
+            width: 100%;
+            height: 4px;
+            border: 0;
+            appearance: none;
+            background: transparent;
+        }
+
+        .progress-track progress::-webkit-progress-bar {
+            background: var(--line);
+        }
+
+        .progress-track progress::-webkit-progress-value {
+            background: var(--accent);
+        }
+
+        .progress-track progress::-moz-progress-bar {
+            background: var(--accent);
+        }
+
+        .reader-toolbar {
+            position: sticky;
+            z-index: 10;
+            top: 4px;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 8px;
+            min-height: 68px;
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--line);
+            background: var(--page-bg);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 0 4px;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            color: var(--accent-hover);
+        }
+
+        .back-link:active {
+            color: var(--accent-hover);
+        }
+
+        .book-context {
+            min-width: 0;
+            text-align: center;
+        }
+
+        .book-name,
+        .chapter-name {
+            overflow: hidden;
+            margin: 0;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .book-name {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .chapter-name {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .icon-button,
+        .text-button,
+        .chapter-choice,
+        .theme-choice,
+        .font-choice {
+            border: 0;
+            background: transparent;
+            color: var(--text);
+        }
+
+        .icon-button {
+            display: inline-grid;
+            width: 44px;
+            height: 44px;
+            place-items: center;
+            border-radius: 3px;
+            color: var(--accent);
+        }
+
+        .icon-button:hover,
+        .text-button:hover,
+        .chapter-choice:hover,
+        .theme-choice:hover,
+        .font-choice:hover {
+            background: color-mix(in srgb, var(--soft-accent) 18%, transparent);
+        }
+
+        .icon-button:active,
+        .text-button:active,
+        .chapter-choice:active,
+        .theme-choice:active,
+        .font-choice:active {
+            background: color-mix(in srgb, var(--soft-accent) 30%, transparent);
+        }
+
+        .icon-button[aria-pressed="true"] {
+            color: var(--accent-hover);
+        }
+
+        .progress-label {
+            padding: 0 14px;
+            color: var(--muted);
+            font-size: 11px;
+            text-align: right;
+        }
+
+        main {
+            width: min(100% - 32px, 44rem);
+            min-height: calc(100vh - 120px);
+            margin: 0 auto;
+            padding: 52px 0 72px;
+        }
+
+        /* Serif dan kolom baca yang lapang menjaga nuansa buku sekaligus keterbacaan. */
+        .reading-article {
+            font-family: var(--reader-font);
+            font-size: var(--reader-size);
+            line-height: 1.85;
+        }
+
+        .chapter-kicker {
+            margin: 0 0 8px;
+            color: var(--accent);
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .reading-article h1 {
+            margin: 0 0 8px;
+            font-family: var(--reader-font);
+            font-size: clamp(36px, 8vw, 52px);
+            font-weight: 600;
+            line-height: 1.05;
+            overflow-wrap: anywhere;
+        }
+
+        .chapter-byline {
+            margin: 0;
+            color: var(--muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .sample-mark {
+            display: inline-block;
+            margin: 18px 0 30px;
+            padding: 4px 8px;
+            border: 1px solid var(--soft-accent);
+            color: var(--muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .chapter-copy p {
+            margin: 0 0 1.2em;
+        }
+
+        .chapter-copy p:first-child::first-letter {
+            float: left;
+            margin: 0.05em 0.1em 0 0;
+            color: var(--accent);
+            font-size: 3.2em;
+            line-height: 0.78;
+        }
+
+        .chapter-ending {
+            margin-top: 54px;
+            padding: 20px 0;
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            text-align: center;
+        }
+
+        .chapter-ending p {
+            margin: 0 0 14px;
+            color: var(--muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+        }
+
+        .text-button {
+            min-height: 44px;
+            padding: 0 14px;
+            border: 1px solid var(--soft-accent);
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .text-button:disabled {
+            border-color: var(--line);
+            color: var(--muted);
+            opacity: 0.65;
+        }
+
+        .chapter-navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .chapter-navigation .text-button {
+            max-width: 48%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .unavailable-state {
+            padding: 60px 12px;
+            text-align: center;
+        }
+
+        .unavailable-state[hidden],
+        .reading-article[hidden] {
+            display: none;
+        }
+
+        .unavailable-icon {
+            display: block;
+            margin-bottom: 18px;
+            color: var(--soft-accent);
+            font-size: 30px;
+        }
+
+        .unavailable-state h1 {
+            margin: 0 0 10px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 38px;
+            font-weight: 600;
+            line-height: 1.1;
+        }
+
+        .unavailable-state p {
+            margin: 0 auto 22px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .reader-footer {
+            padding: 18px 16px 28px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 11px;
+            text-align: center;
+        }
+
+        dialog {
+            max-width: calc(100vw - 28px);
+            padding: 0;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        dialog::backdrop {
+            background: rgb(25 21 18 / 48%);
+        }
+
+        .panel {
+            width: min(390px, calc(100vw - 28px));
+            padding: 22px;
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .panel-heading h2 {
+            margin: 0;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 27px;
+            font-weight: 600;
+            line-height: 1.15;
+        }
+
+        .panel-close {
+            flex: 0 0 auto;
+            margin: -8px -8px 0 0;
+        }
+
+        .setting-group {
+            margin: 0 0 22px;
+            padding: 0;
+            border: 0;
+        }
+
+        .setting-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .setting-group legend {
+            margin-bottom: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .font-size-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .font-choice {
+            min-width: 48px;
+            min-height: 44px;
+            border: 1px solid var(--line);
+            font-size: 16px;
+        }
+
+        .font-choice:disabled {
+            color: var(--muted);
+            opacity: 0.55;
+        }
+
+        .font-size-value {
+            min-width: 62px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .choice-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .theme-choice {
+            min-height: 42px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            font-size: 12px;
+        }
+
+        .theme-choice[aria-pressed="true"],
+        .font-choice[aria-pressed="true"] {
+            border-color: var(--accent);
+            box-shadow: inset 0 -2px var(--accent);
+        }
+
+        .chapter-list {
+            display: grid;
+            gap: 4px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .chapter-choice {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 2px 12px;
+            width: 100%;
+            min-height: 56px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+        }
+
+        .chapter-choice[aria-current="page"] {
+            background: color-mix(in srgb, var(--soft-accent) 18%, transparent);
+        }
+
+        .chapter-choice-title {
+            overflow: hidden;
+            font-size: 13px;
+            font-weight: 500;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .chapter-choice-number {
+            grid-column: 1;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .chapter-choice-status {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        @media (min-width: 720px) {
+            .reader-toolbar {
+                grid-template-columns: minmax(160px, 1fr) minmax(240px, 2fr) minmax(160px, 1fr);
+                padding-right: 28px;
+                padding-left: 28px;
+            }
+
+            .toolbar-actions {
+                justify-content: flex-end;
+                gap: 6px;
+            }
+
+            main {
+                padding-top: 72px;
+                padding-bottom: 88px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .reader-toolbar {
+                gap: 4px;
+                padding-right: 8px;
+                padding-left: 8px;
+            }
+
+            .back-link {
+                gap: 5px;
+                font-size: 12px;
+            }
+
+            .toolbar-actions {
+                gap: 0;
+            }
+
+            .icon-button {
+                width: 40px;
+                height: 44px;
+            }
+
+            .book-name {
+                font-size: 10px;
+            }
+
+            .chapter-name {
+                font-size: 16px;
+            }
+
+            main {
+                width: min(100% - 28px, 44rem);
+                padding-top: 38px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            #chapterDialog {
+                width: 100vw;
+                max-width: none;
+                height: 100vh;
+                height: 100dvh;
+                max-height: none;
+                margin: 0;
+                border: 0;
+            }
+
+            #chapterDialog .panel {
+                width: 100%;
+                min-height: 100%;
+                padding: 22px 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+        }
+
+        @media print {
+            .progress-track,
+            .reader-toolbar,
+            dialog,
+            .chapter-navigation,
+            .reader-footer {
+                display: none !important;
+            }
+
+            html,
+            body {
+                background: #fff;
+                color: #000;
+            }
+
+            main {
+                width: auto;
+                min-height: 0;
+                padding: 0;
+            }
+
+            .reading-article {
+                font-size: 12pt;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-track">
+        <progress id="readingProgress" max="100" value="0" aria-label="Progres membaca"></progress>
+    </div>
+    <header class="reader-toolbar">
+        <nav aria-label="Navigasi pembaca">
+            <a class="back-link" href="jelajah.html">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                <span>Kembali</span>
+            </a>
+        </nav>
+        <div class="book-context" aria-live="polite">
+            <p class="book-name">Contoh Buku · Penulis Contoh</p>
+            <p class="chapter-name" id="toolbarChapter">Bab 1: Halaman yang Menyimpan Hujan</p>
+        </div>
+        <div class="toolbar-actions">
+            <button class="icon-button" id="openChapters" type="button" aria-label="Buka daftar bab" aria-haspopup="dialog" aria-controls="chapterDialog">
+                <i class="fas fa-list-ol" aria-hidden="true"></i>
+            </button>
+            <button class="icon-button" id="openSettings" type="button" aria-label="Buka pengaturan tampilan" aria-haspopup="dialog" aria-controls="settingsDialog">
+                <i class="fas fa-sliders-h" aria-hidden="true"></i>
+            </button>
+            <button class="icon-button" id="bookmarkToggle" type="button" aria-label="Simpan penanda" aria-pressed="false">
+                <i class="far fa-bookmark" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+    <p class="progress-label" id="progressLabel" aria-live="off">Progres membaca: 0%</p>
+
+    <main>
+        <article class="reading-article" id="readingArticle">
+            <p class="chapter-kicker" id="chapterKicker">BAB 1</p>
+            <h1 id="chapterHeading">Halaman yang Menyimpan Hujan</h1>
+            <p class="chapter-byline">Contoh Buku · Penulis Contoh</p>
+            <span class="sample-mark">Teks contoh</span>
+            <div class="chapter-copy">
+                <p>Hujan turun sejak sore, mengetuk kaca perpustakaan dengan bunyi yang mula-mula riuh lalu perlahan menjadi seperti bisikan. Dari meja dekat jendela, Nara melihat halaman-halaman buku tua menguning di bawah cahaya lampu. Ia datang untuk mengembalikan sebuah atlas, tetapi langkah pulang terasa semakin jauh setiap kali langit menggelap.</p>
+                <p>Di rak paling belakang, ada satu buku yang tak pernah ia perhatikan sebelumnya. Sampulnya berwarna cokelat kusam, tanpa judul, hanya sebuah garis tipis menyerupai sungai. Ketika Nara menariknya, debu jatuh seperti serbuk kayu manis dan udara di sekelilingnya berbau tanah setelah hujan.</p>
+                <p>Buku itu terbuka pada halaman yang kosong. Nara hendak menutupnya, tetapi setitik air jatuh dari langit-langit tepat di tengah kertas. Perlahan, sebuah kalimat muncul di sana: “Ada tempat yang hanya dapat ditemukan oleh orang yang tidak tergesa-gesa.”</p>
+                <p>Ia membaca kalimat itu dua kali. Di luar, suara hujan mereda. Penjaga perpustakaan masih menyusun kartu katalog, seolah tak ada yang aneh. Nara menoleh kembali ke halaman tadi, dan melihat garis sungai pada sampulnya kini berkilau samar, seperti pantulan bulan di permukaan air.</p>
+                <p>Di bawah kalimat pertama, tinta baru membentuk sebuah peta kecil. Jalurnya berawal dari gambar perpustakaan, melewati jembatan yang tidak pernah Nara lihat di kota itu, lalu berakhir pada sebuah lingkaran tanpa nama. Ia mengikuti garis tersebut dengan ujung jari, berhati-hati agar tidak merusak kertas yang rapuh.</p>
+                <p>“Buku itu sudah lama menunggu pembacanya,” kata penjaga dari ujung lorong. Suaranya lembut, tidak mengejutkan, tetapi membuat Nara mengangkat kepala. Ketika ia kembali melihat rak, lelaki itu sudah pergi, meninggalkan sebuah kunci kecil di atas meja.</p>
+                <p>Nara menyimpan kunci itu di saku dan menutup buku dengan hati-hati. Hujan berhenti. Di balik kaca, jalanan memantulkan cahaya lampu, sementara di antara gedung-gedung yang dikenalnya muncul sebuah jembatan sempit yang tadi hanya ada di peta.</p>
+                <p>Ia mengembalikan atlas ke meja, lalu melangkah ke pintu. Untuk pertama kalinya malam itu, ia tidak merasa harus segera sampai ke mana pun. Buku tanpa judul itu tetap terbuka di benaknya, menyisakan sebuah pertanyaan yang akan ia bawa menyusuri jalan basah: tempat apakah yang menunggu di ujung sungai?</p>
+            </div>
+            <section class="chapter-ending" aria-label="Akhir bab">
+                <p>Akhir bab</p>
+                <button class="text-button" id="endingNext" type="button">Lanjut ke bab berikutnya</button>
+            </section>
+        </article>
+
+        <section class="unavailable-state" id="unavailableState" aria-labelledby="unavailableHeading" hidden>
+            <i class="fas fa-book-open unavailable-icon" aria-hidden="true"></i>
+            <h1 id="unavailableHeading">Bab ini belum tersedia</h1>
+            <p>Bagian contoh ini baru memuat Bab 1. Kamu bisa kembali membaca dari awal.</p>
+            <button class="text-button" id="returnToFirst" type="button">Kembali ke Bab 1</button>
+        </section>
+
+        <nav class="chapter-navigation" aria-label="Navigasi bab">
+            <button class="text-button" id="previousChapter" type="button" disabled>Bab sebelumnya</button>
+            <button class="text-button" id="nextChapter" type="button">Bab berikutnya</button>
+        </nav>
+    </main>
+
+    <footer class="reader-footer">Pustaka Purnama · Teks contoh untuk prototipe pembaca</footer>
+
+    <dialog class="panel" id="settingsDialog" aria-labelledby="settingsHeading">
+        <div class="panel-heading">
+            <h2 id="settingsHeading">Pengaturan tampilan</h2>
+            <button class="icon-button panel-close" type="button" data-close-dialog="settingsDialog" aria-label="Tutup pengaturan tampilan">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <fieldset class="setting-group">
+            <legend>Ukuran huruf</legend>
+            <div class="font-size-controls">
+                <button class="font-choice" id="fontDecrease" type="button" aria-label="Perkecil ukuran huruf">A−</button>
+                <span class="font-size-value" id="fontSizeValue">20 piksel</span>
+                <button class="font-choice" id="fontIncrease" type="button" aria-label="Perbesar ukuran huruf">A+</button>
+            </div>
+        </fieldset>
+        <fieldset class="setting-group">
+            <legend>Tema halaman</legend>
+            <div class="choice-row">
+                <button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="true">Terang</button>
+                <button class="theme-choice" type="button" data-theme-choice="sepia" aria-pressed="false">Sepia</button>
+                <button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="false">Gelap</button>
+            </div>
+        </fieldset>
+        <fieldset class="setting-group">
+            <legend>Jenis huruf</legend>
+            <div class="choice-row">
+                <button class="theme-choice font-choice-type" type="button" data-font-choice="serif" aria-pressed="true">Serif</button>
+                <button class="theme-choice font-choice-type" type="button" data-font-choice="sans" aria-pressed="false">Sans</button>
+            </div>
+        </fieldset>
+    </dialog>
+
+    <dialog class="panel" id="chapterDialog" aria-labelledby="chapterDialogHeading">
+        <div class="panel-heading">
+            <h2 id="chapterDialogHeading">Daftar bab</h2>
+            <button class="icon-button panel-close" type="button" data-close-dialog="chapterDialog" aria-label="Tutup daftar bab">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <ol class="chapter-list" id="chapterList"></ol>
+    </dialog>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const chapters = [
+                { number: 1, title: 'Halaman yang Menyimpan Hujan', available: true },
+                { number: 2, title: 'Jembatan di Ujung Jalan', available: false },
+                { number: 3, title: 'Peta di Dalam Saku', available: false },
+                { number: 4, title: 'Suara dari Seberang Sungai', available: false },
+                { number: 5, title: 'Pintu yang Tidak Bernama', available: false }
+            ];
+            const fontSizes = [18, 19, 20, 21, 22];
+            const preferenceKey = 'pustakaPurnamaReaderPreferences';
+            const bookmarkKey = 'pustakaPurnamaReaderBookmark';
+            const defaultPreferences = { theme: 'light', font: 'serif', sizeIndex: 2 };
+            const validThemes = ['light', 'sepia', 'dark'];
+            const validFonts = ['serif', 'sans'];
+            const root = document.documentElement;
+            const article = document.getElementById('readingArticle');
+            const unavailableState = document.getElementById('unavailableState');
+            const chapterHeading = document.getElementById('chapterHeading');
+            const chapterKicker = document.getElementById('chapterKicker');
+            const toolbarChapter = document.getElementById('toolbarChapter');
+            const chapterList = document.getElementById('chapterList');
+            const previousChapter = document.getElementById('previousChapter');
+            const nextChapter = document.getElementById('nextChapter');
+            const endingNext = document.getElementById('endingNext');
+            const settingsDialog = document.getElementById('settingsDialog');
+            const chapterDialog = document.getElementById('chapterDialog');
+            const dialogOpeners = new WeakMap();
+            let currentChapter = chapters[0];
+            let preferences = readPreferences();
+
+            function readPreferences() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(preferenceKey) || '{}');
+                    return {
+                        theme: validThemes.includes(saved.theme) ? saved.theme : defaultPreferences.theme,
+                        font: validFonts.includes(saved.font) ? saved.font : defaultPreferences.font,
+                        sizeIndex: Number.isInteger(saved.sizeIndex) && saved.sizeIndex >= 0 && saved.sizeIndex < fontSizes.length
+                            ? saved.sizeIndex
+                            : defaultPreferences.sizeIndex
+                    };
+                } catch (error) {
+                    return { ...defaultPreferences };
+                }
+            }
+
+            function savePreferences() {
+                try {
+                    localStorage.setItem(preferenceKey, JSON.stringify(preferences));
+                } catch (error) {
+                    return;
+                }
+            }
+
+            function applyPreferences() {
+                root.dataset.theme = preferences.theme;
+                root.style.setProperty('--reader-font', preferences.font === 'sans'
+                    ? "'Inter', sans-serif"
+                    : "'Cormorant Garamond', Georgia, serif");
+                root.style.setProperty('--reader-size', fontSizes[preferences.sizeIndex] + 'px');
+                document.querySelectorAll('[data-theme-choice]').forEach(function (button) {
+                    button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preferences.theme));
+                });
+                document.querySelectorAll('[data-font-choice]').forEach(function (button) {
+                    button.setAttribute('aria-pressed', String(button.dataset.fontChoice === preferences.font));
+                });
+                document.getElementById('fontSizeValue').textContent = fontSizes[preferences.sizeIndex] + ' piksel';
+                document.getElementById('fontDecrease').disabled = preferences.sizeIndex === 0;
+                document.getElementById('fontIncrease').disabled = preferences.sizeIndex === fontSizes.length - 1;
+            }
+
+            function openDialog(dialog, opener, selector) {
+                dialogOpeners.set(dialog, opener);
+                dialog.showModal();
+                const target = selector ? dialog.querySelector(selector) : dialog.querySelector('button');
+                if (target) target.focus();
+            }
+
+            [settingsDialog, chapterDialog].forEach(function (dialog) {
+                dialog.addEventListener('close', function () {
+                    const opener = dialogOpeners.get(dialog);
+                    if (opener && opener.isConnected) opener.focus();
+                });
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key !== 'Escape') return;
+                const openDialog = document.querySelector('dialog[open]');
+                if (openDialog) {
+                    event.preventDefault();
+                    openDialog.close();
+                }
+            });
+
+            document.querySelectorAll('[data-close-dialog]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    document.getElementById(button.dataset.closeDialog).close();
+                });
+            });
+
+            document.getElementById('openSettings').addEventListener('click', function () {
+                openDialog(settingsDialog, this, '#fontDecrease');
+            });
+
+            document.getElementById('openChapters').addEventListener('click', function () {
+                openDialog(chapterDialog, this, '[aria-current="page"]');
+            });
+
+            document.getElementById('fontDecrease').addEventListener('click', function () {
+                preferences.sizeIndex = Math.max(0, preferences.sizeIndex - 1);
+                applyPreferences();
+                savePreferences();
+            });
+
+            document.getElementById('fontIncrease').addEventListener('click', function () {
+                preferences.sizeIndex = Math.min(fontSizes.length - 1, preferences.sizeIndex + 1);
+                applyPreferences();
+                savePreferences();
+            });
+
+            document.querySelectorAll('[data-theme-choice]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    preferences.theme = button.dataset.themeChoice;
+                    applyPreferences();
+                    savePreferences();
+                });
+            });
+
+            document.querySelectorAll('[data-font-choice]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    preferences.font = button.dataset.fontChoice;
+                    applyPreferences();
+                    savePreferences();
+                });
+            });
+
+            const bookmarkToggle = document.getElementById('bookmarkToggle');
+            let bookmarked = false;
+            try {
+                bookmarked = localStorage.getItem(bookmarkKey) === 'true';
+            } catch (error) {
+                bookmarked = false;
+            }
+
+            function applyBookmark() {
+                const icon = bookmarkToggle.querySelector('i');
+                icon.className = bookmarked ? 'fas fa-bookmark' : 'far fa-bookmark';
+                bookmarkToggle.setAttribute('aria-pressed', String(bookmarked));
+                bookmarkToggle.setAttribute('aria-label', bookmarked ? 'Hapus penanda' : 'Simpan penanda');
+            }
+
+            bookmarkToggle.addEventListener('click', function () {
+                bookmarked = !bookmarked;
+                applyBookmark();
+                try {
+                    localStorage.setItem(bookmarkKey, String(bookmarked));
+                } catch (error) {
+                    return;
+                }
+            });
+
+            function renderChapterList() {
+                chapterList.replaceChildren();
+                chapters.forEach(function (chapter) {
+                    const item = document.createElement('li');
+                    const button = document.createElement('button');
+                    const title = document.createElement('span');
+                    const number = document.createElement('span');
+                    const status = document.createElement('span');
+
+                    button.type = 'button';
+                    button.className = 'chapter-choice';
+                    button.dataset.chapterNumber = String(chapter.number);
+                    title.className = 'chapter-choice-title';
+                    title.textContent = chapter.title;
+                    number.className = 'chapter-choice-number';
+                    number.textContent = 'Bab ' + chapter.number;
+                    status.className = 'chapter-choice-status';
+                    status.textContent = chapter.available ? 'Teks contoh' : 'Segera hadir';
+                    button.append(title, number, status);
+                    button.setAttribute('aria-current', chapter.number === currentChapter.number ? 'page' : 'false');
+                    button.addEventListener('click', function () {
+                        selectChapter(chapter.number);
+                        chapterDialog.close();
+                    });
+                    item.append(button);
+                    chapterList.append(item);
+                });
+            }
+
+            function selectChapter(number) {
+                currentChapter = chapters.find(function (chapter) {
+                    return chapter.number === number;
+                });
+                if (!currentChapter) return;
+
+                const headingText = 'Bab ' + currentChapter.number + ': ' + currentChapter.title;
+                chapterHeading.textContent = currentChapter.title;
+                chapterKicker.textContent = 'BAB ' + currentChapter.number;
+                toolbarChapter.textContent = headingText;
+                article.hidden = !currentChapter.available;
+                unavailableState.hidden = currentChapter.available;
+                previousChapter.disabled = currentChapter.number === 1;
+                nextChapter.disabled = currentChapter.number === chapters.length;
+                endingNext.disabled = currentChapter.number === chapters.length;
+                renderChapterList();
+                updateProgress();
+                window.scrollTo({ top: 0, behavior: 'auto' });
+            }
+
+            function moveChapter(offset) {
+                const next = currentChapter.number + offset;
+                if (next >= 1 && next <= chapters.length) selectChapter(next);
+            }
+
+            previousChapter.addEventListener('click', function () {
+                moveChapter(-1);
+            });
+            nextChapter.addEventListener('click', function () {
+                moveChapter(1);
+            });
+            endingNext.addEventListener('click', function () {
+                moveChapter(1);
+            });
+            document.getElementById('returnToFirst').addEventListener('click', function () {
+                selectChapter(1);
+            });
+
+            const readingProgress = document.getElementById('readingProgress');
+            const progressLabel = document.getElementById('progressLabel');
+
+            function updateProgress() {
+                const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = scrollable <= 0
+                    ? 100
+                    : Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100)));
+                readingProgress.value = progress;
+                progressLabel.textContent = 'Progres membaca: ' + progress + '%';
+            }
+
+            window.addEventListener('scroll', updateProgress, { passive: true });
+            window.addEventListener('resize', updateProgress);
+            applyPreferences();
+            applyBookmark();
+            renderChapterList();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>

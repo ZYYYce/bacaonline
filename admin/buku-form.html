@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulir Buku · Admin Pustaka Purnama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --latar: #faf9f6; --permukaan: #fffefa; --teks: #2c2c2c; --redup: #625c55;
+            --aksen: #7a5d4a; --hover: #5e4739; --lembut: #b7a089; --garis: #e0dcd3;
+            --galat: #8a3027; --samping: #302b28;
+        }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--latar); color: var(--teks); font-family: 'Inter', sans-serif; line-height: 1.55; }
+        a, button, select, label[for] { cursor: pointer; }
+        button, input, select, textarea { font: inherit; }
+        button:disabled { cursor: not-allowed; }
+        :focus-visible { outline: 3px solid var(--lembut); outline-offset: 3px; }
+        .prototype-banner { position: sticky; z-index: 50; top: 0; padding: 9px 16px; background: #2c2c2c; color: #faf9f6; font-size: 12px; text-align: center; }
+        .admin-layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: calc(100vh - 38px); }
+        .admin-sidebar { display: flex; flex-direction: column; min-height: 100%; padding: 24px 16px; background: var(--samping); color: #faf9f6; }
+        .sidebar-brand { margin: 0 10px 28px; color: #faf9f6; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 25px; font-weight: 600; line-height: 1.1; }
+        .sidebar-brand span { display: block; margin-top: 5px; color: #d7c6b5; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; }
+        .admin-nav { display: grid; gap: 5px; }
+        .admin-nav a, .admin-nav button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 10px 12px; border: 0; background: transparent; color: #f5eee7; font-size: 13px; text-align: left; text-decoration: none; }
+        .admin-nav a:hover, .admin-nav button:hover { background: #453b35; }
+        .admin-nav a:active, .admin-nav button:active { background: #55463c; }
+        .admin-nav a[aria-current="page"] { background: var(--hover); color: #fff; }
+        .nav-separator { height: 1px; margin: 12px 8px; background: #66584d; }
+        .sidebar-spacer { flex: 1; min-height: 30px; }
+        .sidebar-close { display: none !important; }
+        .sidebar-scrim { display: none; }
+        .admin-main { min-width: 0; padding: 0 clamp(16px, 3vw, 36px) 36px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 74px; border-bottom: 1px solid var(--garis); }
+        .topbar h1 { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; font-weight: 600; }
+        .topbar-user { color: var(--redup); font-size: 12px; }
+        .menu-toggle { display: none; width: 44px; height: 44px; border: 1px solid var(--garis); background: var(--permukaan); color: var(--aksen); }
+        .content-wrap { width: min(100%, 1120px); margin: 0 auto; padding-top: 22px; }
+        .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+        .page-heading h2 { margin: 0 0 3px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 31px; font-weight: 600; }
+        .page-heading p { margin: 0; color: var(--redup); font-size: 12px; }
+        .data-note { margin: 0 0 18px; padding: 10px 12px; border-left: 3px solid var(--lembut); background: #f2eee7; color: var(--redup); font-size: 12px; }
+        .form-section { margin: 0 0 16px; padding: clamp(18px, 3vw, 26px); border: 1px solid var(--garis); background: var(--permukaan); }
+        .form-section h3 { margin: 0 0 18px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 25px; font-weight: 600; }
+        .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .field { min-width: 0; }
+        .field.full { grid-column: 1 / -1; }
+        .field label, .chapter-field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
+        .field input, .field select, .field textarea, .chapter-field input, .chapter-field textarea {
+            width: 100%;
+            min-height: 44px;
+            padding: 9px 11px;
+            border: 1px solid #9a8f83;
+            border-radius: 2px;
+            background: var(--permukaan);
+            color: var(--teks);
+        }
+        .field textarea, .chapter-field textarea { min-height: 138px; resize: vertical; }
+        .field input[readonly] { background: #f2eee7; color: var(--redup); }
+        .field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"],
+        .chapter-field input[aria-invalid="true"], .chapter-field textarea[aria-invalid="true"] { border-color: var(--galat); }
+        .field-help, .field-error, .choice-help { display: block; margin-top: 5px; font-size: 11px; }
+        .field-help, .choice-help { color: var(--redup); }
+        .field-error { color: var(--galat); }
+        .field-error:empty { display: none; }
+        .char-count { margin: 4px 0 0; color: var(--redup); font-size: 11px; text-align: right; }
+        .error-summary { margin: 0 0 16px; padding: 14px 18px; border: 1px solid #c7867d; background: #fff4f1; color: var(--galat); }
+        .error-summary h3 { margin: 0 0 7px; font-size: 14px; }
+        .error-summary ul { margin: 0; padding-left: 20px; font-size: 12px; }
+        .radio-list { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+        .radio-option { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; }
+        .radio-option input { width: 18px; height: 18px; accent-color: var(--aksen); }
+        .upload-note { margin: 0 0 10px; color: var(--redup); font-size: 12px; }
+        .cover-controls { display: grid; grid-template-columns: minmax(0, 1fr) 120px; align-items: start; gap: 22px; margin-top: 16px; }
+        .cover-preview {
+            display: grid;
+            width: 104px;
+            height: 146px;
+            place-items: center;
+            overflow: hidden;
+            border: 1px solid #c8b9a7;
+            color: var(--aksen);
+            font-size: 34px;
+        }
+        .cover-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .cover-1 { background: #d9d2c5; } .cover-2 { background: #cfc5b8; } .cover-3 { background: #e2d9cd; }
+        .cover-4 { background: #d4c9bc; } .cover-5 { background: #e3dbce; } .cover-6 { background: #cdc1b2; }
+        .cover-7 { background: #dbd1c2; } .cover-8 { background: #d6cbbd; } .cover-9 { background: #cbbfb0; }
+        .publish-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .chapter-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+        .chapter-toolbar p { margin: 0; color: var(--redup); font-size: 12px; }
+        .chapter-editor { margin-bottom: 12px; padding: 16px; border: 1px solid var(--garis); background: #fcfaf6; }
+        .chapter-editor:last-child { margin-bottom: 0; }
+        .chapter-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+        .chapter-editor-heading strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; }
+        .chapter-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+        .icon-action { display: inline-grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--garis); background: var(--permukaan); color: var(--aksen); }
+        .icon-action:hover { border-color: var(--lembut); background: #f2eee7; }
+        .icon-action:active { background: #e9e1d7; }
+        .icon-action:disabled { color: #756d65; opacity: 0.55; }
+        .chapter-fields { display: grid; gap: 13px; }
+        .add-chapter { min-height: 44px; margin-top: 12px; padding: 8px 13px; border: 1px solid var(--aksen); background: transparent; color: var(--aksen); font-size: 12px; font-weight: 600; }
+        .add-chapter:hover { background: #f2eee7; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin: 18px 0 8px; }
+        .primary-button, .secondary-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 17px; border: 1px solid var(--aksen); background: var(--aksen); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
+        .primary-button:hover { border-color: var(--hover); background: var(--hover); }
+        .primary-button:active { background: #4a382d; }
+        .secondary-link { border-color: var(--garis); background: var(--permukaan); color: var(--teks); }
+        .secondary-link:hover { border-color: var(--lembut); background: #f2eee7; }
+        .storage-error { margin: 12px 0; padding: 13px; border: 1px solid #c7867d; background: #fff4f1; color: var(--galat); font-size: 13px; }
+        .loading-state { margin: 20px 30px; color: var(--redup); font-size: 13px; }
+        .not-found { width: min(100%, 620px); margin: 14vh auto; padding: clamp(24px, 5vw, 40px); border: 1px solid var(--garis); background: var(--permukaan); }
+        .not-found h2 { margin: 0 0 8px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 36px; }
+        .not-found p { margin: 0 0 18px; color: var(--redup); font-size: 14px; }
+        .access-panel { width: min(100% - 32px, 560px); margin: 12vh auto; padding: clamp(24px, 5vw, 40px); border: 1px solid var(--garis); background: var(--permukaan); }
+        .access-panel h1 { margin: 0 0 8px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 36px; }
+        .access-panel p { margin: 0 0 20px; color: var(--redup); font-size: 14px; }
+        .access-panel > a:not(.primary-button) { display: inline-flex; align-items: center; min-height: 44px; margin-left: 12px; color: var(--aksen); font-size: 13px; }
+        dialog { width: min(460px, calc(100vw - 28px)); padding: 24px; border: 1px solid var(--garis); background: var(--permukaan); color: var(--teks); }
+        dialog::backdrop { background: rgb(25 21 18 / 52%); }
+        dialog h2 { margin: 0 0 9px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; }
+        dialog p { margin: 0 0 20px; color: var(--redup); font-size: 14px; }
+        .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; }
+        .dialog-actions button { min-height: 44px; padding: 9px 14px; border: 1px solid var(--garis); background: var(--permukaan); color: var(--teks); font-weight: 600; }
+        .dialog-actions .delete-confirm { border-color: #762d26; background: #762d26; color: #fff; }
+        .dialog-actions button:hover { filter: brightness(0.94); }
+        .toast { position: fixed; z-index: 60; right: 18px; bottom: 18px; max-width: min(420px, calc(100vw - 36px)); padding: 12px 16px; background: #2c2c2c; color: #fff; font-size: 13px; }
+        .admin-footer { grid-column: 2; padding: 18px 16px 26px; border-top: 1px solid var(--garis); color: var(--redup); font-size: 11px; text-align: center; }
+        @media (max-width: 950px) { .admin-layout { grid-template-columns: 210px minmax(0, 1fr); } .admin-sidebar { padding-right: 12px; padding-left: 12px; } }
+        @media (max-width: 720px) {
+            .admin-layout { display: block; }
+            .admin-sidebar { display: none; position: fixed; z-index: 42; inset: 0 auto 0 0; width: min(300px, 86vw); min-height: 100vh; padding-top: 16px; box-shadow: 12px 0 30px rgb(34 27 22 / 20%); }
+            .admin-sidebar.is-open { display: flex; }
+            .sidebar-close { display: inline-flex !important; align-items: center; justify-content: flex-end; min-height: 44px; margin: 0 6px 12px 0; border: 0; background: transparent; color: #faf9f6; font-size: 13px; }
+            .sidebar-scrim:not([hidden]) { display: block; position: fixed; z-index: 41; inset: 0; width: 100%; border: 0; background: rgb(25 21 18 / 48%); }
+            .admin-main { padding: 0 16px 30px; }
+            .topbar { justify-content: flex-start; min-height: 66px; }
+            .menu-toggle { display: inline-grid; flex: 0 0 auto; place-items: center; }
+            .topbar h1 { font-size: 27px; }
+            .topbar-user { margin-left: auto; }
+            .content-wrap { padding-top: 20px; }
+            .page-heading { align-items: flex-start; flex-direction: column; }
+            .admin-footer { padding-right: 16px; padding-left: 16px; }
+        }
+        @media (max-width: 560px) { .field-grid, .publish-grid { grid-template-columns: 1fr; } .field.full { grid-column: auto; } .cover-controls { grid-template-columns: 1fr; } .cover-preview { grid-row: 1; } .form-actions { flex-direction: column-reverse; } .form-actions > * { width: 100%; } .chapter-toolbar { align-items: flex-start; flex-direction: column; } }
+        @media (max-width: 480px) { .prototype-banner { padding: 9px 12px; font-size: 11px; } .toast { right: 12px; bottom: 12px; } }
+    </style>
+</head>
+<body>
+    <!-- Keamanan sungguhan harus berada di sisi server: sesi PHP, pemeriksaan peran di setiap halaman admin, hash kata sandi dengan password_hash, dan token CSRF pada setiap form. Pemeriksaan JavaScript ini hanya simulasi dan tidak memberi keamanan apa pun. -->
+    <div class="prototype-banner">Mode prototipe: tidak ada autentikasi sungguhan; data hanya tersimpan di browser ini.</div>
+    <section class="access-panel" id="accessPanel" aria-labelledby="accessHeading">
+        <h1 id="accessHeading">Akses khusus admin</h1>
+        <p id="accessMessage">Masuk dengan sesi demo untuk mengelola buku.</p>
+        <a class="primary-button" href="masuk.html">Masuk admin</a>
+        <a href="../index.html">Lihat situs</a>
+    </section>
+    <section class="not-found" id="notFoundState" aria-labelledby="notFoundHeading" hidden>
+        <h2 id="notFoundHeading">Buku tidak ditemukan</h2>
+        <p>Periksa tautan ubah buku atau kembali ke daftar katalog.</p>
+        <a class="primary-button" href="buku.html">Kembali ke daftar buku</a>
+    </section>
+    <div class="admin-layout" id="adminLayout" hidden>
+        <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="Tutup menu admin" hidden></button>
+        <aside class="admin-sidebar" id="adminSidebar" aria-label="Navigasi admin">
+            <button class="sidebar-close" id="closeMenu" type="button" aria-label="Tutup navigasi">Tutup menu</button>
+            <p class="sidebar-brand">Pustaka Purnama<span>PANEL ADMIN</span></p>
+            <nav class="admin-nav">
+                <a href="index.html"><i class="fas fa-th-large" aria-hidden="true"></i> Dasbor</a>
+                <a href="buku.html"><i class="fas fa-book" aria-hidden="true"></i> Buku</a>
+                <a href="buku-form.html" aria-current="page"><i class="fas fa-plus" aria-hidden="true"></i> Tambah buku</a>
+                <div class="nav-separator"></div>
+                <a href="../index.html"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Lihat situs</a>
+                <button id="logoutButton" type="button"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> Keluar</button>
+            </nav>
+            <div class="sidebar-spacer"></div>
+        </aside>
+        <main class="admin-main">
+            <header class="topbar">
+                <button class="menu-toggle" id="openMenu" type="button" aria-label="Buka menu admin" aria-controls="adminSidebar" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
+                <h1 id="pageTitle">Tambah buku</h1>
+                <span class="topbar-user" id="adminName"></span>
+            </header>
+            <p class="storage-error" id="storageError" role="alert" hidden></p>
+            <p class="loading-state" id="formLoading" role="status">Memuat formulir buku...</p>
+            <div class="content-wrap" id="formContent" hidden>
+                <div class="page-heading">
+                    <div><h2 id="formHeading">Informasi buku</h2><p>Isi informasi buku yang akan dikelola admin.</p></div>
+                </div>
+                <p class="data-note">Data tersimpan di salinan browser ini saja dan tidak mengubah situs publik. Teks bab contoh pada reader tidak ditempel ke judul buku sungguhan.</p>
+                <section class="error-summary" id="errorSummary" tabindex="-1" aria-labelledby="errorSummaryHeading" hidden>
+                    <h3 id="errorSummaryHeading">Periksa kembali beberapa bagian formulir:</h3>
+                    <ul id="errorList"></ul>
+                </section>
+                <form id="bookForm" novalidate>
+                    <section class="form-section" aria-labelledby="basicHeading">
+                        <h3 id="basicHeading">Informasi dasar</h3>
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="title">Judul buku <span aria-hidden="true">*</span></label>
+                                <input id="title" name="title" type="text" autocomplete="off" required aria-describedby="titleError">
+                                <small class="field-error" id="titleError"></small>
+                            </div>
+                            <div class="field">
+                                <label for="slug">Slug</label>
+                                <input id="slug" name="slug" type="text" autocomplete="off" spellcheck="false" aria-describedby="slugHelp slugError">
+                                <small class="field-help" id="slugHelp">Terbentuk dari judul saat menambah. Perubahan slug saat mengubah harus disengaja.</small>
+                                <small class="field-error" id="slugError"></small>
+                            </div>
+                            <div class="field">
+                                <label for="author">Penulis <span aria-hidden="true">*</span></label>
+                                <input id="author" name="author" type="text" autocomplete="name" required aria-describedby="authorError">
+                                <small class="field-error" id="authorError"></small>
+                            </div>
+                            <div class="field">
+                                <label for="genre">Genre</label>
+                                <select id="genre" name="genre" aria-describedby="genreError">
+                                    <option value="">Pilih genre</option>
+                                </select>
+                                <small class="field-error" id="genreError"></small>
+                            </div>
+                            <div class="field full" id="customGenreField" hidden>
+                                <label for="customGenre">Genre baru</label>
+                                <input id="customGenre" name="customGenre" type="text" autocomplete="off" aria-describedby="genreError">
+                            </div>
+                            <div class="field">
+                                <label for="year">Tahun terbit</label>
+                                <input id="year" name="year" type="number" inputmode="numeric" min="1000" aria-describedby="yearHelp yearError">
+                                <small class="field-help" id="yearHelp">Opsional. Masukkan tahun yang masuk akal.</small>
+                                <small class="field-error" id="yearError"></small>
+                            </div>
+                            <div class="field">
+                                <label for="pages">Jumlah halaman</label>
+                                <input id="pages" name="pages" type="number" inputmode="numeric" min="1" step="1" aria-describedby="pagesError">
+                                <small class="field-error" id="pagesError"></small>
+                            </div>
+                            <div class="field full" id="ratingField" hidden>
+                                <label for="rating">Rating pembaca (baca-saja)</label>
+                                <input id="rating" name="rating" type="text" readonly aria-describedby="ratingNote">
+                                <small class="field-help" id="ratingNote">Rating dihitung dari ulasan pembaca dan tidak diisi admin.</small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="form-section" aria-labelledby="contentHeading">
+                        <h3 id="contentHeading">Konten</h3>
+                        <div class="field-grid">
+                            <div class="field full">
+                                <label for="synopsis">Sinopsis <span aria-hidden="true">*</span></label>
+                                <textarea id="synopsis" name="synopsis" required aria-describedby="synopsisHelp synopsisCount synopsisError"></textarea>
+                                <small class="field-help" id="synopsisHelp">Tulis ringkasan dengan kata-katamu sendiri.</small>
+                                <p class="char-count" id="synopsisCount" aria-live="polite">0 karakter</p>
+                                <small class="field-error" id="synopsisError"></small>
+                            </div>
+                            <div class="field full">
+                                <label for="quote">Kutipan</label>
+                                <textarea id="quote" name="quote" aria-describedby="quoteHelp quoteError"></textarea>
+                                <small class="field-help" id="quoteHelp">Opsional. Pastikan kutipan boleh digunakan.</small>
+                                <small class="field-error" id="quoteError"></small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="form-section" aria-labelledby="coverHeading">
+                        <h3 id="coverHeading">Sampul</h3>
+                        <fieldset class="field" style="border:0;padding:0;margin:0">
+                            <legend class="field-help" style="margin-bottom:8px">Pilih tema bawaan atau gambar untuk pratinjau.</legend>
+                            <div class="radio-list">
+                                <label class="radio-option" for="coverTheme"><input id="coverTheme" type="radio" name="coverMode" value="tema" checked> Tema bawaan</label>
+                                <label class="radio-option" for="coverImage"><input id="coverImage" type="radio" name="coverMode" value="gambar"> Unggah gambar</label>
+                            </div>
+                        </fieldset>
+                        <div class="cover-controls">
+                            <div>
+                                <div class="field-grid" id="themeControls">
+                                    <div class="field">
+                                        <label for="coverClass">Warna sampul</label>
+                                        <select id="coverClass" aria-describedby="coverError">
+                                            <option value="cover-1">Kertas hangat</option>
+                                            <option value="cover-2">Batu lembut</option>
+                                            <option value="cover-3">Pasir</option>
+                                            <option value="cover-4">Tanah</option>
+                                            <option value="cover-5">Krem</option>
+                                            <option value="cover-6">Kayu</option>
+                                            <option value="cover-7">Senja</option>
+                                            <option value="cover-8">Kabut</option>
+                                            <option value="cover-9">Arang</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="coverIcon">Ikon sampul</label>
+                                        <select id="coverIcon">
+                                            <option value="fas fa-feather">Bulu</option>
+                                            <option value="fas fa-tree">Pohon</option>
+                                            <option value="fas fa-mountain">Gunung</option>
+                                            <option value="fas fa-crown">Mahkota</option>
+                                            <option value="fas fa-cloud-sun">Langit</option>
+                                            <option value="fas fa-compass">Kompas</option>
+                                            <option value="fas fa-water">Air</option>
+                                            <option value="fas fa-moon">Bulan</option>
+                                            <option value="fas fa-user">Sosok</option>
+                                            <option value="fas fa-brain">Pikiran</option>
+                                            <option value="fas fa-flask">Sains</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div id="uploadControls" hidden>
+                                    <p class="upload-note" id="uploadNote">Gambar hanya untuk pratinjau, tidak disimpan di penyimpanan browser.</p>
+                                    <label for="coverFile">Pilih JPG, PNG, atau WebP (maksimal 2 MB)</label>
+                                    <input id="coverFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-describedby="uploadNote uploadError">
+                                    <small class="field-error" id="uploadError"></small>
+                                </div>
+                                <small class="field-error" id="coverError"></small>
+                            </div>
+                            <div>
+                                <span class="field-help">Pratinjau sampul</span>
+                                <div class="cover-preview cover-1" id="coverPreview" aria-label="Pratinjau sampul">
+                                    <i class="fas fa-feather" id="coverPreviewIcon" aria-hidden="true"></i>
+                                    <img id="coverPreviewImage" alt="Pratinjau gambar sampul yang dipilih" width="104" height="146" hidden>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="form-section" aria-labelledby="publishHeading">
+                        <h3 id="publishHeading">Penerbitan</h3>
+                        <div class="publish-grid">
+                            <div class="field">
+                                <label for="status">Status</label>
+                                <select id="status" aria-describedby="statusHelp">
+                                    <option value="draf">Draf · belum ditampilkan ke pembaca</option>
+                                    <option value="terbit">Terbit · dapat dilihat pembaca</option>
+                                </select>
+                                <small class="field-help" id="statusHelp">Buku terbit wajib memiliki setidaknya satu bab berisi teks.</small>
+                            </div>
+                            <div class="field">
+                                <label for="access">Akses</label>
+                                <select id="access" aria-describedby="accessHelp">
+                                    <option value="gratis">Gratis</option>
+                                    <option value="anggota">Anggota</option>
+                                </select>
+                                <small class="field-help" id="accessHelp">Pilih siapa yang dapat membaca buku ini.</small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="form-section" aria-labelledby="chaptersHeading">
+                        <div class="chapter-toolbar">
+                            <div>
+                                <h3 id="chaptersHeading">Bab</h3>
+                                <p>Untuk status terbit, isi teks setidaknya pada satu bab.</p>
+                            </div>
+                            <button class="add-chapter" id="addChapter" type="button"><i class="fas fa-plus" aria-hidden="true"></i> Tambah bab</button>
+                        </div>
+                        <p class="field-error" id="chaptersError" role="alert"></p>
+                        <div id="chapterEditors"></div>
+                    </section>
+                    <div class="form-actions">
+                        <a class="secondary-link" href="buku.html">Batal</a>
+                        <button class="primary-button" type="submit" id="saveBook"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Simpan</button>
+                    </div>
+                </form>
+            </div>
+            <footer class="admin-footer">Panel admin prototipe · Pustaka Purnama</footer>
+        </main>
+    </div>
+
+    <dialog id="deleteChapterDialog" role="dialog" aria-modal="true" aria-labelledby="deleteChapterHeading" aria-describedby="deleteChapterMessage">
+        <h2 id="deleteChapterHeading">Hapus bab?</h2>
+        <p id="deleteChapterMessage"></p>
+        <div class="dialog-actions">
+            <button id="cancelChapterDelete" type="button">Batal</button>
+            <button class="delete-confirm" id="confirmChapterDelete" type="button">Hapus bab</button>
+        </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script>
+        const ADMIN_SESSION_KEY = 'pp_admin';
+        const ADMIN_BOOKS_KEY = 'pp_admin_books';
+        // Data sementara yang akan diganti query database. Sumbernya adalah BOOKS di buku.html.
+        const BOOKS = [
+            { id: 'laut-bercerita', title: 'Laut Bercerita', author: 'Leila S. Chudori', year: '1998', rating: '4.8', genre: 'Fiksi Sejarah', pages: '342', synopsis: 'Novel sejarah Leila S. Chudori ini mengisahkan perjuangan intelektual di era Orde Baru. Melalui kisah Mai dan teman-temannya, buku ini mengeksplorasi tema pengkhianatan, cinta, dan pencarian jati diri di tengah tekanan politik.', quote: "'Kita harus berani memilih, meski pilihan itu menyakitkan.'", coverClass: 'cover-1', icon: 'fas fa-feather' },
+            { id: 'ronggeng-dukuh-paruk', title: 'Ronggeng Dukuh Paruk', author: 'Ahmad Tohari', year: '1982', rating: '4.9', genre: 'Fiksi Desa', pages: '306', synopsis: 'Kisah tragis Srintil, penari ronggeng di Dukuh Paruk, yang menjadi simbol kebebasan di tengah kemiskinan dan tradisi desa. Novel trilogi ini menggambarkan konflik antara hasrat individu dan norma sosial masyarakat Jawa.', quote: "'Ronggeng bukan hanya tarian, tapi juga pemberontakan.'", coverClass: 'cover-2', icon: 'fas fa-tree' },
+            { id: 'pulang', title: 'Pulang', author: 'Tere Liye', year: '2015', rating: '4.7', genre: 'Fiksi Keluarga', pages: '512', synopsis: "Dimas Suryo, seorang penggiat seni dari Indonesia yang terdampar di Belanda selama 22 tahun, berjuang untuk pulang ke tanah air. Novel ini mengisahkan perjuangan keluarga, pengorbanan, dan makna 'pulang' bagi diaspora.", quote: "'Pulang bukan hanya soal tempat, tapi hati.'", coverClass: 'cover-3', icon: 'fas fa-mountain' },
+            { id: 'cantik-itu-luka', title: 'Cantik Itu Luka', author: 'Eka Kurniawan', year: '2002', rating: '4.6', genre: 'Magis Realisme', pages: '500', synopsis: 'Novel magis Eka Kurniawan mengisahkan sejarah keluarga dan bangsa Indonesia melalui tiga generasi perempuan. Dari masa penjajahan Jepang hingga era Soeharto, cerita penuh kekerasan, cinta, dan mistisisme Jawa.', quote: "'Cantik itu luka, karena selalu ada yang ingin melukainya.'", coverClass: 'cover-4', icon: 'fas fa-crown' },
+            { id: 'bumi-manusia', title: 'Bumi Manusia', author: 'Pramoedya Ananta Toer', year: '1980', rating: '4.9', genre: 'Sastra Kolonial', pages: '268', synopsis: 'Buku pertama Tetralogi Buru ini mengisahkan Minke, pemuda Jawa cerdas yang terdidik di sekolah Belanda. Melalui kisah cintanya dengan Annelies, Pramoedya menggambarkan kesadaran nasionalisme dan perjuangan melawan kolonialisme.', quote: "'Manusia Indonesia harus bangkit dari tanah dan budayanya sendiri.'", coverClass: 'cover-5', icon: 'fas fa-cloud-sun' },
+            { id: 'gadis-kretek', title: 'Gadis Kretek', author: 'Ratih Kumala', year: '2012', rating: '4.5', genre: 'Biografi Fiksi', pages: '384', synopsis: 'Novel sejarah modern tentang SoeKARNO, pendiri Djarum, dari anak pedagang rokok kretek hingga pengusaha sukses. Kisah cinta, ambisi, dan industri kretek di Kudus tahun 1960an.', quote: "'Dari asap kretek lahir mimpi besar.'", coverClass: 'cover-6', icon: 'fas fa-compass' },
+            { id: 'perahu-kertas', title: 'Perahu Kertas', author: 'Dee Lestari', year: '2009', rating: '4.7', genre: 'Romansa', pages: '448', synopsis: 'Dee Lestari menyajikan kisah cinta Kugy dan Keenan yang terhubung melalui lagu dan buku anak. Novel romansa ini juga mengeksplorasi passion menulis, bermusik, dan bagaimana seni menyatukan jiwa-jiwa yang berbeda.', quote: "'Cinta sejati ditemukan di tempat yang tak terduga.'", coverClass: 'cover-7', icon: 'fas fa-water' },
+            { id: 'laskar-pelangi', title: 'Laskar Pelangi', author: 'Andrea Hirata', year: '2005', rating: '4.9', genre: 'Semi-Autobiografi', pages: '508', synopsis: 'Ikal dan teman-temannya berjuang mengejar mimpi di Belitung miskin. Kisah nyata tentang persahabatan, guru Lintang yang berjalan kaki 25km sekolah, dan semangat belajar anak desa yang menginspirasi jutaan pembaca.', quote: "'Kegagalan hanyalah awal dari kisah sukses.'", coverClass: 'cover-8', icon: 'fas fa-moon' },
+            { id: 'sang-pemimpi', title: 'Sang Pemimpi', author: 'Andrea Hirata', year: '', rating: '4.7', genre: 'Biografi', pages: '', synopsis: '', quote: '', coverClass: 'cover-7', icon: 'fas fa-user' },
+            { id: 'filosofi-teras', title: 'Filosofi Teras', author: 'Henry Manampiring', year: '', rating: '4.9', genre: 'Filsafat', pages: '', synopsis: '', quote: '', coverClass: 'cover-8', icon: 'fas fa-brain' },
+            { id: 'cosmos', title: 'Cosmos', author: 'Carl Sagan', year: '', rating: '4.9', genre: 'Sains', pages: '', synopsis: '', quote: '', coverClass: 'cover-9', icon: 'fas fa-flask' },
+            { id: 'negeri-5-menara', title: 'Negeri 5 Menara', author: 'A. Fuadi', year: '', rating: '', genre: '', pages: '', synopsis: '', quote: '', coverClass: 'cover-3', icon: 'fas fa-mountain' },
+            { id: 'supernova', title: 'Supernova', author: 'Dee Lestari', year: '', rating: '', genre: '', pages: '', synopsis: '', quote: '', coverClass: 'cover-4', icon: 'fas fa-compass' }
+        ];
+        const SAMPLE_CHAPTERS = ['Bab 1 · Permulaan', 'Bab 2 · Jejak Langkah', 'Bab 3 · Persimpangan', 'Bab 4 · Di Balik Kabut', 'Bab 5 · Menuju Purnama'];
+        const COVER_CLASSES = ['cover-1', 'cover-2', 'cover-3', 'cover-4', 'cover-5', 'cover-6', 'cover-7', 'cover-8', 'cover-9'];
+        const ALLOWED_ICONS = ['fas fa-feather', 'fas fa-tree', 'fas fa-mountain', 'fas fa-crown', 'fas fa-cloud-sun', 'fas fa-compass', 'fas fa-water', 'fas fa-moon', 'fas fa-user', 'fas fa-brain', 'fas fa-flask'];
+        const form = document.getElementById('bookForm');
+        const formContent = document.getElementById('formContent');
+        const accessPanel = document.getElementById('accessPanel');
+        const accessMessage = document.getElementById('accessMessage');
+        const adminLayout = document.getElementById('adminLayout');
+        const notFoundState = document.getElementById('notFoundState');
+        const chapterEditors = document.getElementById('chapterEditors');
+        const errorSummary = document.getElementById('errorSummary');
+        const errorList = document.getElementById('errorList');
+        const deleteChapterDialog = document.getElementById('deleteChapterDialog');
+        let books = [];
+        let chapterData = [];
+        let selectedImage = null;
+        let currentImageUrl = '';
+        let originalId = '';
+        let editingBook = null;
+        let slugManuallyEdited = false;
+        let isDirty = false;
+        let toastTimer;
+        let chapterDeleteIndex = -1;
+        let chapterDeleteTrigger = null;
+
+        function createSeedBooks() {
+            // Teks reader.html berjudul Contoh Buku dan tidak ada pada BOOKS; bab buku seed sengaja tetap kosong.
+            return BOOKS.map(book => ({ ...book, status: 'terbit', akses: 'gratis', bab: SAMPLE_CHAPTERS.map(judul => ({ judul: judul, isi: '' })), updatedAt: '' }));
+        }
+
+        function readAdminSession() {
+            try {
+                const raw = localStorage.getItem(ADMIN_SESSION_KEY);
+                const session = raw ? JSON.parse(raw) : null;
+                return { session: session && session.role === 'admin' && typeof session.name === 'string' ? session : null, unavailable: false };
+            } catch (error) {
+                return { session: null, unavailable: true };
+            }
+        }
+
+        function readBooks() {
+            try {
+                const raw = localStorage.getItem(ADMIN_BOOKS_KEY);
+                if (raw === null) {
+                    const seed = createSeedBooks();
+                    localStorage.setItem(ADMIN_BOOKS_KEY, JSON.stringify(seed));
+                    return seed;
+                }
+                const saved = JSON.parse(raw);
+                if (!Array.isArray(saved)) throw new Error('Data katalog tidak berbentuk daftar.');
+                return saved;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function saveBooks(nextBooks) {
+            try {
+                localStorage.setItem(ADMIN_BOOKS_KEY, JSON.stringify(nextBooks));
+                return true;
+            } catch (error) {
+                const status = document.getElementById('storageError');
+                status.textContent = 'Perubahan tidak dapat disimpan. Periksa penyimpanan browser.';
+                status.hidden = false;
+                return false;
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.hidden = false;
+            window.clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(() => { toast.hidden = true; }, 3500);
+        }
+
+        function closeSidebar() {
+            document.getElementById('adminSidebar').classList.remove('is-open');
+            document.getElementById('sidebarScrim').hidden = true;
+            document.getElementById('openMenu').setAttribute('aria-expanded', 'false');
+            document.getElementById('openMenu').focus();
+        }
+
+        function slugify(value) {
+            return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        }
+
+        function markDirty() {
+            isDirty = true;
+        }
+
+        function clearFieldErrors() {
+            document.querySelectorAll('.field-error').forEach(error => { error.textContent = ''; });
+            document.querySelectorAll('[aria-invalid="true"]').forEach(field => field.removeAttribute('aria-invalid'));
+            const firstChapterBody = document.getElementById('chapterBody0');
+            if (firstChapterBody) firstChapterBody.setAttribute('aria-describedby', 'chapterBodyError0');
+            errorList.replaceChildren();
+            errorSummary.hidden = true;
+        }
+
+        function setFieldError(field, errorElement, message, issues) {
+            errorElement.textContent = message;
+            field.setAttribute('aria-invalid', 'true');
+            issues.push({ field: field, message: message });
+        }
+
+        function addSummary(issues) {
+            if (issues.length <= 1) return;
+            const uniqueMessages = [...new Set(issues.map(issue => issue.message))];
+            uniqueMessages.forEach(function (message) {
+                const item = document.createElement('li');
+                item.textContent = message;
+                errorList.append(item);
+            });
+            errorSummary.hidden = false;
+        }
+
+        function fillGenreOptions() {
+            const select = document.getElementById('genre');
+            const allGenres = new Set(BOOKS.map(book => book.genre).filter(Boolean));
+            books.forEach(book => { if (book.genre) allGenres.add(book.genre); });
+            [...allGenres].sort((a, b) => a.localeCompare(b, 'id')).forEach(function (genre) {
+                const option = document.createElement('option');
+                option.value = genre;
+                option.textContent = genre;
+                select.append(option);
+            });
+            const newOption = document.createElement('option');
+            newOption.value = '__genre_baru__';
+            newOption.textContent = 'Genre baru…';
+            select.append(newOption);
+        }
+
+        function setGenre(genre) {
+            const select = document.getElementById('genre');
+            const custom = document.getElementById('customGenre');
+            const exists = [...select.options].some(option => option.value === genre);
+            if (genre && !exists) {
+                select.value = '__genre_baru__';
+                custom.value = genre;
+            } else {
+                select.value = genre || '';
+                custom.value = '';
+            }
+            document.getElementById('customGenreField').hidden = select.value !== '__genre_baru__';
+        }
+
+        function updateCoverPreview() {
+            const coverClass = COVER_CLASSES.includes(document.getElementById('coverClass').value)
+                ? document.getElementById('coverClass').value
+                : COVER_CLASSES[0];
+            const iconClass = ALLOWED_ICONS.includes(document.getElementById('coverIcon').value)
+                ? document.getElementById('coverIcon').value
+                : ALLOWED_ICONS[0];
+            const preview = document.getElementById('coverPreview');
+            const icon = document.getElementById('coverPreviewIcon');
+            const image = document.getElementById('coverPreviewImage');
+            preview.className = 'cover-preview ' + coverClass;
+            icon.className = iconClass;
+            icon.hidden = true;
+            image.hidden = true;
+            image.removeAttribute('src');
+
+            if (document.getElementById('coverImage').checked && currentImageUrl) {
+                preview.className = 'cover-preview';
+                image.src = currentImageUrl;
+                image.hidden = false;
+            } else {
+                icon.hidden = false;
+            }
+        }
+
+        function renderChapters() {
+            chapterEditors.replaceChildren();
+            chapterData.forEach(function (chapter, index) {
+                const section = document.createElement('section');
+                const heading = document.createElement('div');
+                const title = document.createElement('strong');
+                const actions = document.createElement('div');
+                const moveUp = document.createElement('button');
+                const moveDown = document.createElement('button');
+                const remove = document.createElement('button');
+                const fields = document.createElement('div');
+                const titleField = document.createElement('div');
+                const titleLabel = document.createElement('label');
+                const titleInput = document.createElement('input');
+                const titleError = document.createElement('small');
+                const bodyField = document.createElement('div');
+                const bodyLabel = document.createElement('label');
+                const bodyInput = document.createElement('textarea');
+                const bodyError = document.createElement('small');
+                const titleId = 'chapterTitle' + index;
+                const bodyId = 'chapterBody' + index;
+                const titleErrorId = 'chapterTitleError' + index;
+                const bodyErrorId = 'chapterBodyError' + index;
+
+                section.className = 'chapter-editor';
+                heading.className = 'chapter-editor-heading';
+                title.textContent = 'Bab ' + (index + 1);
+                actions.className = 'chapter-actions';
+                moveUp.type = 'button';
+                moveUp.className = 'icon-action';
+                moveUp.dataset.chapterAction = 'naik';
+                moveUp.dataset.index = String(index);
+                moveUp.setAttribute('aria-label', 'Naikkan bab ' + (index + 1));
+                const upIcon = document.createElement('i');
+                upIcon.className = 'fas fa-arrow-up';
+                upIcon.setAttribute('aria-hidden', 'true');
+                moveUp.append(upIcon);
+                moveUp.disabled = index === 0;
+                moveDown.type = 'button';
+                moveDown.className = 'icon-action';
+                moveDown.dataset.chapterAction = 'turun';
+                moveDown.dataset.index = String(index);
+                moveDown.setAttribute('aria-label', 'Turunkan bab ' + (index + 1));
+                const downIcon = document.createElement('i');
+                downIcon.className = 'fas fa-arrow-down';
+                downIcon.setAttribute('aria-hidden', 'true');
+                moveDown.append(downIcon);
+                moveDown.disabled = index === chapterData.length - 1;
+                remove.type = 'button';
+                remove.className = 'icon-action';
+                remove.dataset.chapterAction = 'hapus';
+                remove.dataset.index = String(index);
+                remove.setAttribute('aria-label', 'Hapus bab ' + (index + 1));
+                const deleteIcon = document.createElement('i');
+                deleteIcon.className = 'fas fa-trash';
+                deleteIcon.setAttribute('aria-hidden', 'true');
+                remove.append(deleteIcon);
+                actions.append(moveUp, moveDown, remove);
+                heading.append(title, actions);
+
+                fields.className = 'chapter-fields';
+                titleField.className = 'chapter-field';
+                titleLabel.htmlFor = titleId;
+                titleLabel.textContent = 'Judul bab';
+                titleInput.id = titleId;
+                titleInput.type = 'text';
+                titleInput.value = chapter.judul || '';
+                titleInput.setAttribute('aria-describedby', titleErrorId);
+                titleError.id = titleErrorId;
+                titleError.className = 'field-error';
+                titleInput.addEventListener('input', function () {
+                    chapterData[index].judul = titleInput.value;
+                    markDirty();
+                });
+                titleField.append(titleLabel, titleInput, titleError);
+
+                bodyField.className = 'chapter-field';
+                bodyLabel.htmlFor = bodyId;
+                bodyLabel.textContent = 'Isi bab';
+                bodyInput.id = bodyId;
+                bodyInput.value = chapter.isi || '';
+                bodyInput.setAttribute('aria-describedby', bodyErrorId);
+                bodyError.id = bodyErrorId;
+                bodyError.className = 'field-error';
+                bodyInput.addEventListener('input', function () {
+                    chapterData[index].isi = bodyInput.value;
+                    markDirty();
+                });
+                bodyField.append(bodyLabel, bodyInput, bodyError);
+                fields.append(titleField, bodyField);
+                section.append(heading, fields);
+                chapterEditors.append(section);
+
+                moveUp.addEventListener('click', function () { moveChapter(index, -1); });
+                moveDown.addEventListener('click', function () { moveChapter(index, 1); });
+                remove.addEventListener('click', function () { askDeleteChapter(index, remove); });
+            });
+        }
+
+        function moveChapter(index, direction) {
+            const destination = index + direction;
+            if (destination < 0 || destination >= chapterData.length) return;
+            const moved = chapterData.splice(index, 1)[0];
+            chapterData.splice(destination, 0, moved);
+            markDirty();
+            renderChapters();
+            const action = direction < 0 ? 'naik' : 'turun';
+            const focusButton = chapterEditors.querySelector('[data-chapter-action="' + action + '"][data-index="' + destination + '"]');
+            if (focusButton && !focusButton.disabled) focusButton.focus();
+            else chapterEditors.querySelector('#chapterTitle' + destination).focus();
+        }
+
+        function askDeleteChapter(index, trigger) {
+            chapterDeleteIndex = index;
+            chapterDeleteTrigger = trigger;
+            document.getElementById('deleteChapterMessage').textContent = 'Bab “' + (chapterData[index].judul || 'tanpa judul') + '” akan dihapus dari formulir.';
+            deleteChapterDialog.showModal();
+            document.getElementById('cancelChapterDelete').focus();
+        }
+
+        function fillForm(book) {
+            document.getElementById('title').value = book.title || '';
+            document.getElementById('slug').value = book.id || '';
+            document.getElementById('author').value = book.author || '';
+            document.getElementById('year').value = book.year || '';
+            document.getElementById('pages').value = book.pages || '';
+            document.getElementById('synopsis').value = book.synopsis || '';
+            document.getElementById('quote').value = book.quote || '';
+            document.getElementById('rating').value = book.rating || 'Belum tersedia';
+            document.getElementById('ratingField').hidden = false;
+            document.getElementById('coverClass').value = COVER_CLASSES.includes(book.coverClass) ? book.coverClass : COVER_CLASSES[0];
+            document.getElementById('coverIcon').value = ALLOWED_ICONS.includes(book.icon) ? book.icon : ALLOWED_ICONS[0];
+            document.getElementById('status').value = book.status === 'draf' ? 'draf' : 'terbit';
+            document.getElementById('access').value = book.akses === 'anggota' ? 'anggota' : 'gratis';
+            setGenre(book.genre || '');
+            const chapters = Array.isArray(book.bab) ? book.bab : [];
+            chapterData = chapters.map(chapter => ({ judul: String(chapter.judul || ''), isi: String(chapter.isi || '') }));
+        }
+
+        function validateForm() {
+            clearFieldErrors();
+            const issues = [];
+            const title = document.getElementById('title');
+            const slug = document.getElementById('slug');
+            const author = document.getElementById('author');
+            const genre = document.getElementById('genre');
+            const customGenre = document.getElementById('customGenre');
+            const year = document.getElementById('year');
+            const pages = document.getElementById('pages');
+            const synopsis = document.getElementById('synopsis');
+
+            if (!title.value.trim()) setFieldError(title, document.getElementById('titleError'), 'Judul buku wajib diisi.', issues);
+            if (!author.value.trim()) setFieldError(author, document.getElementById('authorError'), 'Nama penulis wajib diisi.', issues);
+            if (!slug.value.trim()) setFieldError(slug, document.getElementById('slugError'), 'Slug wajib diisi.', issues);
+            const duplicate = books.some(book => book.id === slug.value.trim() && book.id !== originalId);
+            if (slug.value.trim() && duplicate) setFieldError(slug, document.getElementById('slugError'), 'Slug ini sudah digunakan buku lain.', issues);
+
+            const currentYear = new Date().getFullYear();
+            year.max = String(currentYear + 1);
+            if (year.value && (!Number.isInteger(Number(year.value)) || Number(year.value) < 1000 || Number(year.value) > currentYear + 1)) {
+                setFieldError(year, document.getElementById('yearError'), 'Tahun harus berupa angka antara 1000 dan ' + (currentYear + 1) + '.', issues);
+            }
+            if (pages.value && (!Number.isInteger(Number(pages.value)) || Number(pages.value) <= 0)) {
+                setFieldError(pages, document.getElementById('pagesError'), 'Jumlah halaman harus berupa bilangan bulat positif.', issues);
+            }
+            if (!synopsis.value.trim()) setFieldError(synopsis, document.getElementById('synopsisError'), 'Sinopsis wajib diisi.', issues);
+            if (genre.value === '__genre_baru__' && !customGenre.value.trim()) {
+                setFieldError(customGenre, document.getElementById('genreError'), 'Isi nama genre baru.', issues);
+            }
+
+            chapterData.forEach(function (chapter, index) {
+                const titleField = document.getElementById('chapterTitle' + index);
+                const titleError = document.getElementById('chapterTitleError' + index);
+                if (!chapter.judul.trim()) {
+                    setFieldError(titleField, titleError, 'Judul bab ' + (index + 1) + ' wajib diisi.', issues);
+                }
+            });
+
+            const imageMode = document.getElementById('coverImage').checked;
+            if (imageMode && !selectedImage) {
+                const fileField = document.getElementById('coverFile');
+                setFieldError(fileField, document.getElementById('uploadError'), 'Pilih gambar sampul yang valid untuk pratinjau.', issues);
+            }
+
+            if (document.getElementById('status').value === 'terbit' && !chapterData.some(chapter => chapter.isi.trim())) {
+                const firstBody = document.getElementById('chapterBody0');
+                const chapterError = document.getElementById('chaptersError');
+                chapterError.textContent = 'Buku berstatus terbit harus memiliki setidaknya satu bab yang berisi teks.';
+                if (firstBody) {
+                    firstBody.setAttribute('aria-invalid', 'true');
+                    firstBody.setAttribute('aria-describedby', 'chapterBodyError0 chaptersError');
+                }
+                issues.push({ field: firstBody || document.getElementById('addChapter'), message: chapterError.textContent });
+            }
+
+            addSummary(issues);
+            if (issues.length) {
+                issues[0].field.focus();
+                return false;
+            }
+            return true;
+        }
+
+        const authState = readAdminSession();
+        if (!authState.session) {
+            accessPanel.hidden = false;
+            if (authState.unavailable) accessMessage.textContent = 'Penyimpanan browser tidak tersedia. Sesi admin demo tidak dapat diperiksa.';
+        } else {
+            accessPanel.hidden = true;
+            adminLayout.hidden = false;
+            document.getElementById('adminName').textContent = authState.session.name;
+            books = readBooks();
+            if (!books) {
+                formContent.hidden = true;
+                document.getElementById('formLoading').hidden = true;
+                const storageError = document.getElementById('storageError');
+                storageError.textContent = 'Data buku tidak dapat dibaca dari penyimpanan browser. Muat ulang atau periksa penyimpanan situs.';
+                storageError.hidden = false;
+            } else {
+                document.getElementById('formLoading').hidden = true;
+                fillGenreOptions();
+                const params = new URLSearchParams(window.location.search);
+                const requestedId = params.get('id');
+                const isEdit = requestedId !== null;
+                originalId = isEdit ? requestedId : '';
+                editingBook = isEdit ? books.find(book => book.id === requestedId) || null : null;
+
+                if (isEdit) {
+                    document.title = 'Ubah Buku · Admin Pustaka Purnama';
+                    document.getElementById('pageTitle').textContent = 'Ubah buku';
+                }
+
+                if (isEdit && !editingBook) {
+                    formContent.hidden = true;
+                    notFoundState.hidden = false;
+                } else {
+                    formContent.hidden = false;
+                    if (editingBook) {
+                        document.getElementById('formHeading').textContent = 'Ubah informasi buku';
+                        fillForm(editingBook);
+                    } else {
+                        chapterData = SAMPLE_CHAPTERS.map(judul => ({ judul: judul, isi: '' }));
+                    }
+                    renderChapters();
+                    document.getElementById('synopsisCount').textContent = document.getElementById('synopsis').value.length + ' karakter';
+
+                    document.getElementById('title').addEventListener('input', function () {
+                        if (!isEdit && !slugManuallyEdited) document.getElementById('slug').value = slugify(this.value);
+                        markDirty();
+                    });
+                    document.getElementById('slug').addEventListener('input', function () {
+                        slugManuallyEdited = true;
+                        this.value = slugify(this.value);
+                        markDirty();
+                    });
+                    document.getElementById('genre').addEventListener('change', function () {
+                        document.getElementById('customGenreField').hidden = this.value !== '__genre_baru__';
+                        if (this.value !== '__genre_baru__') document.getElementById('customGenre').value = '';
+                        markDirty();
+                    });
+                    document.getElementById('customGenre').addEventListener('input', markDirty);
+                    document.getElementById('synopsis').addEventListener('input', function () {
+                        document.getElementById('synopsisCount').textContent = this.value.length + ' karakter';
+                        markDirty();
+                    });
+
+                    ['coverClass', 'coverIcon'].forEach(function (id) {
+                        document.getElementById(id).addEventListener('change', function () {
+                            updateCoverPreview();
+                            markDirty();
+                        });
+                    });
+
+                    const uploadControls = document.getElementById('uploadControls');
+                    const themeControls = document.getElementById('themeControls');
+                    document.querySelectorAll('input[name="coverMode"]').forEach(function (radio) {
+                        radio.addEventListener('change', function () {
+                            const imageMode = document.getElementById('coverImage').checked;
+                            uploadControls.hidden = !imageMode;
+                            themeControls.hidden = imageMode;
+                            if (!imageMode && selectedImage) {
+                                URL.revokeObjectURL(currentImageUrl);
+                                currentImageUrl = '';
+                                selectedImage = null;
+                                document.getElementById('coverFile').value = '';
+                            }
+                            updateCoverPreview();
+                            markDirty();
+                        });
+                    });
+
+                    document.getElementById('coverFile').addEventListener('change', function () {
+                        const file = this.files && this.files[0];
+                        const error = document.getElementById('uploadError');
+                        error.textContent = '';
+                        this.removeAttribute('aria-invalid');
+                        selectedImage = null;
+                        window.addEventListener('pagehide', function () {
+                            if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
+                        });
+                        currentImageUrl = '';
+                        if (!file) {
+                            updateCoverPreview();
+                            return;
+                        }
+
+                        const extension = file.name.split('.').pop().toLowerCase();
+                        const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+                        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                        if (!allowedExtensions.includes(extension) || !allowedTypes.includes(file.type)) {
+                            error.textContent = 'Jenis file tidak didukung. Pilih gambar JPG, PNG, atau WebP.';
+                            this.setAttribute('aria-invalid', 'true');
+                            this.value = '';
+                            updateCoverPreview();
+                            return;
+                        }
+                        if (file.size > 2 * 1024 * 1024) {
+                            error.textContent = 'Ukuran gambar melebihi 2 MB. Pilih file yang lebih kecil.';
+                            this.setAttribute('aria-invalid', 'true');
+                            this.value = '';
+                            updateCoverPreview();
+                            return;
+                        }
+
+                        selectedImage = file;
+                        // Versi PHP harus memeriksa ulang MIME asli dan ukuran di server, mengganti nama berkas secara acak, lalu menyimpannya di folder upload.
+                        currentImageUrl = URL.createObjectURL(file);
+                        updateCoverPreview();
+                        markDirty();
+                    });
+
+                    document.getElementById('addChapter').addEventListener('click', function () {
+                        chapterData.push({ judul: 'Bab ' + (chapterData.length + 1), isi: '' });
+                        markDirty();
+                        renderChapters();
+                        document.getElementById('chapterTitle' + (chapterData.length - 1)).focus();
+                    });
+
+                    document.getElementById('confirmChapterDelete').addEventListener('click', function () {
+                        if (chapterDeleteIndex < 0 || chapterDeleteIndex >= chapterData.length) {
+                            deleteChapterDialog.close();
+                            showToast('Bab tidak ditemukan di formulir.');
+                            return;
+                        }
+                        chapterData.splice(chapterDeleteIndex, 1);
+                        markDirty();
+                        renderChapters();
+                        deleteChapterDialog.close();
+                    });
+                    document.getElementById('cancelChapterDelete').addEventListener('click', function () {
+                        deleteChapterDialog.close();
+                    });
+                    deleteChapterDialog.addEventListener('close', function () {
+                        if (chapterDeleteTrigger && chapterDeleteTrigger.isConnected) chapterDeleteTrigger.focus();
+                        else document.getElementById('addChapter').focus();
+                        chapterDeleteIndex = -1;
+                        chapterDeleteTrigger = null;
+                    });
+                    document.addEventListener('keydown', function (event) {
+                        if (event.key === 'Escape' && deleteChapterDialog.open) {
+                            event.preventDefault();
+                            deleteChapterDialog.close();
+                        }
+                    });
+
+                    form.querySelectorAll('input, select, textarea').forEach(function (field) {
+                        field.addEventListener('input', markDirty);
+                        field.addEventListener('change', markDirty);
+                    });
+                    window.addEventListener('beforeunload', function (event) {
+                        if (!isDirty) return;
+                        event.preventDefault();
+                        event.returnValue = '';
+                    });
+
+                    form.addEventListener('submit', function (event) {
+                        event.preventDefault();
+                        if (!validateForm()) return;
+
+                        const genreSelect = document.getElementById('genre');
+                        const genreValue = genreSelect.value === '__genre_baru__'
+                            ? document.getElementById('customGenre').value.trim()
+                            : genreSelect.value;
+                        const nextBook = {
+                            id: document.getElementById('slug').value.trim(),
+                            title: document.getElementById('title').value.trim(),
+                            author: document.getElementById('author').value.trim(),
+                            year: document.getElementById('year').value.trim(),
+                            rating: editingBook ? editingBook.rating : '',
+                            genre: genreValue,
+                            pages: document.getElementById('pages').value.trim(),
+                            synopsis: document.getElementById('synopsis').value.trim(),
+                            quote: document.getElementById('quote').value.trim(),
+                            coverClass: COVER_CLASSES.includes(document.getElementById('coverClass').value) ? document.getElementById('coverClass').value : COVER_CLASSES[0],
+                            icon: ALLOWED_ICONS.includes(document.getElementById('coverIcon').value) ? document.getElementById('coverIcon').value : ALLOWED_ICONS[0],
+                            status: document.getElementById('status').value,
+                            akses: document.getElementById('access').value,
+                            bab: chapterData.map(chapter => ({ judul: chapter.judul.trim(), isi: chapter.isi.trim() })),
+                            updatedAt: new Date().toISOString()
+                        };
+
+                        const nextBooks = editingBook
+                            ? books.map(book => book.id === originalId ? nextBook : book)
+                            : books.concat(nextBook);
+                        if (!editingBook && nextBooks.length === books.length) {
+                            showToast('Buku tidak dapat ditambahkan ke katalog.');
+                            return;
+                        }
+                        if (!saveBooks(nextBooks)) return;
+
+                        isDirty = false;
+                        showToast(selectedImage
+                            ? 'Buku tersimpan. Gambar hanya digunakan untuk pratinjau.'
+                            : 'Buku berhasil disimpan.');
+                        window.setTimeout(function () { window.location.href = 'buku.html'; }, 900);
+                    });
+                }
+            }
+
+            const menuButton = document.getElementById('openMenu');
+            const sidebar = document.getElementById('adminSidebar');
+            const scrim = document.getElementById('sidebarScrim');
+            menuButton.addEventListener('click', function () {
+                sidebar.classList.add('is-open');
+                scrim.hidden = false;
+                menuButton.setAttribute('aria-expanded', 'true');
+                document.getElementById('closeMenu').focus();
+            });
+            document.getElementById('closeMenu').addEventListener('click', closeSidebar);
+            scrim.addEventListener('click', closeSidebar);
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && sidebar.classList.contains('is-open')) closeSidebar();
+            });
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    if (window.matchMedia('(max-width: 720px)').matches) closeSidebar();
+                });
+            });
+            document.getElementById('logoutButton').addEventListener('click', function () {
+                try {
+                    localStorage.removeItem(ADMIN_SESSION_KEY);
+                    window.location.href = 'masuk.html';
+                } catch (error) {
+                    const storageError = document.getElementById('storageError');
+                    storageError.textContent = 'Sesi demo tidak dapat dihapus. Periksa penyimpanan browser.';
+                    storageError.hidden = false;
+                }
+            });
+
+            if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
+        }
+    </script>
+</body>
+</html>

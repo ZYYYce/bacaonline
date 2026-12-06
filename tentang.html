@@ -110,6 +110,47 @@
             color: #7a5d4a;
         }
 
+        /* === STATUS MASUK (simulasi prototipe) === */
+        .user-actions {
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .akun-nama {
+            display: inline-block;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #7a5d4a;
+            max-width: 9em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .btn-keluar {
+            background: transparent;
+            border: 1px solid #e0dcd3;
+            border-radius: 30px;
+            padding: 0.2rem 0.75rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.78rem;
+            color: #5e4739;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .btn-keluar:hover {
+            background: #f0ebe3;
+            border-color: #b7a089;
+        }
+
+        #profilLink:focus-visible,
+        .btn-keluar:focus-visible {
+            outline: 2px solid #7a5d4a;
+            outline-offset: 3px;
+        }
+
         /* === JUDUL HALAMAN === */
         .page-hero {
             text-align: center;
@@ -455,7 +496,7 @@
         <div class="user-actions">
             <a href="#"><i class="fas fa-search"></i></a>
             <a href="#"><i class="far fa-bookmark"></i></a>
-            <a href="#"><i class="far fa-user-circle"></i></a>
+            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
         </div>
     </header>
 
@@ -574,5 +615,47 @@
         </div>
     </footer>
 </div>
+<!-- Duplikasi cuplikan header di bawah ini akan hilang saat header menjadi include PHP. -->
+<script>
+    // Status masuk hanya simulasi di browser; autentikasi sungguhan nanti dibuat
+    // di sisi server dengan PHP (password_hash + sesi PHP).
+    (function () {
+        var tautan = document.getElementById('profilLink');
+        if (!tautan) return;
+
+        var sesi = null;
+        try {
+            var mentah = localStorage.getItem('pp_session');
+            sesi = mentah ? JSON.parse(mentah) : null;
+        } catch (err) {
+            sesi = null; // penyimpanan gagal: anggap belum masuk
+        }
+        if (!sesi || typeof sesi.name !== 'string' || !sesi.name.trim()) return;
+
+        var nama = sesi.name.trim();
+        var tampil = nama.length > 16 ? nama.slice(0, 15) + '…' : nama;
+
+        tautan.textContent = '';
+        var label = document.createElement('span');
+        label.className = 'akun-nama';
+        label.textContent = tampil;
+        tautan.appendChild(label);
+        tautan.href = 'koleksi.html';
+        tautan.setAttribute('aria-label', 'Akun ' + nama);
+
+        var keluar = document.createElement('button');
+        keluar.type = 'button';
+        keluar.className = 'btn-keluar';
+        keluar.textContent = 'Keluar';
+        keluar.addEventListener('click', function () {
+            try {
+                localStorage.removeItem('pp_session');
+            } catch (err) {}
+            window.location.href = 'index.html';
+        });
+        tautan.parentNode.appendChild(keluar);
+    })();
+</script>
+
 </body>
 </html>

@@ -110,6 +110,132 @@
             color: #7a5d4a;
         }
 
+        /* === STATUS MASUK (simulasi prototipe) === */
+        .user-actions {
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .akun-nama {
+            display: inline-block;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #7a5d4a;
+            max-width: 9em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .btn-keluar {
+            background: transparent;
+            border: 1px solid #e0dcd3;
+            border-radius: 30px;
+            padding: 0.2rem 0.75rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.78rem;
+            color: #5e4739;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .btn-keluar:hover {
+            background: #f0ebe3;
+            border-color: #b7a089;
+        }
+
+        #profilLink:focus-visible,
+        .btn-keluar:focus-visible {
+            outline: 2px solid #7a5d4a;
+            outline-offset: 3px;
+        }
+
+        /* === PANEL KEADAAN: BELUM MASUK & KOLEKSI KOSONG === */
+        [hidden] {
+            display: none !important;
+        }
+
+        .panel-kosong {
+            text-align: center;
+            background: #ffffffd6;
+            border: 1px solid #e4dfd7;
+            border-radius: 24px;
+            padding: 3rem 1.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 8px 18px -8px rgba(70, 50, 35, 0.04);
+        }
+
+        .panel-kosong > i {
+            font-size: 2.6rem;
+            color: #b7a089;
+            margin-bottom: 1rem;
+        }
+
+        .panel-kosong h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #1f1e1c;
+            margin-bottom: 0.5rem;
+        }
+
+        .panel-kosong p {
+            color: #5f584f;
+            max-width: 46ch;
+            margin: 0 auto 1.5rem;
+            font-weight: 300;
+        }
+
+        .panel-aksi {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-ajakan-utama,
+        .btn-ajakan-samping {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        .btn-ajakan-utama {
+            background: #7a5d4a;
+            color: #ffffff;
+            border: 1px solid #7a5d4a;
+        }
+
+        .btn-ajakan-utama:hover {
+            background: #5e4739;
+            border-color: #5e4739;
+        }
+
+        .btn-ajakan-samping {
+            background: transparent;
+            color: #5e4739;
+            border: 1px solid #b7a089;
+        }
+
+        .btn-ajakan-samping:hover {
+            background: #f0ebe3;
+            border-color: #7a5d4a;
+        }
+
+        .btn-ajakan-utama:focus-visible,
+        .btn-ajakan-samping:focus-visible {
+            outline: 2px solid #7a5d4a;
+            outline-offset: 3px;
+        }
+
         /* === PROFIL SINGKAT PEMBACA === */
         .reader-profile {
             display: flex;
@@ -481,9 +607,22 @@
         <div class="user-actions">
             <a href="#"><i class="fas fa-search"></i></a>
             <a href="#"><i class="fas fa-bookmark" style="color: #7a5d4a;"></i></a>
-            <a href="#"><i class="far fa-user-circle"></i></a>
+            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
         </div>
     </header>
+
+    <!-- Keadaan 1: belum masuk — panel ajakan menggantikan seluruh isi koleksi -->
+    <section id="panelMasuk" class="panel-kosong" hidden aria-labelledby="judulPanelMasuk">
+        <i class="fas fa-user-lock" aria-hidden="true"></i>
+        <h1 id="judulPanelMasuk">Masuk untuk melihat koleksimu</h1>
+        <p>Buku yang sedang kamu baca, yang sudah selesai, dan yang ingin dibaca tersimpan di satu tempat.</p>
+        <div class="panel-aksi">
+            <a class="btn-ajakan-utama" href="masuk.html?next=koleksi.html">Masuk</a>
+            <a class="btn-ajakan-samping" href="daftar.html">Daftar</a>
+        </div>
+    </section>
+
+    <div id="koleksiIsi">
 
     <!-- Profil pembaca & ringkasan koleksi -->
     <div class="reader-profile">
@@ -516,8 +655,15 @@
         <button class="tab-btn">Ingin Dibaca <span class="count-badge">6</span></button>
     </div>
 
+    <!-- Keadaan 2: sudah masuk, koleksi kosong — pesannya mengikuti tab yang aktif -->
+    <div id="panelKosong" class="panel-kosong" hidden aria-live="polite">
+        <i id="kosongIkon" class="fas fa-book-open" aria-hidden="true"></i>
+        <p id="kosongPesan">Belum ada buku yang sedang dibaca</p>
+        <a class="btn-ajakan-utama" href="jelajah.html">Jelajahi buku</a>
+    </div>
+
     <!-- Grid Koleksi (menampilkan "Sedang Dibaca" sebagai default) -->
-    <div class="collection-grid">
+    <div id="gridKoleksi" class="collection-grid">
         <!-- Item 1 - progress 68% -->
         <div class="collection-card">
             <div class="card-inner">
@@ -598,12 +744,13 @@
 
     <!-- Selesai dibaca (contoh preview, sebenarnya di tab terpisah tapi sebagai showcase) 
          kita tambahkan satu baris kecil di bawah untuk memperkaya -->
-    <div style="margin-top: 1rem;">
+    <div id="terakhirSelesai" style="margin-top: 1rem;">
         <span style="color:#7a5d4a; font-weight: 300;"><i class="fas fa-check-circle"></i> Terakhir selesai: <strong>Laskar Pelangi</strong> (2 hari lalu) — </span>
         <a href="#" style="color:#5e4739; text-decoration: none; border-bottom:1px dotted;">lihat semua selesai →</a>
     </div>
 
     <!-- Bagian: "Ingin Dibaca" preview ringkas -->
+    <div id="saranBawah">
     <div class="section-label" style="margin-top: 3.5rem;">
         <h2>Ingin Dibaca</h2>
         <a href="#">Kelola daftar <i class="fas fa-arrow-right"></i></a>
@@ -662,6 +809,9 @@
             <div class="suggestion-author">Andrea Hirata</div>
         </div>
     </div>
+    </div><!-- penutup #saranBawah -->
+
+    </div><!-- penutup #koleksiIsi -->
 
     <!-- Footer -->
     <footer class="main-footer">
@@ -676,19 +826,101 @@
     </footer>
 </div>
 
-<!-- sedikit interaksi agar tab terasa hidup (opsional) -->
+<!-- Keadaan halaman koleksi + interaksi tab (prototipe) -->
 <script>
     (function() {
+        // ===== Status masuk: hanya simulasi di browser =====
+        // localStorage `pp_session` berisi { name, email }; kata sandi tidak
+        // pernah disimpan. Autentikasi sungguhan nanti dibuat di sisi server
+        // dengan PHP (hash kata sandi password_hash + sesi PHP).
+        function bacaSesi() {
+            try {
+                var mentah = localStorage.getItem('pp_session');
+                return mentah ? JSON.parse(mentah) : null;
+            } catch (err) {
+                return null; // penyimpanan gagal: anggap belum masuk
+            }
+        }
+
+        // ?kosong=1 hanya alat demo untuk memunculkan keadaan "koleksi kosong";
+        // nanti keadaan ini dihasilkan oleh query database, bukan parameter URL.
+        var params = new URLSearchParams(window.location.search);
+        var demoKosong = params.get('kosong') === '1';
+
+        // Keadaan 2 juga muncul bila fitur "Tambah ke Koleksi" di buku.html
+        // (kunci localStorage `pustakaPurnamaKoleksi`) sudah pernah dipakai lalu
+        // dikosongkan. Jika kunci itu belum pernah ada, tampilan lama tetap dipakai.
+        function koleksiPenggunaKosong() {
+            try {
+                var mentah = localStorage.getItem('pustakaPurnamaKoleksi');
+                if (mentah === null) return false;
+                var daftar = JSON.parse(mentah);
+                return Array.isArray(daftar) && daftar.length === 0;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        var panelMasuk = document.getElementById('panelMasuk');
+        var panelKosong = document.getElementById('panelKosong');
+        var isi = document.getElementById('koleksiIsi');
+        var keadaanKosong = false;
+
+        var pesanKosong = [
+            'Belum ada buku yang sedang dibaca',
+            'Belum ada buku yang selesai dibaca',
+            'Belum ada buku yang ingin dibaca'
+        ];
+        var ikonKosong = ['fas fa-book-open', 'fas fa-check-circle', 'far fa-bookmark'];
+
+        function tampilkanPesanKosong(indeks) {
+            document.getElementById('kosongIkon').className = ikonKosong[indeks];
+            document.getElementById('kosongPesan').textContent = pesanKosong[indeks];
+        }
+
         // Fungsi kecil untuk UX — klik tab memberi efek (tanpa routing)
         const tabs = document.querySelectorAll('.tab-btn');
-        tabs.forEach(tab => {
+        tabs.forEach((tab, indeks) => {
             tab.addEventListener('click', function(e) {
                 tabs.forEach(t => t.classList.remove('active'));
                 this.classList.add('active');
                 // Di aplikasi nyata, konten grid akan berubah.
-                // Untuk demo, kita cukup ubah visual tab.
+                // Untuk demo, kita cukup ubah visual tab — kecuali pada keadaan
+                // "koleksi kosong", di mana pesan kosongnya ikut menyesuaikan tab.
+                if (keadaanKosong) tampilkanPesanKosong(indeks);
             });
         });
+
+        // ===== Tiga keadaan tampilan koleksi =====
+        function terapkanKeadaan() {
+            if (!bacaSesi()) {
+                // Keadaan 1: belum masuk — panel ajakan menggantikan seluruh isi.
+                isi.hidden = true;
+                panelMasuk.hidden = false;
+                return;
+            }
+
+            panelMasuk.hidden = true;
+            isi.hidden = false;
+
+            if (!demoKosong && !koleksiPenggunaKosong()) {
+                return; // Keadaan 3: sudah masuk dengan isi — tampilan lama tidak diubah.
+            }
+
+            // Keadaan 2: sudah masuk, koleksi kosong.
+            keadaanKosong = true;
+            document.getElementById('gridKoleksi').hidden = true;
+            document.getElementById('terakhirSelesai').hidden = true;
+            document.getElementById('saranBawah').hidden = true;
+            panelKosong.hidden = false;
+
+            // Ringkasan dan lencana tab ikut menyesuaikan isi yang kosong.
+            document.querySelectorAll('.stat-number').forEach(function (el) { el.textContent = '0'; });
+            document.querySelectorAll('.count-badge').forEach(function (el) { el.textContent = '0'; });
+            tampilkanPesanKosong(0);
+        }
+
+        terapkanKeadaan();
     })();
 </script>
 <!-- Modal Detail Buku -->
@@ -696,7 +928,7 @@
   <div class="modal-backdrop"></div>
   <div class="modal-content">
     <button class="modal-close">&amp;#215;</button>
-    <div class="modal-cover"></div>
+    <div class="modal-cover"><i aria-hidden="true"></i></div>
     <div class="modal-details">
       <h2 class="modal-title"></h2>
       <div class="modal-author"></div>
@@ -711,6 +943,7 @@
       <div class="modal-actions">
         <button class="btn-read"><i class="fas fa-book-reader"></i> Lanjut Baca</button>
         <button class="btn-collection"><i class="far fa-bookmark"></i> Favorit</button>
+        <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
       </div>
     </div>
   </div>
@@ -844,9 +1077,10 @@
 }
 .modal-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
 }
-.btn-read, .btn-collection {
+.btn-read, .btn-collection, .btn-detail {
   padding: 1rem 2rem;
   border-radius: 40px;
   font-weight: 500;
@@ -854,6 +1088,19 @@
   transition: all 0.2s;
   border: none;
   font-family: 'Inter', sans-serif;
+}
+.btn-detail {
+  background: transparent;
+  color: #5e4739;
+  border: 1px solid #b7a089;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.btn-detail:hover {
+  background: #7a5d4a;
+  color: white;
 }
 .btn-read {
   background: #7a5d4a;
@@ -889,6 +1136,15 @@
 document.addEventListener('DOMContentLoaded', function() {
   const modal = document.getElementById('bookModal');
   const covers = document.querySelectorAll('.card-cover');
+  const detailLink = document.querySelector('.btn-detail');
+
+  function createBookSlug(title) {
+    return String(title || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
   
   covers.forEach(cover => {
     cover.style.cursor = 'pointer';
@@ -912,11 +1168,19 @@ document.addEventListener('DOMContentLoaded', function() {
       document.querySelector('.modal-synopsis').textContent = synopsis;
       document.querySelector('.modal-quote').textContent = quote;
       document.querySelector('.modal-cover i').className = iconClass;
+      if (detailLink) {
+        const slug = createBookSlug(title);
+        detailLink.href = slug ? 'buku.html?id=' + encodeURIComponent(slug) : 'buku.html';
+      }
       
       modal.style.display = 'block';
     });
   });
   
+  document.querySelector('.btn-read').addEventListener('click', () => {
+    window.location.href = 'reader.html';
+  });
+
   // Close modal
   const closeBtn = document.querySelector('.modal-close');
   const backdrop = document.querySelector('.modal-backdrop');
@@ -932,6 +1196,48 @@ document.addEventListener('DOMContentLoaded', function() {
     if (e.key === 'Escape') modal.style.display = 'none';
   });
 });
+</script>
+
+<!-- Duplikasi cuplikan header di bawah ini akan hilang saat header menjadi include PHP. -->
+<script>
+    // Status masuk hanya simulasi di browser; autentikasi sungguhan nanti dibuat
+    // di sisi server dengan PHP (password_hash + sesi PHP).
+    (function () {
+        var tautan = document.getElementById('profilLink');
+        if (!tautan) return;
+
+        var sesi = null;
+        try {
+            var mentah = localStorage.getItem('pp_session');
+            sesi = mentah ? JSON.parse(mentah) : null;
+        } catch (err) {
+            sesi = null; // penyimpanan gagal: anggap belum masuk
+        }
+        if (!sesi || typeof sesi.name !== 'string' || !sesi.name.trim()) return;
+
+        var nama = sesi.name.trim();
+        var tampil = nama.length > 16 ? nama.slice(0, 15) + '…' : nama;
+
+        tautan.textContent = '';
+        var label = document.createElement('span');
+        label.className = 'akun-nama';
+        label.textContent = tampil;
+        tautan.appendChild(label);
+        tautan.href = 'koleksi.html';
+        tautan.setAttribute('aria-label', 'Akun ' + nama);
+
+        var keluar = document.createElement('button');
+        keluar.type = 'button';
+        keluar.className = 'btn-keluar';
+        keluar.textContent = 'Keluar';
+        keluar.addEventListener('click', function () {
+            try {
+                localStorage.removeItem('pp_session');
+            } catch (err) {}
+            window.location.href = 'index.html';
+        });
+        tautan.parentNode.appendChild(keluar);
+    })();
 </script>
 
 </body>
