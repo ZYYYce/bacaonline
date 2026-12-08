@@ -421,6 +421,20 @@
             color: #7a5d4a;
         }
 
+        .chapter-link.is-disabled {
+            color: #6e675f;
+            cursor: default;
+        }
+
+        .chapter-link.is-disabled:hover {
+            background: transparent;
+            color: #6e675f;
+        }
+
+        .chapter-link.is-disabled .chapter-action {
+            color: #8c847a;
+        }
+
         .chapter-name {
             font-weight: 500;
         }
@@ -1348,13 +1362,13 @@ function renderBookDetail(main, book) {
     const chapterList = document.createElement('ul');
     chapterList.className = 'chapter-list';
 
-    SAMPLE_CHAPTERS.forEach((chapterTitle, index) => {
+    SAMPLE_CHAPTERS.forEach((chapterTitle) => {
         const li = document.createElement('li');
         li.className = 'chapter-item';
 
-        const link = document.createElement('a');
-        link.className = 'chapter-link';
-        link.href = 'reader.html?id=' + encodeURIComponent(book.id) + '&bab=' + (index + 1);
+        const row = document.createElement('span');
+        row.className = 'chapter-link is-disabled';
+        row.setAttribute('aria-disabled', 'true');
 
         const nameSpan = document.createElement('span');
         nameSpan.className = 'chapter-name';
@@ -1362,15 +1376,11 @@ function renderBookDetail(main, book) {
 
         const actionSpan = document.createElement('span');
         actionSpan.className = 'chapter-action';
-        actionSpan.appendChild(document.createTextNode('Baca '));
-        const arrowIcon = document.createElement('i');
-        arrowIcon.className = 'fas fa-arrow-right';
-        arrowIcon.setAttribute('aria-hidden', 'true');
-        actionSpan.appendChild(arrowIcon);
+        actionSpan.textContent = 'Belum tersedia';
 
-        link.appendChild(nameSpan);
-        link.appendChild(actionSpan);
-        li.appendChild(link);
+        row.appendChild(nameSpan);
+        row.appendChild(actionSpan);
+        li.appendChild(row);
         chapterList.appendChild(li);
     });
 
