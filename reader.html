@@ -699,7 +699,7 @@
             <h1 id="unavailableHeading">Bab ini belum tersedia</h1>
             <p id="unavailableMessage">Isi bab untuk buku ini belum tersedia di prototipe. Kamu tetap bisa membaca bab contoh.</p>
             <button class="text-button" id="returnToFirst" type="button">Kembali ke Bab 1</button>
-            <a class="text-button" href="reader.html">Baca contoh bab</a>
+            <a class="text-button" href="reader.html?id=contoh-buku">Baca contoh bab</a>
             <a class="text-button" id="unavailableBackLink" href="jelajah.html" hidden>Kembali ke detail buku</a>
         </section>
 
@@ -889,7 +889,7 @@
                         : 'jelajah.html';
                     backLink.href = detailHref;
                     unavailableHeading.textContent = 'Bab belum tersedia';
-                    unavailableMessage.textContent = 'Isi bab untuk "' + currentBook.title + '" belum tersedia di prototipe ini.';
+                    unavailableMessage.textContent = 'Isi bab untuk "' + currentBook.title + '" belum tersedia. Progres contoh akan disimpan di Koleksi sebagai Contoh Buku setelah kamu mulai membaca.';
                     returnToFirst.hidden = true;
                     unavailableBackLink.href = detailHref;
                     unavailableBackLink.textContent = currentBook.hasDetailPage
@@ -1126,9 +1126,20 @@
                     const bookIndex = books.findIndex(function(book) {
                         return (typeof book === 'string' ? book : book && book.id) === readingBookId;
                     });
-                    if (bookIndex === -1) return;
+                    if (bookIndex === -1) {
+                        if (readingBookId !== 'contoh-buku' || Number(readingProgress.value) <= 0) return;
+                        books.push({
+                            id: 'contoh-buku',
+                            title: 'Contoh Buku',
+                            author: 'Penulis Contoh',
+                            genre: 'Contoh',
+                            collectionStatus: 'ingin',
+                            progress: 0
+                        });
+                    }
 
-                    const book = books[bookIndex];
+                    const targetIndex = bookIndex === -1 ? books.length - 1 : bookIndex;
+                    const book = books[targetIndex];
                     const previousProgress = Number(typeof book === 'string' ? 0 : book.progress);
                     const savedProgress = Number.isFinite(previousProgress)
                         ? Math.min(100, Math.max(0, previousProgress))
@@ -1152,7 +1163,7 @@
                             progress: progress
                         }
                         : { ...book, collectionStatus: collectionStatus, progress: progress };
-                    books[bookIndex] = updatedBook;
+                    books[targetIndex] = updatedBook;
                     localStorage.setItem(collectionKey, JSON.stringify(books));
                 } catch (error) {
                     progressLabel.textContent = 'Progres membaca tidak dapat disimpan di browser ini.';

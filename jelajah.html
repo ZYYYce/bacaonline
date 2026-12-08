@@ -206,6 +206,17 @@
             color: white;
         }
 
+        .card-save-feedback {
+            display: block;
+            margin-top: 0.35rem;
+            color: #5e4739;
+            font-size: 0.8rem;
+        }
+
+        .card-save-feedback[hidden] {
+            display: none;
+        }
+
         /* === BAGIAN "REKOMENDASI EDITOR" (KONSISTEN DENGAN BERANDA) === */
         .section-label {
             display: flex;
@@ -407,6 +418,52 @@ document.addEventListener('DOMContentLoaded', function() {
     collectionButton.setAttribute('aria-pressed', String(isSaved));
   }
 
+  function syncCardCollectionButton(button, isSaved) {
+    button.replaceChildren();
+    const icon = document.createElement('i');
+    icon.className = isSaved ? 'fas fa-check' : 'far fa-bookmark';
+    icon.setAttribute('aria-hidden', 'true');
+    button.append(icon, document.createTextNode(isSaved ? ' Hapus dari koleksi' : ' Simpan ke koleksi'));
+    button.setAttribute('aria-pressed', String(isSaved));
+  }
+
+  const cardCollectionControls = Array.from(document.querySelectorAll('.btn-save')).map(button => {
+    const cover = button.closest('.book-card').querySelector('.cover-wrapper');
+    const book = createBookFromCover(cover);
+    const savedState = isBookSaved(book.id);
+    const feedback = document.createElement('span');
+    feedback.className = 'card-save-feedback';
+    feedback.setAttribute('role', 'status');
+    feedback.setAttribute('aria-live', 'polite');
+    feedback.hidden = true;
+    button.insertAdjacentElement('afterend', feedback);
+    syncCardCollectionButton(button, savedState === true);
+
+    button.addEventListener('click', function() {
+      const isSaved = toggleCollection(book);
+      if (isSaved === null) {
+        feedback.textContent = 'Koleksi tidak dapat diperbarui di browser ini.';
+        feedback.hidden = false;
+        return;
+      }
+
+      syncCollectionControls(book.id, isSaved);
+      feedback.textContent = isSaved
+        ? 'Buku ditambahkan ke koleksi.'
+        : 'Buku dihapus dari koleksi.';
+      feedback.hidden = false;
+    });
+
+    return { button: button, book: book };
+  });
+
+  function syncCollectionControls(bookId, isSaved) {
+    if (currentBook && currentBook.id === bookId) syncCollectionButton(isSaved);
+    cardCollectionControls.forEach(control => {
+      if (control.book.id === bookId) syncCardCollectionButton(control.button, isSaved);
+    });
+  }
+
   collectionButton.addEventListener('click', function() {
     if (!currentBook) return;
     const isSaved = toggleCollection(currentBook);
@@ -414,7 +471,7 @@ document.addEventListener('DOMContentLoaded', function() {
       collectionFeedback.textContent = 'Koleksi tidak dapat diperbarui di browser ini.';
       return;
     }
-    syncCollectionButton(isSaved);
+    syncCollectionControls(currentBook.id, isSaved);
     collectionFeedback.textContent = isSaved ? 'Buku ditambahkan ke koleksi.' : 'Buku dihapus dari koleksi.';
   });
 
@@ -501,7 +558,7 @@ document.addEventListener('DOMContentLoaded', function() {
       document.querySelector('.modal-synopsis').textContent = synopsis;
       document.querySelector('.modal-quote').textContent = quote;
       document.querySelector('.modal-cover i').className = iconClass;
-      syncCollectionButton(savedState === null ? false : savedState);
+      syncCollectionControls(currentBook.id, savedState === true);
       collectionFeedback.textContent = savedState === null ? 'Koleksi tidak dapat dibaca di browser ini.' : '';
       if (detailLink) {
         const slug = createBookSlug(title);
