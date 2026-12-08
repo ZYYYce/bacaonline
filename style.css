@@ -66,6 +66,7 @@ body {
     text-decoration: none;
     font-weight: 400;
     color: #3e3a34;
+    cursor: pointer;
     font-size: 1.1rem;
     transition: color 0.2s;
     letter-spacing: -0.01em;
@@ -84,6 +85,11 @@ body {
     border-bottom: 1px solid #7a5d4a;
 }
 
+.nav-links a:active,
+.user-actions a:active {
+    color: #5e4739;
+}
+
 .user-actions {
     display: flex;
     gap: 1.2rem;
@@ -93,6 +99,7 @@ body {
 
 .user-actions a {
     color: #3e3a34;
+    cursor: pointer;
     font-size: 1.3rem;
     transition: color 0.2s;
 }
@@ -132,6 +139,8 @@ body {
 }
 
 #profilLink:focus-visible,
+.nav-links a:focus-visible,
+.user-actions a:focus-visible,
 .btn-keluar:focus-visible {
     outline: 2px solid #7a5d4a;
     outline-offset: 3px;
@@ -407,27 +416,121 @@ body {
     }
 }
 
-@media (max-width: 550px) {
-    .logo-area {
-        max-width: 100%;
-        flex-wrap: wrap;
+@media (max-width: 600px) {
+    html body {
+        padding: 1rem;
+    }
+
+    html body .main-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.25rem 0.5rem;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    html body .logo-area {
+        min-width: 0;
+        flex-wrap: nowrap;
+        align-items: center;
         gap: 4px;
     }
-    .logo-text {
-        font-size: 1.7rem;
+
+    html body .logo-icon {
+        font-size: 1.5rem;
     }
-    .logo-sub {
-        margin-left: 4px;
-        font-size: 0.75rem;
-        letter-spacing: 2px;
+
+    html body .logo-text {
+        font-size: 1.35rem;
+        letter-spacing: 0;
+        white-space: nowrap;
     }
-    .nav-links {
+
+    html body .logo-sub {
+        display: none;
+    }
+
+    html body .main-header > .logo {
+        grid-column: 1;
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        color: #2b2a28;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    html body .nav-links {
+        /* Tujuan navigasi tetap utuh, tanpa menambah baris pada layar sempit. */
+        grid-column: 1 / -1;
+        min-width: 0;
+        width: 100%;
         max-width: 100%;
-        flex-wrap: wrap;
-        gap: 0.8rem;
+        flex-wrap: nowrap;
+        gap: 1.25rem;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 0.25rem;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
     }
+
+    html body .nav-links a {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 0.15rem;
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+
+    html body .user-actions {
+        grid-column: 2;
+        grid-row: 1;
+        flex-wrap: nowrap;
+        gap: 0;
+        justify-self: end;
+    }
+
+    html body .user-actions > a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 1.1rem;
+    }
+
+    html body .btn-keluar {
+        min-height: 44px;
+        padding: 0 0.5rem;
+    }
+
+    html body .main-header:has(.btn-keluar) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    html body .main-header:has(.btn-keluar) .user-actions {
+        grid-column: 1;
+        grid-row: 3;
+        justify-self: start;
+    }
+}
+
+@media (max-width: 550px) {
     .footer-links {
         flex-wrap: wrap;
         gap: 1rem 1.5rem;
+    }
+}
+
+@media (max-width: 350px) {
+    html body .logo-icon {
+        display: none;
+    }
+
+    html body .logo-text {
+        font-size: 1.2rem;
     }
 }
