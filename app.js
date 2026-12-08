@@ -178,9 +178,28 @@
         tautan.parentNode.appendChild(keluar);
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initHeaderSession);
-    } else {
+    function initActiveNav() {
+        if (!window.matchMedia('(max-width: 768px)').matches) return;
+
+        var nav = document.querySelector('.nav-links');
+        var activeLink = nav && nav.querySelector('a.active');
+        if (!activeLink) return;
+
+        var navRect = nav.getBoundingClientRect();
+        var activeRect = activeLink.getBoundingClientRect();
+        var centeredOffset = nav.scrollLeft + activeRect.left - navRect.left -
+            (nav.clientWidth - activeRect.width) / 2;
+        nav.scrollLeft = Math.max(0, Math.min(centeredOffset, nav.scrollWidth - nav.clientWidth));
+    }
+
+    function init() {
         initHeaderSession();
+        initActiveNav();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
     }
 })();

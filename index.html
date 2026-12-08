@@ -79,7 +79,16 @@
             outline: none;
         }
 
+        .search-compact input:focus-visible {
+            outline: 2px solid #7a5d4a;
+            outline-offset: 2px;
+        }
+
         .search-compact button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
             background: #7a5d4a;
             border: none;
             color: white;
@@ -226,7 +235,7 @@
             align-items: center;
             gap: 0.5rem 1.2rem;
             font-size: 0.8rem;
-            color: #7e766b;
+            color: #6b635a;
             margin-top: 0.3rem;
         }
 
@@ -237,7 +246,7 @@
         }
 
         .rating {
-            color: #b28b5e;
+            color: #7a5d4a;
             letter-spacing: 2px;
         }
 
@@ -325,8 +334,12 @@
         }
 
         @media (max-width: 550px) {
-            .category-grid, .book-grid {
+            .category-grid {
                 grid-template-columns: 1fr;
+            }
+            .book-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1.75rem 1rem;
             }
             .greeting h1 {
                 font-size: 2.4rem;
@@ -656,15 +669,15 @@
         <span class="modal-pages"></span>
       </div>
       <div class="modal-genre"></div>
-      <div class="modal-synopsis"></div>
-      <div class="modal-quote">
-        <small class="modal-quote-type"></small>
-        <span class="modal-quote-text"></span>
-      </div>
       <div class="modal-actions">
         <button class="btn-read"><i class="fas fa-book-reader"></i> Mulai Baca</button>
         <button class="btn-collection" type="button" aria-pressed="false"><i class="far fa-bookmark" aria-hidden="true"></i> Ke Koleksi</button>
         <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
+      </div>
+      <div class="modal-synopsis"></div>
+      <div class="modal-quote">
+        <small class="modal-quote-type"></small>
+        <span class="modal-quote-text"></span>
       </div>
       <p class="collection-feedback" role="status" aria-live="polite"></p>
     </div>
@@ -782,6 +795,11 @@ document.addEventListener('DOMContentLoaded', function() {
   // Close modal
   const closeBtn = document.querySelector('.modal-close');
   closeBtn.addEventListener('click', () => modal.close());
+  modal.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    modal.close();
+  });
 
   modal.addEventListener('click', (e) => {
     if (e.target === modal) modal.close();

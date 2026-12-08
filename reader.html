@@ -63,13 +63,11 @@
         }
 
         html {
-            min-width: 320px;
             scroll-behavior: smooth;
             background: var(--page-bg);
         }
 
         body {
-            min-width: 320px;
             min-height: 100vh;
             margin: 0;
             background: var(--page-bg);
@@ -588,7 +586,7 @@
             }
 
             .icon-button {
-                width: 40px;
+                width: 44px;
                 height: 44px;
             }
 
@@ -957,7 +955,7 @@
                 document.querySelectorAll('[data-font-choice]').forEach(function (button) {
                     button.setAttribute('aria-pressed', String(button.dataset.fontChoice === preferences.font));
                 });
-                document.getElementById('fontSizeValue').textContent = preferences.sizePx + ' px';
+                document.getElementById('fontSizeValue').textContent = preferences.sizePx + ' piksel';
                 document.getElementById('fontDecrease').disabled = preferences.sizePx <= 16;
                 document.getElementById('fontIncrease').disabled = preferences.sizePx >= 28;
             }

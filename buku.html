@@ -407,6 +407,7 @@
 
         .chapter-link {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
@@ -432,10 +433,12 @@
         }
 
         .chapter-link.is-disabled .chapter-action {
-            color: #8c847a;
+            color: #6b635a;
         }
 
         .chapter-name {
+            min-width: 0;
+            overflow-wrap: anywhere;
             font-weight: 500;
         }
 
@@ -446,6 +449,7 @@
             align-items: center;
             gap: 0.4rem;
             flex-shrink: 0;
+            margin-left: auto;
         }
 
         /* === BUKU SERUPA === */
@@ -613,6 +617,60 @@
         }
 
         /* === RESPONSIF (mobile-first: 375px -> 768px -> desktop) === */
+        @media (max-width: 600px) {
+            .book-hero {
+                flex-direction: row;
+                align-items: flex-start;
+                gap: 1rem;
+                margin-bottom: 2.5rem;
+                padding-bottom: 2rem;
+            }
+
+            .hero-cover {
+                flex: 0 0 120px;
+                width: 120px;
+                margin: 0;
+                border-radius: 12px;
+                font-size: 2.5rem;
+            }
+
+            .genre-badge {
+                padding: 0.25rem 0.65rem;
+                font-size: 0.75rem;
+                margin-bottom: 0.6rem;
+            }
+
+            .book-title {
+                font-size: clamp(1.65rem, 7vw, 2rem);
+                line-height: 1.05;
+                margin-bottom: 0.35rem;
+            }
+
+            .book-author {
+                font-size: 0.9rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .book-meta-row {
+                gap: 0.5rem 0.9rem;
+                margin-bottom: 1rem;
+                font-size: 0.8rem;
+            }
+
+            .hero-actions {
+                gap: 0.5rem;
+            }
+
+            .btn-read,
+            .btn-collection,
+            .btn-share {
+                min-height: 44px;
+                padding: 0.55rem 0.45rem;
+                font-size: 0.82rem;
+                gap: 0.4rem;
+            }
+        }
+
         @media (min-width: 600px) {
             body {
                 padding: 2rem 1.5rem;
