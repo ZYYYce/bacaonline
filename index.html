@@ -519,7 +519,7 @@
             <a href="tentang.html">Tentang</a>
         </div>
         <div class="user-actions">
-            <a href="#" aria-label="Pencarian"><i class="fas fa-search"></i></a>
+            <a href="#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
             <a href="#" aria-label="Favorit"><i class="far fa-bookmark"></i></a>
             <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
         </div>
@@ -532,11 +532,11 @@
             <div class="accent-line"></div>
             <p>Ribuan buku klasik & kontemporer, dibaca dengan nyaman dan elegan.</p>
         </div>
-        <div class="search-compact">
-            <i class="fas fa-search"></i>
-            <input type="text" placeholder="Cari judul, penulis, atau genre..." aria-label="Cari buku">
-            <button><i class="fas fa-arrow-right" style="margin-left: 6px;"></i> Cari</button>
-        </div>
+        <form class="search-compact" id="bookSearchForm" role="search">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input id="pencarian" type="search" placeholder="Cari judul, penulis, atau genre..." aria-label="Cari buku">
+            <button type="submit"><i class="fas fa-arrow-right" style="margin-left: 6px;" aria-hidden="true"></i> Cari</button>
+        </form>
     </section>
 
     <!-- kategori pilihan -->
@@ -750,6 +750,7 @@
             </div>
         </div>
     </div>
+    <p id="bookSearchStatus" role="status" aria-live="polite" hidden>Tidak ada buku yang cocok dengan pencarian.</p>
 
     <!-- fitur unggulan: klub baca / rekomendasi personal -->
     <div class="featured-spot">
@@ -795,9 +796,10 @@
       <div class="modal-quote"></div>
       <div class="modal-actions">
         <button class="btn-read"><i class="fas fa-book-reader"></i> Mulai Baca</button>
-        <button class="btn-collection"><i class="far fa-bookmark"></i> Ke Koleksi</button>
+        <button class="btn-collection" type="button" aria-pressed="false"><i class="far fa-bookmark" aria-hidden="true"></i> Ke Koleksi</button>
         <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
       </div>
+      <p class="collection-feedback" role="status" aria-live="polite"></p>
     </div>
   </div>
 </div>
@@ -933,6 +935,11 @@
   flex-wrap: wrap;
   gap: 1rem;
 }
+.collection-feedback {
+  color: #5b554b;
+  margin: 0.75rem 0 0;
+  min-height: 1.4em;
+}
 .btn-read, .btn-collection, .btn-detail {
   padding: 1rem 2rem;
   border-radius: 40px;
@@ -990,6 +997,115 @@ document.addEventListener('DOMContentLoaded', function() {
   const modal = document.getElementById('bookModal');
   const covers = document.querySelectorAll('.book-cover');
   const detailLink = document.querySelector('.btn-detail');
+  const collectionButton = document.querySelector('.btn-collection');
+  const collectionFeedback = document.querySelector('.collection-feedback');
+  const searchForm = document.getElementById('bookSearchForm');
+  const searchInput = document.getElementById('pencarian');
+  const searchStatus = document.getElementById('bookSearchStatus');
+  const bookItems = document.querySelectorAll('.book-grid .book-item');
+  const collectionStorageKey = 'pustakaPurnamaKoleksi';
+  let currentBook = null;
+
+  function readStoredCollection() {
+    try {
+      const raw = localStorage.getItem(collectionStorageKey);
+      const books = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(books)) throw new Error('Format koleksi tidak valid');
+      return { books: books, error: null };
+    } catch (error) {
+      return { books: [], error: error };
+    }
+  }
+
+  function isBookSaved(bookId) {
+    const result = readStoredCollection();
+    if (result.error) return null;
+    return result.books.some(item => (typeof item === 'string' ? item : item && item.id) === bookId);
+  }
+
+  function toggleCollection(book) {
+    const result = readStoredCollection();
+    if (result.error) return null;
+
+    const isSaved = result.books.some(item => (typeof item === 'string' ? item : item && item.id) === book.id);
+    const updated = isSaved
+      ? result.books.filter(item => (typeof item === 'string' ? item : item && item.id) !== book.id)
+      : result.books.concat({ ...book, collectionStatus: 'ingin' });
+
+    try {
+      localStorage.setItem(collectionStorageKey, JSON.stringify(updated));
+      return !isSaved;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function createBookFromCover(cover) {
+    return {
+      id: createBookSlug(cover.dataset.title),
+      title: cover.dataset.title,
+      author: cover.dataset.author,
+      year: cover.dataset.year,
+      rating: cover.dataset.rating,
+      synopsis: cover.dataset.synopsis,
+      genre: cover.dataset.genre,
+      pages: cover.dataset.pages,
+      quote: cover.dataset.quote,
+      coverClass: Array.from(cover.classList).find(name => /^cover-\d+$/.test(name)) || 'cover-1',
+      icon: cover.querySelector('i').className
+    };
+  }
+
+  function syncCollectionButton(isSaved) {
+    collectionButton.replaceChildren();
+    const icon = document.createElement('i');
+    icon.className = isSaved ? 'fas fa-check' : 'far fa-bookmark';
+    icon.setAttribute('aria-hidden', 'true');
+    collectionButton.append(icon, document.createTextNode(isSaved ? ' Hapus dari Koleksi' : ' Ke Koleksi'));
+    collectionButton.setAttribute('aria-pressed', String(isSaved));
+  }
+
+  collectionButton.addEventListener('click', function() {
+    if (!currentBook) return;
+    const isSaved = toggleCollection(currentBook);
+    if (isSaved === null) {
+      collectionFeedback.textContent = 'Koleksi tidak dapat diperbarui di browser ini.';
+      return;
+    }
+    syncCollectionButton(isSaved);
+    collectionFeedback.textContent = isSaved ? 'Buku ditambahkan ke koleksi.' : 'Buku dihapus dari koleksi.';
+  });
+
+  function filterBooks() {
+    const query = searchInput.value.trim().toLocaleLowerCase('id');
+    let visibleCount = 0;
+
+    bookItems.forEach(item => {
+      const cover = item.querySelector('.book-cover');
+      const searchableText = [cover.dataset.title, cover.dataset.author, cover.dataset.genre]
+        .join(' ')
+        .toLocaleLowerCase('id');
+      const matches = searchableText.includes(query);
+
+      item.hidden = !matches;
+      if (matches) visibleCount += 1;
+    });
+
+    searchStatus.hidden = query === '' || visibleCount > 0;
+  }
+
+  searchInput.addEventListener('input', filterBooks);
+  searchForm.addEventListener('submit', function(event) {
+    event.preventDefault();
+    filterBooks();
+  });
+
+  function focusSearchFromHash() {
+    if (window.location.hash === '#pencarian') searchInput.focus();
+  }
+
+  window.addEventListener('hashchange', focusSearchFromHash);
+  focusSearchFromHash();
 
   function createBookSlug(title) {
     return String(title || '')
@@ -1011,6 +1127,8 @@ document.addEventListener('DOMContentLoaded', function() {
       const pages = this.dataset.pages;
       const quote = this.dataset.quote;
       const iconClass = this.querySelector('i').className;
+      currentBook = createBookFromCover(this);
+      const savedState = isBookSaved(currentBook.id);
       
       document.querySelector('.modal-title').textContent = title;
       document.querySelector('.modal-author').textContent = author;
@@ -1021,6 +1139,8 @@ document.addEventListener('DOMContentLoaded', function() {
       document.querySelector('.modal-synopsis').textContent = synopsis;
       document.querySelector('.modal-quote').textContent = quote;
       document.querySelector('.modal-cover i').className = iconClass;
+      syncCollectionButton(savedState === null ? false : savedState);
+      collectionFeedback.textContent = savedState === null ? 'Koleksi tidak dapat dibaca di browser ini.' : '';
       if (detailLink) {
         const slug = createBookSlug(title);
         detailLink.href = slug ? 'buku.html?id=' + encodeURIComponent(slug) : 'buku.html';

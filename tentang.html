@@ -414,6 +414,28 @@
             outline: none;
         }
 
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: #2c2c2c;
+            color: #faf9f6;
+            padding: 0.75rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.92rem;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
         .btn-primary {
             background: #7a5d4a;
             border: none;
@@ -494,7 +516,7 @@
             <a href="tentang.html" class="active">Tentang</a>
         </div>
         <div class="user-actions">
-            <a href="#"><i class="fas fa-search"></i></a>
+            <a href="index.html#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
             <a href="#"><i class="far fa-bookmark"></i></a>
             <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
         </div>
@@ -598,8 +620,8 @@
             <p>Dapatkan rekomendasi mingguan, ulasan mendalam, dan undangan klub baca.</p>
         </div>
         <div class="newsletter-input">
-            <input type="email" placeholder="Alamat surel kamu">
-            <button class="btn-primary">Berlangganan</button>
+            <input type="email" placeholder="Alamat surel kamu" aria-label="Alamat surel kamu">
+            <button type="button" class="btn-primary">Berlangganan</button>
         </div>
     </div>
 
@@ -615,6 +637,7 @@
         </div>
     </footer>
 </div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <!-- Duplikasi cuplikan header di bawah ini akan hilang saat header menjadi include PHP. -->
 <script>
     // Status masuk hanya simulasi di browser; autentikasi sungguhan nanti dibuat
@@ -654,6 +677,24 @@
             window.location.href = 'index.html';
         });
         tautan.parentNode.appendChild(keluar);
+    })();
+</script>
+<script>
+    (function () {
+        var toast = document.getElementById('toast');
+
+        function tampilkanToast(pesan) {
+            toast.textContent = pesan;
+            toast.classList.add('show');
+            window.clearTimeout(tampilkanToast._timer);
+            tampilkanToast._timer = window.setTimeout(function () {
+                toast.classList.remove('show');
+            }, 2600);
+        }
+
+        document.querySelector('.newsletter-input .btn-primary').addEventListener('click', function () {
+            tampilkanToast('Fitur ini belum tersedia di prototipe');
+        });
     })();
 </script>
 

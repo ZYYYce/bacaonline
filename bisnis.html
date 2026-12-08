@@ -445,6 +445,28 @@
             color: #7a5d4a;
         }
 
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: #2c2c2c;
+            color: #faf9f6;
+            padding: 0.75rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.92rem;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
         @media (max-width: 850px) {
             .model-grid {
                 grid-template-columns: 1fr;
@@ -478,7 +500,7 @@
             <a href="tentang.html">Tentang</a>
         </div>
             <div class="user-actions">
-                <a href="#"><i class="fas fa-search"></i></a>
+                <a href="index.html#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
                 <a href="#"><i class="far fa-bookmark"></i></a>
                 <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
             </div>
@@ -507,7 +529,7 @@
                     <li><i class="fas fa-check"></i> Undangan klub buku virtual</li>
                     <li><i class="fas fa-check"></i> Bagi hasil langsung ke penulis</li>
                 </ul>
-                <button class="btn-primary">Mulai 7 hari gratis</button>
+                <button type="button" class="btn-primary">Mulai 7 hari gratis</button>
             </div>
 
             <!-- 2. Beli Satuan (A la carte) -->
@@ -523,7 +545,7 @@
                     <li><i class="fas fa-check"></i> Royalti 70% untuk penulis/penerbit</li>
                     <li><i class="fas fa-check"></i> Diskon khusus anggota Plus</li>
                 </ul>
-                <button class="btn-outline-dark">Jelajahi toko</button>
+                <button type="button" class="btn-outline-dark">Jelajahi toko</button>
             </div>
 
             <!-- 3. Dukung Kreator (Pay-what-you-want / patronage) -->
@@ -540,7 +562,7 @@
                     <li><i class="fas fa-check"></i> 85% dana langsung ke kreator</li>
                     <li><i class="fas fa-check"></i> Bergabung dengan diskusi eksklusif</li>
                 </ul>
-                <button class="btn-primary">Jadi patron</button>
+                <button type="button" class="btn-primary">Jadi patron</button>
             </div>
         </div>
 
@@ -611,9 +633,9 @@
             <p style="margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">Baik sebagai
                 pembaca maupun kreator, setiap kontribusi memperkuat pustaka digital yang adil.</p>
             <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-                <button class="btn-primary" style="padding: 1rem 2.5rem;"><i class="fas fa-user-plus"
+                <button type="button" class="btn-primary" style="padding: 1rem 2.5rem;"><i class="fas fa-user-plus"
                         style="margin-right: 10px;"></i>Daftar sebagai Pembaca</button>
-                <button class="btn-outline-dark" style="padding: 1rem 2.5rem;"><i class="fas fa-upload"></i> Ajukan
+                <button type="button" class="btn-outline-dark" style="padding: 1rem 2.5rem;"><i class="fas fa-upload"></i> Ajukan
                     Naskah</button>
             </div>
             <p style="margin-top: 1.8rem; font-size: 0.9rem; color: #5f584f;"><i class="fas fa-shield-alt"></i> Bebas
@@ -632,6 +654,7 @@
             </div>
         </footer>
     </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <!-- Duplikasi cuplikan header di bawah ini akan hilang saat header menjadi include PHP. -->
 <script>
     // Status masuk hanya simulasi di browser; autentikasi sungguhan nanti dibuat
@@ -671,6 +694,26 @@
             window.location.href = 'index.html';
         });
         tautan.parentNode.appendChild(keluar);
+    })();
+</script>
+<script>
+    (function () {
+        var toast = document.getElementById('toast');
+
+        function tampilkanToast(pesan) {
+            toast.textContent = pesan;
+            toast.classList.add('show');
+            window.clearTimeout(tampilkanToast._timer);
+            tampilkanToast._timer = window.setTimeout(function () {
+                toast.classList.remove('show');
+            }, 2600);
+        }
+
+        document.querySelectorAll('.model-card button, .cta-box button').forEach(function (button) {
+            button.addEventListener('click', function () {
+                tampilkanToast('Fitur ini belum tersedia di prototipe');
+            });
+        });
     })();
 </script>
 

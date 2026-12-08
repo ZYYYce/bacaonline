@@ -6,9 +6,9 @@ Panduan untuk AI coding agent (Claude Code, Codex, Cursor, dll.) yang bekerja di
 
 **Pustaka Purnama** (repo: `bacaonline`) adalah situs baca buku online berbahasa Indonesia dengan tampilan yang tenang dan elegan (nuansa kertas krem, tipografi serif).
 
-Status saat ini: **prototipe front-end statis**. Tidak ada backend, database, autentikasi, build step, maupun package manager. Semua data buku (judul, penulis, rating, sinopsis, kutipan) ditulis langsung di HTML. Tombol seperti "Mulai Baca", "Ke Koleksi", pencarian, dan tab di halaman Koleksi masih berupa UI saja dan belum terhubung ke logika apa pun. Status masuk sudah ada, tetapi hanya **simulasi di browser** untuk mematangkan tampilan dan alur — lihat bagian *Alur akun*.
+Status saat ini: **prototipe front-end statis** yang disiapkan untuk migrasi ke PHP native (lihat *Arah pengembangan*). Tidak ada backend, database, build step, maupun package manager. Data buku ditulis langsung di HTML atau JavaScript. Sebagian alur sudah berfungsi: pencarian beranda memfilter rekomendasi, filter dan urutan Jelajah bekerja, tombol modal dapat menambah/menghapus koleksi, "Mulai Baca"/"Lanjut Baca" membuka `reader.html`, dan status masuk/koleksi memakai **simulasi browser** — lihat bagian *Alur akun*. `reader.html` masih contoh satu bab.
 
-Catatan dari `README.md`: pemilik repo masih mempertimbangkan arah teknologi berikutnya (PHP, React, atau opsi lain) dengan syarat **ringan untuk server**. Jangan memilih atau memperkenalkan framework/stack baru tanpa persetujuan eksplisit dari pemilik repo.
+Arah teknologi **sudah diputuskan**: **PHP native**, dideploy di **InfinityFree** (hosting gratis, ringan untuk server). Jangan menambah framework, bundler, atau package manager. `README.md` saat ini kosong; keputusan stack mengikuti bagian *Arah pengembangan* di dokumen ini.
 
 ## Struktur repo
 
@@ -17,7 +17,7 @@ bacaonline/
 ├── index.html     # Beranda: hero + pencarian, Kategori pilihan, Rekomendasi untukmu, modal detail buku
 ├── jelajah.html   # Jelajah: katalog buku, Pilihan Editor, modal detail buku
 ├── buku.html      # Detail buku: halaman mandiri via parameter ?id=<slug>, sinopsis, kutipan, bab contoh
-├── koleksi.html   # Koleksi saya: tiga keadaan tampilan (belum masuk / kosong / berisi) + tab + modal detail buku
+├── koleksi.html   # Koleksi saya: isi dari localStorage, tab status, keadaan kosong, modal detail buku
 ├── reader.html    # Pembaca buku: contoh satu bab, pengaturan tampilan, daftar bab, dan progres membaca
 ├── bisnis.html    # Keanggotaan: paket harga (bulanan, per buku, seikhlasnya)
 ├── tentang.html   # Tentang: "Di Balik Setiap Halaman" (visi, nilai, tim)
@@ -58,7 +58,7 @@ Tidak ada langkah install atau build.
 ## Pola penting yang harus dipahami
 
 ### 1. CSS dan JS ditulis inline per halaman
-Setiap halaman membawa blok `<style>` sendiri, dan CSS dasar (reset, header, footer, grid) **diduplikasi** di kelima file. Konsekuensinya:
+Setiap halaman membawa blok `<style>` sendiri, dan CSS dasar (reset, header, footer, grid) **diduplikasi** di kesembilan halaman publik dan keempat halaman `admin/`. `index.html`, `jelajah.html`, dan `koleksi.html` punya blok `<style>` kedua untuk modal. Konsekuensinya:
 
 - Mengubah gaya bersama (mis. warna header, footer, lebar `.wrapper`) harus dilakukan di **semua halaman** yang relevan, atau Anda menyisakan inkonsistensi.
 - Jika diminta merapikan, solusi yang tepat adalah mengekstrak ke satu `style.css` dan satu `app.js` bersama lalu mengganti blok inline di semua halaman. Lakukan hanya jika diminta, dan sebagai satu perubahan terpisah.
@@ -72,7 +72,7 @@ Format `<title>`: `Nama Halaman · Pustaka Purnama` (contoh: `Jelajah · Pustaka
 ### 3. Modal detail buku (index, jelajah, koleksi)
 Data buku disimpan sebagai atribut `data-*` pada elemen sampul, dan satu modal `#bookModal` per halaman diisi lewat JavaScript saat sampul diklik.
 
-Atribut yang dibaca script: `data-title`, `data-author`, `data-year`, `data-rating`, `data-synopsis`, `data-genre`, `data-pages`, `data-quote`. Ikon sampul diambil dari elemen `<i>` di dalam sampul.
+Atribut yang dibaca script: `data-title`, `data-author`, `data-year`, `data-rating`, `data-synopsis`, `data-genre`, `data-pages`, `data-quote`. Ikon sampul diambil dari elemen `<i>` di dalam sampul. Kartu koleksi dirender dari data buku yang tersimpan dan mengisi atribut tersebut saat dibuat.
 
 Selektor sampul yang diberi event klik berbeda tiap halaman:
 
@@ -91,7 +91,7 @@ Di halaman yang punya modal, HTML modal dan blok `<style>` tambahannya diletakka
 
 ### 5. Halaman detail buku (`buku.html`), array `BOOKS`, dan aturan slug `id`
 - `buku.html` membaca parameter `?id=<slug>` dari URL (`URLSearchParams`), mencocokkannya dengan array `BOOKS` di bagian atas `<script>`, lalu merender detail buku menggunakan `textContent` dan elemen DOM (bukan `innerHTML`). Jika `id` kosong atau tidak cocok, halaman menampilkan state "Buku tidak ditemukan" yang ramah beserta daftar buku lain.
-- Array `BOOKS` berisi data sementara seluruh buku dari `index.html`, `jelajah.html`, dan `koleksi.html` (`id`, `title`, `author`, `year`, `rating`, `genre`, `pages`, `synopsis`, `quote`, `coverClass`, `icon`). Nantinya array ini akan diganti query database saat pindah ke PHP (`buku.php?id=...`).
+- Array `BOOKS` berisi data sementara seluruh buku dari `index.html`, `jelajah.html`, dan `koleksi.html` (`id`, `title`, `author`, `year`, `rating`, `genre`, `pages`, `synopsis`, `quote`, `quoteType` bila diperlukan, `coverClass`, `icon`). Nantinya array ini akan diganti query database saat pindah ke PHP (`buku.php?id=...`).
 - Aturan pembuatan slug `id`: judul diubah menjadi huruf kecil (`toLowerCase()`), spasi di awal/akhir dipangkas (`trim()`), rangkaian karakter selain huruf/angka (`[^a-z0-9]+`) diganti menjadi satu tanda hubung (`-`), lalu tanda hubung di awal dan akhir dihapus. Fungsi slug yang sama dipakai di modal (`index.html`, `jelajah.html`, `koleksi.html`) untuk mengarahkan tombol "Lihat detail" ke `buku.html?id=<slug>`.
 
 ### 6. Alur akun — hanya simulasi, tanpa autentikasi sungguhan
@@ -100,16 +100,16 @@ Tahap ini memutuskan tampilan dan alur sebelum proyek pindah ke PHP native. **Ti
 - **Kunci sesi:** satu kunci `localStorage` bernama **`pp_session`**, isinya hanya `{ name, email }`. Semua akses storage dibungkus `try/catch`; bila storage gagal, halaman dianggap belum masuk dan tetap berfungsi.
 - **Jangan pernah menyimpan kata sandi** di `localStorage`, `sessionStorage`, cookie, atau tempat lain — bahkan untuk demo. Kata sandi hanya dibaca saat validasi lalu dibuang. Nanti di PHP: hash dengan `password_hash()` dan sesi dengan `session_start()`.
 - **Validasi formulir** (`masuk.html`, `daftar.html`) hanya untuk pengalaman pengguna: pesan galat berbahasa Indonesia di bawah tiap field, terhubung `aria-describedby`, dan fokus pindah ke field pertama yang salah. Tidak ada `alert()`/`confirm()`/`prompt()`; pesan status memakai area `aria-live`.
-- **`masuk.html?next=`** menentukan tujuan setelah masuk. Yang diterima hanya nama file `.html` relatif dari daftar halaman repo beserta query-nya (mis. `buku.html?id=laut-bercerita`, `koleksi.html?kosong=1`). URL absolut, nilai yang diawali `//`, `javascript:`, atau halaman di luar daftar diabaikan dan `koleksi.html` dipakai — ini mencegah open redirect. Bila pengguna sudah masuk, `masuk.html` menampilkan keadaan "Kamu sudah masuk sebagai …" (tombol Ke Koleksi + Keluar), bukan formulir.
+- **`masuk.html?next=`** menentukan tujuan setelah masuk. Yang diterima hanya nama file `.html` relatif dari daftar halaman repo beserta query-nya (mis. `buku.html?id=laut-bercerita`, `koleksi.html?kosong=1`). Daftar yang diizinkan: `index.html`, `jelajah.html`, `koleksi.html`, `bisnis.html`, `tentang.html`, `buku.html`, `reader.html` (`masuk.html`/`daftar.html` sengaja dikecualikan agar tidak berputar). URL absolut, nilai yang diawali `//`, `javascript:`, atau halaman di luar daftar diabaikan dan `koleksi.html` dipakai — ini mencegah open redirect. Bila pengguna sudah masuk, `masuk.html` menampilkan keadaan "Kamu sudah masuk sebagai …" (tombol Ke Koleksi + Keluar), bukan formulir.
 - **`daftar.html`** menyimpan sesi yang sama lalu mengarahkan ke `koleksi.html` setelah pesan sukses singkat.
 - **Ikon profil di header** (ada di `index`, `jelajah`, `koleksi`, `bisnis`, `tentang`, `buku`, `masuk`, `daftar`; `reader.html` tidak punya ikon profil) mengarah ke `masuk.html`. Satu cuplikan script identik disalin di tiap halaman: bila ada sesi, ikon berganti jadi nama (dipotong dengan `…` bila panjang) plus tombol "Keluar" yang menghapus `pp_session` lalu kembali ke `index.html`. Komentar di kode menandai bahwa duplikasi ini hilang saat header menjadi file `include` di PHP. Teks nama dimasukkan dengan `textContent`, bukan `innerHTML`.
-- **Tiga keadaan `koleksi.html`:**
+- **Keadaan `koleksi.html`:**
   1. **Belum masuk** → seluruh isi koleksi diganti panel ajakan ("Masuk untuk melihat koleksimu", tombol Masuk/Daftar); tab dan grid disembunyikan.
-  2. **Sudah masuk, koleksi kosong** → tab tetap tampil, isi tiap tab jadi state kosong (ikon + pesan khas tab + tombol "Jelajahi buku" ke `jelajah.html`), statistik dan lencana tab jadi `0`.
-  3. **Sudah masuk, ada isi** → tampilan lama, tidak berubah.
-  - `?kosong=1` (mis. `koleksi.html?kosong=1`) memunculkan keadaan 2 untuk keperluan prototipe. **Ini hanya alat demo** dan akan diganti dengan hasil query database.
-  - Keadaan 2 juga muncul bila kunci `pustakaPurnamaKoleksi` (dipakai tombol "Tambah ke Koleksi" di `buku.html`) sudah pernah ada tetapi berisi array kosong. Bila kunci itu belum pernah ada, tampilan lama tetap dipakai.
-  - Tab masih berfungsi secara visual seperti sebelumnya; pada keadaan 2 pesan kosongnya ikut mengikuti tab yang aktif.
+  2. **Sudah masuk, koleksi kosong** → tab tetap tampil, tiap tab menampilkan state kosong dengan pesan khas dan tombol "Jelajahi buku"; statistik dan lencana mengikuti data yang tersimpan.
+  3. **Sudah masuk, ada isi** → hanya buku yang tersimpan di `pustakaPurnamaKoleksi` ditampilkan. Buku dari tombol "Tambah ke Koleksi" masuk ke tab "Ingin Dibaca"; progres membaca dan status selesai belum disimpan.
+  - `pustakaPurnamaKoleksi` berisi array data buku (`id`, metadata, dan `collectionStatus`). Entri ID string dari prototipe lama tetap dibaca sebagai data lama.
+  - `?kosong=1` (mis. `koleksi.html?kosong=1`) memunculkan keadaan kosong untuk keperluan prototipe. **Ini hanya alat demo** dan akan diganti dengan hasil query database.
+  - Tab mengganti buku dan pesan kosong sesuai status yang dipilih.
 
 ### 7. Panel admin (`admin/`) — simulasi browser saja
 
@@ -119,19 +119,32 @@ Tahap ini memutuskan tampilan dan alur sebelum proyek pindah ke PHP native. **Ti
 - Semua akses storage simulasi dibungkus `try/catch`. Pemeriksaan akses di JavaScript tidak memberi keamanan.
 - Pada versi PHP, penjagaan wajib dilakukan di sisi server: sesi PHP, pemeriksaan peran di setiap halaman admin, kata sandi dengan `password_hash`, dan token CSRF pada setiap form. Berkas unggahan juga harus divalidasi ulang di server.
 
+### 8. Kunci `localStorage` simulasi
+
+Semua kunci berikut hanya simulasi browser; **tidak ada** yang menyimpan kata sandi, dan aksesnya dibungkus `try/catch`.
+
+| Kunci | Isi | Dipakai oleh |
+|-------|-----|--------------|
+| `pp_session` | `{ name, email }` | sesi publik (header semua halaman, `masuk`, `daftar`, `koleksi`) |
+| `pp_admin` | `{ name, role: "admin" }` | sesi `admin/` |
+| `pp_admin_books` | array buku admin (seed dari `BOOKS`) | `admin/buku.html`, `admin/buku-form.html`, `admin/index.html` |
+| `pustakaPurnamaKoleksi` | array data buku dengan `collectionStatus` | `buku.html` (tulis) ↔ `koleksi.html` (baca) |
+| `pustakaPurnamaReaderPreferences` | objek preferensi tampilan | `reader.html` |
+| `pustakaPurnamaReaderBookmark` | `"true"`/`"false"` | `reader.html` |
+
+Penamaan sengaja tidak seragam (`pp_*` snake_case vs `pustakaPurnama*` camelCase) — warisan prototipe. **Jangan mengganti nama kunci yang sudah ada** (data pengguna prototipe akan hilang); saat migrasi PHP semuanya diganti sesi/tabel server.
+
 ## Masalah yang sudah diketahui
 
 Ini kondisi nyata kode saat ini. Jangan "memperbaiki" secara diam-diam saat mengerjakan tugas lain; sebutkan di ringkasan, atau perbaiki hanya jika diminta.
 
-1. **`koleksi.html`: modal tidak berfungsi.** Script modal ada, tetapi elemen `.card-cover` tidak punya atribut `data-title` dan kawan-kawannya, sehingga klik menampilkan nilai `undefined`.
-2. **Karakter tutup modal rusak.** Tombol `.modal-close` berisi `&amp;#215;` (ter-escape dua kali), jadi yang tampil literal `&#215;` dan bukan tanda ×. Seharusnya `&#215;` atau `×`.
-3. **`bisnis.html`: link "Bisnis" di nav memakai `href="#"`**, bukan `bisnis.html`. Halaman lain sudah memakai `bisnis.html`.
-4. **Banyak link placeholder `href="#"`** (ikon pencarian/favorit/profil di header, "Lihat semua", dan footer: Privasi, Bantuan, Kontak, sosial media). Bukan bug yang harus dibereskan sekaligus, tetapi jangan dianggap sebagai tujuan yang valid.
-5. **Tab di `koleksi.html`** hanya mengganti kelas `active` secara visual. Konten grid tidak berubah (ada komentar "untuk demo" di kodenya).
-6. **Tombol "Mulai Baca" dan "Ke Koleksi"** di modal belum punya handler. Belum ada pembaca buku sungguhan.
-7. **Aksesibilitas dan metadata belum lengkap.** Tidak ada `<meta name="description">` maupun favicon. `aria-label` pada ikon header hanya ada di `index.html` dan `jelajah.html`; `koleksi.html`, `bisnis.html`, dan `tentang.html` tidak punya. Sampul buku berupa ikon yang bisa diklik tanpa peran/label untuk pembaca layar atau keyboard.
-8. Keamanan: script modal memasukkan nilai `data-*` lewat `innerHTML` pada beberapa field (`year`, `rating`, `pages`). Nilainya saat ini hardcoded dan aman. Jika data kelak berasal dari sumber eksternal/pengguna, ganti dengan `textContent` atau sanitasi.
-9. **Scroll horizontal di 375px pada halaman lama.** `index.html`, `jelajah.html`, `koleksi.html`, `bisnis.html`, dan `tentang.html` melebar 26–114px di lebar 375px: `.nav-links` (jelajah, koleksi, bisnis, tentang), `.greeting`/`.search-compact` (index), `.logo-area` (jelajah), dan `.contact-text` (tentang) tidak mengecil di breakpoint terkecil. Angkanya identik dengan versi HEAD sebelum perubahan alur akun — murni bug lama, bukan dari header baru (dipastikan dengan mengukur file `git show HEAD:...`). `masuk.html`, `daftar.html`, dan `buku.html` aman (0px), serta semua halaman aman di 768px dan desktop. Jangan kaitkan dengan alur akun saat memperbaikinya.
+1. **Karakter tutup modal rusak.** Tombol `.modal-close` di `index.html`, `jelajah.html`, dan `koleksi.html` berisi `&amp;#215;` (ter-escape dua kali), jadi yang tampil literal `&#215;` dan bukan tanda ×. Seharusnya `&#215;` atau `×`. **Sengaja dibiarkan** sesuai instruksi awal proyek — jangan diperbaiki kecuali diminta.
+2. **`bisnis.html`: link "Bisnis" di nav memakai `href="#"`**, bukan `bisnis.html`. Halaman lain sudah memakai `bisnis.html`. **Sengaja dibiarkan** sesuai instruksi awal proyek — jangan diperbaiki kecuali diminta.
+3. **Banyak link placeholder `href="#"`** (ikon pencarian/favorit di header, "Lihat semua", dan footer: Privasi, Bantuan, Kontak, sosial media). Bukan bug yang harus dibereskan sekaligus, tetapi jangan dianggap sebagai tujuan yang valid.
+4. **Tombol modal.** "Mulai Baca" (modal `index`/`jelajah`), "Lanjut Baca" (modal `koleksi`), dan tombol baca di `buku.html` sudah menuju `reader.html`. "Ke Koleksi" (modal `index`/`jelajah`), "Favorit" (modal `koleksi`), dan "Tambah ke Koleksi" di `buku.html` memakai kunci `pustakaPurnamaKoleksi` untuk menambah atau menghapus buku. `reader.html` masih contoh satu bab, belum pembaca sungguhan.
+5. **Aksesibilitas dan metadata belum lengkap.** Tidak ada `<meta name="description">` maupun favicon. Ikon profil header sudah berlabel `aria-label` di semua halaman, tetapi ikon pencarian/favorit di header belum berlabel di `koleksi.html`, `bisnis.html`, dan `tentang.html` (sudah berlabel di `index`, `jelajah`, `buku`, `masuk`, `daftar`).
+6. Keamanan: script modal memasukkan nilai `data-*` lewat `innerHTML` pada beberapa field (`year`, `rating`, `pages`). Nilainya saat ini hardcoded dan aman. Jika data kelak berasal dari sumber eksternal/pengguna, ganti dengan `textContent` atau sanitasi.
+7. **Scroll horizontal di 375px pada halaman lama.** `index.html`, `bisnis.html`, dan `tentang.html` masih memiliki luapan horizontal di lebar 375px: `.greeting`/`.search-compact` (index), `.nav-links` (bisnis), dan `.contact-text` (tentang) belum mengecil di breakpoint terkecil. `jelajah.html` dan `koleksi.html` sudah menyesuaikan navigasi mobile. `masuk.html`, `daftar.html`, dan `buku.html` aman (0px), serta semua halaman aman di 768px dan desktop. Jangan kaitkan masalah yang tersisa dengan perubahan koleksi.
 
 ## Aturan kerja untuk agent
 
@@ -143,20 +156,23 @@ Ini kondisi nyata kode saat ini. Jangan "memperbaiki" secara diam-diam saat meng
 - Setelah mengubah, cek manual minimal: halaman yang diubah dan halaman yang berbagi komponen dengannya.
 
 **Jangan**
-- Menambah dependency, build tool, atau framework (React, Tailwind, npm, dll.) tanpa diminta. Pilihan stack belum diputuskan pemilik repo, dan prioritasnya adalah ringan untuk server.
+- Menambah dependency, build tool, atau framework (React, Tailwind, npm, dll.). Stack sudah diputuskan: PHP native di InfinityFree, ringan untuk server.
 - Menambah library CDN baru tanpa alasan kuat. Ketergantungan eksternal yang ada saat ini hanya Google Fonts dan Font Awesome.
 - Mengubah line ending (CRLF) atau memformat ulang seluruh file; itu menyulitkan review.
 - Menghapus atau mengganti data buku yang ada, atau mengarang data/fakta buku yang menyesatkan. Jika menambah contoh buku, tandai jelas bahwa itu data contoh.
 - Menulis ulang UI ke bahasa lain atau mencampur bahasa Inggris ke teks antarmuka.
 - Menambahkan fitur backend (login, pembayaran, database) tanpa diskusi arsitektur terlebih dahulu.
 
-## Arah pengembangan (jika diminta)
+## Arah pengembangan — PHP native di InfinityFree (sudah diputuskan)
 
-Karena tujuan utamanya adalah ringan di server, urutan yang masuk akal bila proyek ini dikembangkan:
+Prototipe statis ini adalah cetak biru tampilan dan alur; target sebenarnya adalah **PHP native** di **InfinityFree** (hosting gratis PHP + MySQL), tetap ringan untuk server. Urutan migrasi:
 
-1. Ekstrak CSS/JS bersama ke file eksternal agar tidak duplikat.
-2. Pindahkan data buku dari atribut `data-*` ke satu sumber data (mis. `books.json`) dan render lewat JavaScript vanilla.
-3. Baru setelah itu timbang PHP (hosting murah, server-rendered) atau SPA ringan jika memang butuh interaktivitas, dengan keputusan bersama pemilik repo.
+1. **Gabungkan duplikasi**: pindahkan CSS, JS, header, nav, dan footer bersama ke satu tempat lalu muat dengan `include`/`require` PHP; ubah halaman `.html` menjadi `.php`.
+2. **Data ke server**: pindahkan array `BOOKS`, atribut `data-*`, dan salinan admin (`pp_admin_books`) ke database MySQL; render di server (`buku.php?id=...`) dengan `htmlspecialchars()` dan prepared statement.
+3. **Akun sungguhan**: ganti seluruh simulasi `localStorage` dengan sesi PHP + tabel pengguna (`password_hash()`/`password_verify()`), pengecekan peran admin di server, token CSRF pada setiap form, dan validasi ulang berkas unggahan.
+4. **Koleksi & preferensi**: pindahkan `pustakaPurnamaKoleksi`, `pustakaPurnamaReaderPreferences`, dan `pustakaPurnamaReaderBookmark` ke tabel per pengguna.
+
+Jangan membangun backend/PHP di tengah tugas tampilan; migrasi dikerjakan sebagai satu tahap terpisah yang disepakati.
 
 ## Git
 

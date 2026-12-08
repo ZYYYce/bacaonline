@@ -737,7 +737,7 @@
             <a href="tentang.html">Tentang</a>
         </nav>
         <div class="user-actions">
-            <a href="#" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
+            <a href="index.html#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
             <a href="#" aria-label="Favorit"><i class="far fa-bookmark" aria-hidden="true"></i></a>
             <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
         </div>
@@ -870,12 +870,13 @@ const BOOKS = [
         id: 'sang-pemimpi',
         title: 'Sang Pemimpi',
         author: 'Andrea Hirata',
-        year: '',
+        year: '2006',
         rating: '4.7',
-        genre: 'Biografi',
-        pages: '',
-        synopsis: '',
-        quote: '',
+        genre: 'Fiksi',
+        pages: '289',
+        synopsis: 'Ikal dan Arai menjalani masa remaja di Belitung sambil menjaga cita-cita untuk melanjutkan pendidikan. Perjalanan mereka memperlihatkan arti persahabatan, ketekunan, dan keberanian untuk membayangkan hidup yang lebih luas.',
+        quote: 'Kisah tentang persahabatan dan cita-cita yang bertahan di tengah keterbatasan.',
+        quoteType: 'Catatan editorial, bukan kutipan buku',
         coverClass: 'cover-7',
         icon: 'fas fa-user'
     },
@@ -883,12 +884,13 @@ const BOOKS = [
         id: 'filosofi-teras',
         title: 'Filosofi Teras',
         author: 'Henry Manampiring',
-        year: '',
+        year: '2018',
         rating: '4.9',
         genre: 'Filsafat',
-        pages: '',
-        synopsis: '',
-        quote: '',
+        pages: '344',
+        synopsis: 'Pengantar praktis tentang Stoisisme dan penerapannya dalam kehidupan sehari-hari. Buku ini mengajak pembaca membedakan hal yang berada dalam kendali diri, mengelola respons terhadap keadaan, dan membangun ketangguhan menghadapi tekanan.',
+        quote: 'Panduan untuk memilah hal yang dapat kita kendalikan dari hal yang perlu kita hadapi dengan jernih.',
+        quoteType: 'Catatan editorial, bukan kutipan buku',
         coverClass: 'cover-8',
         icon: 'fas fa-brain'
     },
@@ -896,12 +898,13 @@ const BOOKS = [
         id: 'cosmos',
         title: 'Cosmos',
         author: 'Carl Sagan',
-        year: '',
+        year: '1980',
         rating: '4.9',
         genre: 'Sains',
-        pages: '',
-        synopsis: '',
-        quote: '',
+        pages: '354',
+        synopsis: 'Carl Sagan membawa pembaca menelusuri sejarah alam semesta, perkembangan pengetahuan astronomi, dan hubungan manusia dengan kosmos. Penjelasan sains disajikan melalui gambaran besar tentang ruang, waktu, dan kehidupan.',
+        quote: 'Perjalanan sains yang menempatkan kehidupan manusia dalam keluasan alam semesta.',
+        quoteType: 'Catatan editorial, bukan kutipan buku',
         coverClass: 'cover-9',
         icon: 'fas fa-flask'
     },
@@ -909,12 +912,13 @@ const BOOKS = [
         id: 'negeri-5-menara',
         title: 'Negeri 5 Menara',
         author: 'A. Fuadi',
-        year: '',
+        year: '2009',
         rating: '',
-        genre: '',
-        pages: '',
-        synopsis: '',
-        quote: '',
+        genre: 'Fiksi',
+        pages: '420',
+        synopsis: 'Alif meninggalkan kampung halamannya untuk belajar di sebuah pesantren di Jawa Timur. Bersama teman-teman barunya, ia menghadapi kehidupan asrama, pelajaran, dan cita-cita yang tumbuh dari pengalaman mereka.',
+        quote: 'Kisah tentang pendidikan, persahabatan, dan cita-cita yang tumbuh bersama.',
+        quoteType: 'Catatan editorial, bukan kutipan buku',
         coverClass: 'cover-3',
         icon: 'fas fa-mountain'
     },
@@ -922,12 +926,13 @@ const BOOKS = [
         id: 'supernova',
         title: 'Supernova',
         author: 'Dee Lestari',
-        year: '',
+        year: '2001',
         rating: '',
-        genre: '',
-        pages: '',
-        synopsis: '',
-        quote: '',
+        genre: 'Fiksi',
+        pages: '320',
+        synopsis: 'Novel pertama dalam rangkaian Supernova ini merangkai kisah cinta dengan pertanyaan tentang sains, keyakinan, dan pencarian makna. Berbagai sudut pandang bertemu dalam cerita yang menghubungkan pengalaman pribadi dengan gagasan yang lebih luas.',
+        quote: 'Kisah yang mempertemukan cinta, pengetahuan, dan pencarian makna.',
+        quoteType: 'Catatan editorial, bukan kutipan buku',
         coverClass: 'cover-4',
         icon: 'fas fa-compass'
     }
@@ -953,17 +958,26 @@ function getStoredCollection() {
     try {
         const raw = localStorage.getItem(COLLECTION_STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+            .map(item => {
+                if (typeof item === 'string') {
+                    return BOOKS.find(book => book.id === item) || null;
+                }
+                return item && typeof item.id === 'string' ? item : null;
+            })
+            .filter(Boolean);
     } catch (err) {
         return [];
     }
 }
 
-function saveStoredCollection(ids) {
+function saveStoredCollection(books) {
     try {
-        localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify(ids));
+        localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify(books));
+        return true;
     } catch (err) {
-        // Abaikan jika penyimpanan browser tidak tersedia
+        return false;
     }
 }
 
@@ -1272,14 +1286,20 @@ function renderBookDetail(main, book) {
         }
     }
 
-    syncCollectionButton(getStoredCollection().includes(book.id));
+    syncCollectionButton(getStoredCollection().some(item => item.id === book.id));
 
     collectionBtn.addEventListener('click', function () {
         const stored = getStoredCollection();
-        const exists = stored.includes(book.id);
-        const updated = exists ? stored.filter(item => item !== book.id) : stored.concat(book.id);
-        saveStoredCollection(updated);
+        const exists = stored.some(item => item.id === book.id);
+        const updated = exists
+            ? stored.filter(item => item.id !== book.id)
+            : stored.concat({ ...book, collectionStatus: 'ingin' });
+        if (!saveStoredCollection(updated)) {
+            showToast('Koleksi tidak dapat disimpan di browser ini');
+            return;
+        }
         syncCollectionButton(!exists);
+        showToast(exists ? 'Buku dihapus dari koleksi' : 'Buku ditambahkan ke koleksi');
     });
 
     const shareBtn = document.createElement('button');
@@ -1324,7 +1344,7 @@ function renderBookDetail(main, book) {
     quoteSection.className = 'detail-section';
     const quoteHeading = document.createElement('h2');
     quoteHeading.className = 'section-heading';
-    quoteHeading.textContent = 'Kutipan';
+    quoteHeading.textContent = book.quoteType || 'Kutipan';
     const quoteBlock = document.createElement('blockquote');
     quoteBlock.className = 'quote-block';
     quoteBlock.textContent = fallbackText(book.quote);
