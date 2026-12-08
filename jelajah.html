@@ -526,6 +526,14 @@ document.addEventListener('DOMContentLoaded', function() {
       updateCatalog();
     });
   });
+
+  const lihatSemuaEditor = document.getElementById('lihatSemuaEditor');
+  const editorTab = document.querySelector('.filter-tab[data-filter="editor"]');
+  if (lihatSemuaEditor && editorTab) {
+    lihatSemuaEditor.addEventListener('click', function() {
+      editorTab.click();
+    });
+  }
   searchInput.addEventListener('input', updateCatalog);
   sortSelect.addEventListener('change', updateCatalog);
   updateCatalog();
@@ -629,7 +637,7 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 
     <!-- Filter bar sederhana & elegan -->
-    <div class="filter-bar">
+    <div id="filterBar" class="filter-bar">
         <div class="filter-tabs">
             <button type="button" class="filter-tab active" data-filter="semua" aria-pressed="true"><i class="fas fa-border-all" aria-hidden="true"></i> Semua</button>
             <button type="button" class="filter-tab" data-filter="populer" aria-pressed="false"><i class="fas fa-fire" aria-hidden="true"></i> Populer</button>
@@ -877,7 +885,7 @@ document.addEventListener('DOMContentLoaded', function() {
     <!-- Rekomendasi Editor (konsisten dengan bagian beranda) -->
     <div class="section-label">
         <h2>Pilihan Editor · Minggu Ini</h2>
-        <a href="#">Lihat semua <i class="fas fa-arrow-right"></i></a>
+        <a id="lihatSemuaEditor" href="#filterBar">Lihat semua <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
     </div>
     <div class="rec-grid">
         <div class="rec-item">
