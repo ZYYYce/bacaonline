@@ -1,0 +1,420 @@
+/* Gaya bersama Pustaka Purnama (halaman publik) */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #faf9f6;
+    font-family: 'Inter', sans-serif;
+    color: #2c2c2c;
+    line-height: 1.5;
+    padding: 2rem 1.5rem;
+}
+
+.wrapper {
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+/* === HEADER === */
+.main-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #e0dcd3;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+}
+
+.logo-area {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.logo-icon {
+    font-size: 2rem;
+    color: #7a5d4a;
+}
+
+.logo-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #2b2a28;
+}
+
+.logo-sub {
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    font-size: 0.9rem;
+    letter-spacing: 3px;
+    color: #7e7a72;
+    margin-left: 8px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 2.5rem;
+}
+
+.nav-links a {
+    text-decoration: none;
+    font-weight: 400;
+    color: #3e3a34;
+    font-size: 1.1rem;
+    transition: color 0.2s;
+    letter-spacing: -0.01em;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 4px;
+}
+
+.nav-links a.active {
+    color: #7a5d4a;
+    border-bottom: 1px solid #7a5d4a;
+    font-weight: 500;
+}
+
+.nav-links a:hover {
+    color: #7a5d4a;
+    border-bottom: 1px solid #7a5d4a;
+}
+
+.user-actions {
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.user-actions a {
+    color: #3e3a34;
+    font-size: 1.3rem;
+    transition: color 0.2s;
+}
+
+.user-actions a:hover {
+    color: #7a5d4a;
+}
+
+/* === STATUS MASUK (simulasi prototipe) === */
+.akun-nama {
+    display: inline-block;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #7a5d4a;
+    max-width: 9em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.btn-keluar {
+    background: transparent;
+    border: 1px solid #e0dcd3;
+    border-radius: 30px;
+    padding: 0.2rem 0.75rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    color: #5e4739;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.btn-keluar:hover {
+    background: #f0ebe3;
+    border-color: #b7a089;
+}
+
+#profilLink:focus-visible,
+.btn-keluar:focus-visible {
+    outline: 2px solid #7a5d4a;
+    outline-offset: 3px;
+}
+
+/* === VARIASI SAMPUL BUKU === */
+.cover-1 { background: #d9d2c5; }
+.cover-2 { background: #cfc5b8; }
+.cover-3 { background: #e2d9cd; }
+.cover-4 { background: #d4c9bc; }
+.cover-5 { background: #e3dbce; }
+.cover-6 { background: #cdc1b2; }
+.cover-7 { background: #dbd1c2; }
+.cover-8 { background: #d6cbbd; }
+.cover-9 { background: #cbbfb0; }
+
+/* === FOOTER === */
+.main-footer {
+    margin-top: 4rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid #e0dcd3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #6f685f;
+    font-size: 0.9rem;
+    flex-wrap: wrap;
+}
+
+.footer-links {
+    display: flex;
+    gap: 2rem;
+}
+
+.footer-links a {
+    text-decoration: none;
+    color: #6f685f;
+    font-weight: 300;
+}
+
+.footer-links a:hover {
+    color: #7a5d4a;
+}
+
+/* === MODAL DETAIL BUKU === */
+.book-modal {
+    border: none;
+    padding: 0;
+    background: transparent;
+    margin: auto;
+    width: 90%;
+    max-width: 850px;
+    max-height: 90vh;
+    overflow: visible;
+}
+
+.book-modal::backdrop {
+    background: rgba(44, 44, 44, 0.7);
+    backdrop-filter: blur(3px);
+}
+
+.modal-content {
+    background: #faf9f6;
+    padding: 0;
+    border-radius: 28px;
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    box-shadow: 0 30px 60px -20px rgba(70, 50, 35, 0.3);
+    position: relative;
+    overflow: hidden;
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from { opacity: 0; transform: translateY(-30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-close {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: #7a5d4a;
+    cursor: pointer;
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.modal-close:hover {
+    background: #e8e2d9;
+    color: #5e4739;
+}
+
+.modal-cover {
+    flex: 0 0 200px;
+    height: 300px;
+    background: #e8e2d9;
+    border-radius: 20px 0 0 20px;
+    margin: 20px 0 20px 20px;
+    border: 1px solid #e3dbd1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    color: #7a5d4a;
+    position: relative;
+}
+
+.modal-details {
+    flex: 1;
+    padding: 2.5rem;
+    overflow-y: auto;
+}
+
+.modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    font-weight: 600;
+    color: #1f1e1c;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+}
+
+.modal-author {
+    font-size: 1.3rem;
+    color: #756e64;
+    font-weight: 400;
+    margin-bottom: 1.5rem;
+}
+
+.modal-meta {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    color: #7e766b;
+}
+
+.modal-meta i {
+    margin-right: 6px;
+    color: #a48e7a;
+}
+
+.modal-genre {
+    background: #e8e2d9;
+    color: #5e4739;
+    padding: 0.5rem 1.5rem;
+    border-radius: 30px;
+    font-weight: 500;
+    display: inline-block;
+    margin-bottom: 2rem;
+    border: 1px solid #d9d2c5;
+}
+
+.modal-synopsis {
+    color: #5b554b;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    font-weight: 300;
+}
+
+.modal-quote {
+    background: #f3efe9;
+    border-left: 4px solid #b7a089;
+    padding: 1.5rem;
+    margin: 2rem 0;
+    font-style: italic;
+    color: #4f443c;
+    font-size: 1.1rem;
+}
+
+.modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.collection-feedback {
+    color: #5b554b;
+    margin: 0.75rem 0 0;
+    min-height: 1.4em;
+}
+
+.book-modal .btn-read,
+.book-modal .btn-collection,
+.book-modal .btn-detail {
+    padding: 1rem 2rem;
+    border-radius: 40px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    font-family: 'Inter', sans-serif;
+}
+
+.book-modal .btn-detail {
+    background: transparent;
+    color: #5e4739;
+    border: 1px solid #b7a089;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.book-modal .btn-detail:hover {
+    background: #7a5d4a;
+    color: white;
+}
+
+.book-modal .btn-read {
+    background: #7a5d4a;
+    color: white;
+}
+
+.book-modal .btn-read:hover {
+    background: #5e4739;
+}
+
+.book-modal .btn-collection {
+    background: transparent;
+    color: #5e4739;
+    border: 1px solid #b7a089;
+}
+
+.book-modal .btn-collection:hover {
+    background: #7a5d4a;
+    color: white;
+}
+
+@media (max-width: 900px) {
+    .main-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .book-modal {
+        width: 95%;
+    }
+    .modal-content {
+        flex-direction: column;
+    }
+    .modal-cover {
+        border-radius: 20px 20px 0 0;
+        margin: 0;
+        height: 250px;
+    }
+}
+
+@media (max-width: 550px) {
+    .logo-area {
+        max-width: 100%;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    .logo-text {
+        font-size: 1.7rem;
+    }
+    .logo-sub {
+        margin-left: 4px;
+        font-size: 0.75rem;
+        letter-spacing: 2px;
+    }
+    .nav-links {
+        max-width: 100%;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+    .footer-links {
+        flex-wrap: wrap;
+        gap: 1rem 1.5rem;
+    }
+}

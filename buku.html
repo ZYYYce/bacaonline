@@ -4,19 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Detail buku di Pustaka Purnama · Baca buku online dengan tampilan tenang dan elegan.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <title>Detail Buku · Pustaka Purnama</title>
     <!-- Font & Icons (konsisten dengan halaman lain) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         html {
             overflow-x: hidden;
         }
@@ -125,47 +122,6 @@
             color: #7a5d4a;
         }
 
-        /* === STATUS MASUK (simulasi prototipe) === */
-        .user-actions {
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .akun-nama {
-            display: inline-block;
-            font-size: 0.95rem;
-            font-weight: 500;
-            color: #7a5d4a;
-            max-width: 9em;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            vertical-align: middle;
-        }
-
-        .btn-keluar {
-            background: transparent;
-            border: 1px solid #e0dcd3;
-            border-radius: 30px;
-            padding: 0.2rem 0.75rem;
-            font-family: 'Inter', sans-serif;
-            font-size: 0.78rem;
-            color: #5e4739;
-            cursor: pointer;
-            transition: background-color 0.2s, border-color 0.2s;
-        }
-
-        .btn-keluar:hover {
-            background: #f0ebe3;
-            border-color: #b7a089;
-        }
-
-        #profilLink:focus-visible,
-        .btn-keluar:focus-visible {
-            outline: 2px solid #7a5d4a;
-            outline-offset: 3px;
-        }
-
         /* === BREADCRUMB === */
         .breadcrumb {
             display: flex;
@@ -197,17 +153,6 @@
             color: #2c2c2c;
             font-weight: 500;
         }
-
-        /* === VARIASI SAMPUL (konsisten dengan halaman lain) === */
-        .cover-1 { background: #d9d2c5; }
-        .cover-2 { background: #cfc5b8; }
-        .cover-3 { background: #e2d9cd; }
-        .cover-4 { background: #d4c9bc; }
-        .cover-5 { background: #e3dbce; }
-        .cover-6 { background: #cdc1b2; }
-        .cover-7 { background: #dbd1c2; }
-        .cover-8 { background: #d6cbbd; }
-        .cover-9 { background: #cbbfb0; }
 
         /* === BLOK UTAMA (HERO BUKU) === */
         .book-hero {
@@ -1469,47 +1414,5 @@ document.addEventListener('DOMContentLoaded', function () {
     renderBookDetail(main, book);
 });
 </script>
-<!-- Duplikasi cuplikan header di bawah ini akan hilang saat header menjadi include PHP. -->
-<script>
-    // Status masuk hanya simulasi di browser; autentikasi sungguhan nanti dibuat
-    // di sisi server dengan PHP (password_hash + sesi PHP).
-    (function () {
-        var tautan = document.getElementById('profilLink');
-        if (!tautan) return;
-
-        var sesi = null;
-        try {
-            var mentah = localStorage.getItem('pp_session');
-            sesi = mentah ? JSON.parse(mentah) : null;
-        } catch (err) {
-            sesi = null; // penyimpanan gagal: anggap belum masuk
-        }
-        if (!sesi || typeof sesi.name !== 'string' || !sesi.name.trim()) return;
-
-        var nama = sesi.name.trim();
-        var tampil = nama.length > 16 ? nama.slice(0, 15) + '…' : nama;
-
-        tautan.textContent = '';
-        var label = document.createElement('span');
-        label.className = 'akun-nama';
-        label.textContent = tampil;
-        tautan.appendChild(label);
-        tautan.href = 'koleksi.html';
-        tautan.setAttribute('aria-label', 'Akun ' + nama);
-
-        var keluar = document.createElement('button');
-        keluar.type = 'button';
-        keluar.className = 'btn-keluar';
-        keluar.textContent = 'Keluar';
-        keluar.addEventListener('click', function () {
-            try {
-                localStorage.removeItem('pp_session');
-            } catch (err) {}
-            window.location.href = 'index.html';
-        });
-        tautan.parentNode.appendChild(keluar);
-    })();
-</script>
-
 </body>
 </html>
