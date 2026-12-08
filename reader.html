@@ -18,6 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="app.js" defer></script>
     <style>
         :root {
             color-scheme: light;
@@ -1197,23 +1198,11 @@
 
                     const targetIndex = bookIndex === -1 ? books.length - 1 : bookIndex;
                     const book = books[targetIndex];
-                    const previousProgress = Number(typeof book === 'string' ? 0 : book.progress);
-                    const savedProgress = Number.isFinite(previousProgress)
-                        ? Math.min(100, Math.max(0, previousProgress))
-                        : 0;
                     const chapterProgress = Number(readingProgress.value);
                     const bookProgress = Math.round(
                         ((currentChapter.number - 1 + chapterProgress / 100) / chapters.length) * 100
                     );
-                    const progress = Math.max(savedProgress, bookProgress);
-                    let collectionStatus = typeof book === 'string' || !['sedang', 'selesai', 'ingin'].includes(book.collectionStatus)
-                        ? 'ingin'
-                        : book.collectionStatus;
-                    if (progress >= 100) {
-                        collectionStatus = 'selesai';
-                    } else if (progress > 0) {
-                        collectionStatus = 'sedang';
-                    }
+                    const { progress, collectionStatus } = window.PustakaPurnama.mergeCollectionProgress(book, bookProgress);
                     const updatedBook = typeof book === 'string'
                         ? {
                             id: book,

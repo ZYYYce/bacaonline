@@ -56,6 +56,23 @@
         }
     }
 
+    function mergeCollectionProgress(book, currentProgress) {
+        const previousProgress = Number(typeof book === 'string' ? 0 : book.progress);
+        const savedProgress = Number.isFinite(previousProgress)
+            ? Math.min(100, Math.max(0, previousProgress))
+            : 0;
+        const progress = Math.max(savedProgress, currentProgress);
+        let collectionStatus = typeof book === 'string' || !VALID_COLLECTION_STATUSES.includes(book.collectionStatus)
+            ? 'ingin'
+            : book.collectionStatus;
+        if (progress >= 100) {
+            collectionStatus = 'selesai';
+        } else if (progress > 0) {
+            collectionStatus = 'sedang';
+        }
+        return { progress: progress, collectionStatus: collectionStatus };
+    }
+
     function createBookFromCover(cover) {
         const coverClass = Array.from(cover.classList).find(function (name) {
             return /^cover-\d+$/.test(name);
@@ -98,6 +115,7 @@
         readStoredCollection: readStoredCollection,
         isBookSaved: isBookSaved,
         toggleCollection: toggleCollection,
+        mergeCollectionProgress: mergeCollectionProgress,
         createBookFromCover: createBookFromCover,
         syncCollectionButton: syncCollectionButton
     };

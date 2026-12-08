@@ -41,7 +41,7 @@ Tidak ada langkah install atau build.
 - Disarankan memakai server statis agar perilaku mirip produksi:
   `python3 -m http.server 8000` lalu buka `http://localhost:8000`.
 - Untuk memeriksa alur akun (simulasi): daftar di `daftar.html` → tiba di `koleksi.html` dan nama muncul di header → klik "Keluar" → kembali ke beranda. Untuk melihat keadaan koleksi kosong: `koleksi.html?kosong=1` setelah masuk.
-- Tidak ada test suite, linter, atau formatter yang dikonfigurasi. Verifikasi perubahan secara manual di browser: cek semua halaman, navigasi antarhalaman, modal buku, alur akun, dan tampilan mobile (breakpoint di bawah).
+- Tidak ada framework test, linter, atau formatter. Uji regresi progres dapat dijalankan dengan `node tests/reader-progress.test.js`. Verifikasi perubahan lainnya secara manual di browser: cek semua halaman, navigasi antarhalaman, modal buku, alur akun, dan tampilan mobile (breakpoint di bawah).
 - Font (Google Fonts) dan ikon (Font Awesome 6.0.0-beta3 via cdnjs) dimuat dari CDN, jadi butuh internet saat melihat hasilnya.
 
 ## Teknologi dan konvensi
@@ -140,7 +140,7 @@ Penamaan sengaja tidak seragam (`pp_*` snake_case vs `pustakaPurnama*` camelCase
 
 Ini kondisi nyata kode saat ini. Jangan "memperbaiki" secara diam-diam saat mengerjakan tugas lain; sebutkan di ringkasan, atau perbaiki hanya jika diminta.
 
-1. **Banyak link placeholder `href="#"`** masih ada, terutama di footer (Privasi, Bantuan, Kontak, sosial media), "Lihat semua" di `jelajah.html`, serta "Lupa kata sandi?" di `masuk.html`. Bukan bug yang harus dibereskan sekaligus, tetapi jangan dianggap sebagai tujuan yang valid.
+1. **Banyak link placeholder `href="#"`** masih ada, terutama di footer (Privasi, Bantuan, Kontak, sosial media) dan "Lupa kata sandi?" di `masuk.html`. Bukan bug yang harus dibereskan sekaligus, tetapi jangan dianggap sebagai tujuan yang valid.
 2. **Tombol modal.** "Mulai Baca" (modal `index`/`jelajah`), "Lanjut Baca" (modal `koleksi`), dan tombol baca di `buku.html` sudah menuju `reader.html`. "Ke Koleksi" (modal `index`/`jelajah`), "Favorit" (modal `koleksi`), dan "Tambah ke Koleksi" di `buku.html` memakai kunci `pustakaPurnamaKoleksi` untuk menambah atau menghapus buku. `reader.html` masih contoh satu bab, belum pembaca sungguhan.
 3. Keamanan: script modal memasukkan nilai `data-*` lewat `innerHTML` pada beberapa field (`year`, `rating`, `pages`). Nilainya saat ini hardcoded dan aman. Jika data kelak berasal dari sumber eksternal/pengguna, ganti dengan `textContent` atau sanitasi.
 

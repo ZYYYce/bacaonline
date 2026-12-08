@@ -803,6 +803,7 @@
             const result = readCollection();
             savedBooks = result.books;
             storageError = result.error;
+            setActiveTab(pickInitialStatus(savedBooks));
             renderCollection();
         });
 
