@@ -1201,7 +1201,7 @@ function renderBookDetail(main, book) {
 
     const readLink = document.createElement('a');
     readLink.className = 'btn-read';
-    readLink.href = 'reader.html?id=' + encodeURIComponent(book.id) + '&bab=1';
+    readLink.href = 'reader.html?id=' + encodeURIComponent(book.id);
     const readIcon = document.createElement('i');
     readIcon.className = 'fas fa-book-reader';
     readIcon.setAttribute('aria-hidden', 'true');

@@ -108,6 +108,7 @@ Tahap ini memutuskan tampilan dan alur sebelum proyek pindah ke PHP native. **Ti
   2. **Sudah masuk, koleksi kosong** → tab tetap tampil, tiap tab menampilkan state kosong dengan pesan khas dan tombol "Jelajahi buku"; statistik dan lencana mengikuti data yang tersimpan.
   3. **Sudah masuk, ada isi** → hanya buku yang tersimpan di `pustakaPurnamaKoleksi` ditampilkan. Buku dari tombol "Tambah ke Koleksi" masuk ke tab "Ingin Dibaca"; reader menyimpan progres serta mengubah status menjadi "Sedang Dibaca" atau "Selesai" saat halaman ditinggalkan.
   - `pustakaPurnamaKoleksi` berisi array data buku (`id`, metadata, `collectionStatus`, dan `progress` 0–100). Reader memperbarui buku yang sudah ada di koleksi; entri ID string lama diubah menjadi objek saat progres pertama kali disimpan. Tautan "Baca contoh bab" membuka `reader.html?id=contoh-buku`; setelah progres bertambah, reader membuat entri "Contoh Buku" bila belum ada. Bab buku katalog nyata masih belum tersedia, jadi progres baca buku tersebut belum dapat didemokan.
+  - `pustakaPurnamaReaderProgress` menyimpan posisi terakhir per ID buku (`chapter` dan `scrollY`). Tautan mulai/lanjut membaca memulihkan posisi tersebut; parameter `?bab=` yang diminta secara eksplisit tetap diprioritaskan.
   - `?kosong=1` (mis. `koleksi.html?kosong=1`) memunculkan keadaan kosong untuk keperluan prototipe. **Ini hanya alat demo** dan akan diganti dengan hasil query database.
   - Tab mengganti buku dan pesan kosong sesuai status yang dipilih.
 
@@ -129,6 +130,7 @@ Semua kunci berikut hanya simulasi browser; **tidak ada** yang menyimpan kata sa
 | `pp_admin` | `{ name, role: "admin" }` | sesi `admin/` |
 | `pp_admin_books` | array buku admin (seed dari `BOOKS`) | `admin/buku.html`, `admin/buku-form.html`, `admin/index.html` |
 | `pustakaPurnamaKoleksi` | array data buku dengan `collectionStatus` dan `progress` 0–100 | `buku.html` (tulis), `reader.html` (progres), `koleksi.html` (baca) |
+| `pustakaPurnamaReaderProgress` | objek posisi terakhir per ID buku (`chapter`, `scrollY`) | `reader.html` |
 | `pustakaPurnamaReaderPreferences` | objek preferensi tampilan | `reader.html` |
 | `pustakaPurnamaReaderBookmark` | `"true"`/`"false"` | `reader.html` |
 

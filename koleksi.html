@@ -987,7 +987,7 @@ document.addEventListener('DOMContentLoaded', function() {
   
   document.querySelector('.btn-read').addEventListener('click', () => {
     window.location.href = currentBook
-      ? 'reader.html?id=' + encodeURIComponent(currentBook.id) + '&bab=1'
+      ? 'reader.html?id=' + encodeURIComponent(currentBook.id)
       : 'reader.html';
   });
 

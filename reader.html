@@ -755,6 +755,8 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
             const BOOK_CATALOG = {
                 'laut-bercerita': { title: 'Laut Bercerita', author: 'Leila S. Chudori' },
                 'ronggeng-dukuh-paruk': { title: 'Ronggeng Dukuh Paruk', author: 'Ahmad Tohari' },
@@ -788,9 +790,13 @@
             const preferenceKey = 'pustakaPurnamaReaderPreferences';
             const bookmarkKey = 'pustakaPurnamaReaderBookmark';
             const collectionKey = 'pustakaPurnamaKoleksi';
+            const readingPositionKey = 'pustakaPurnamaReaderProgress';
             const urlParams = new URLSearchParams(window.location.search);
             const readingBookId = (urlParams.get('id') || '').trim();
-            const requestedChapterParam = Number.parseInt(urlParams.get('bab') || '1', 10);
+            const hasRequestedChapter = urlParams.has('bab');
+            const requestedChapterParam = hasRequestedChapter
+                ? Number.parseInt(urlParams.get('bab'), 10)
+                : null;
 
             function formatBookSlug(slug) {
                 return slug.split('-').filter(Boolean).map(function (word) {
@@ -1112,10 +1118,57 @@
                 progressLabel.textContent = 'Progres membaca: ' + progress + '%';
             }
 
+            function readSavedPosition(bookId) {
+                if (!bookId) return null;
+
+                try {
+                    const raw = localStorage.getItem(readingPositionKey);
+                    if (raw === null) return null;
+                    const positions = JSON.parse(raw);
+                    if (!positions || typeof positions !== 'object' || Array.isArray(positions)) {
+                        throw new Error('Data posisi membaca bukan objek.');
+                    }
+
+                    const position = positions[bookId];
+                    if (!position || typeof position !== 'object' || Array.isArray(position)) return null;
+                    const chapter = Number(position.chapter);
+                    const scrollY = Number(position.scrollY);
+                    if (!Number.isInteger(chapter) || chapter < 1 || chapter > chapters.length
+                        || !Number.isFinite(scrollY) || scrollY < 0) {
+                        return null;
+                    }
+
+                    return { chapter: chapter, scrollY: scrollY };
+                } catch (error) {
+                    console.error('Gagal membaca posisi membaca.', error);
+                    return null;
+                }
+            }
+
+            function saveReadingPosition() {
+                try {
+                    const raw = localStorage.getItem(readingPositionKey);
+                    const positions = raw === null ? {} : JSON.parse(raw);
+                    if (!positions || typeof positions !== 'object' || Array.isArray(positions)) {
+                        throw new Error('Data posisi membaca bukan objek.');
+                    }
+
+                    positions[readingBookId] = {
+                        chapter: currentChapter.number,
+                        scrollY: Math.round(window.scrollY)
+                    };
+                    localStorage.setItem(readingPositionKey, JSON.stringify(positions));
+                } catch (error) {
+                    progressLabel.textContent = 'Posisi membaca tidak dapat disimpan di browser ini.';
+                    console.error('Gagal menyimpan posisi membaca.', error);
+                }
+            }
+
             function saveReadingProgress() {
                 if (!readingBookId || !currentChapter.available) return;
 
                 updateProgress();
+                saveReadingPosition();
                 try {
                     const raw = localStorage.getItem(collectionKey);
                     const books = raw === null ? [] : JSON.parse(raw);
@@ -1174,13 +1227,29 @@
             window.addEventListener('scroll', updateProgress, { passive: true });
             window.addEventListener('resize', updateProgress);
             window.addEventListener('pagehide', saveReadingProgress);
-            const initialChapter = Number.isInteger(requestedChapterParam) && requestedChapterParam >= 1 && requestedChapterParam <= chapters.length
-                ? requestedChapterParam
-                : 1;
+            const savedPosition = hasRequestedChapter ? null : readSavedPosition(readingBookId);
+            const initialChapter = hasRequestedChapter
+                ? Number.isInteger(requestedChapterParam) && requestedChapterParam >= 1 && requestedChapterParam <= chapters.length
+                    ? requestedChapterParam
+                    : 1
+                : savedPosition
+                    ? savedPosition.chapter
+                    : 1;
             applyBookContext();
             applyPreferences();
             applyBookmark();
             selectChapter(initialChapter);
+            if (!hasRequestedChapter && savedPosition && currentChapter.available) {
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        const previousScrollBehavior = root.style.scrollBehavior;
+                        root.style.scrollBehavior = 'auto';
+                        window.scrollTo(0, savedPosition.scrollY);
+                        root.style.scrollBehavior = previousScrollBehavior;
+                        updateProgress();
+                    });
+                });
+            }
         });
     </script>
 </body>
