@@ -6,7 +6,7 @@ Panduan untuk AI coding agent (Claude Code, Codex, Cursor, dll.) yang bekerja di
 
 **Pustaka Purnama** (repo: `bacaonline`) adalah situs baca buku online berbahasa Indonesia dengan tampilan yang tenang dan elegan (nuansa kertas krem, tipografi serif).
 
-Status saat ini: **prototipe front-end statis** yang disiapkan untuk migrasi ke PHP native (lihat *Arah pengembangan*). Tidak ada backend, database, build step, maupun package manager. Data buku ditulis langsung di HTML atau JavaScript. Sebagian alur sudah berfungsi: pencarian beranda memfilter rekomendasi, filter dan urutan Jelajah bekerja, tombol modal dapat menambah/menghapus koleksi, "Mulai Baca"/"Lanjut Baca" membuka `reader.html`, dan status masuk/koleksi memakai **simulasi browser** — lihat bagian *Alur akun*. `reader.html` masih contoh satu bab.
+Status saat ini: **prototipe front-end statis** yang disiapkan untuk migrasi ke PHP native (lihat *Arah pengembangan*). Tidak ada backend, database, build step, maupun package manager. Data buku ditulis langsung di HTML atau JavaScript. Sebagian alur sudah berfungsi: pencarian beranda memfilter rekomendasi, filter dan urutan Jelajah bekerja, tombol modal dapat menambah/menghapus koleksi, "Mulai Baca"/"Lanjut Baca" membuka `reader.html`, dan status masuk/koleksi memakai **simulasi browser** — lihat bagian *Alur akun*. `reader.html` masih contoh satu bab, tetapi menyimpan progres dan status buku koleksi saat halaman ditinggalkan.
 
 Arah teknologi **sudah diputuskan**: **PHP native**, dideploy di **InfinityFree** (hosting gratis, ringan untuk server). Jangan menambah framework, bundler, atau package manager. `README.md` saat ini kosong; keputusan stack mengikuti bagian *Arah pengembangan* di dokumen ini.
 
@@ -106,8 +106,8 @@ Tahap ini memutuskan tampilan dan alur sebelum proyek pindah ke PHP native. **Ti
 - **Keadaan `koleksi.html`:**
   1. **Belum masuk** → seluruh isi koleksi diganti panel ajakan ("Masuk untuk melihat koleksimu", tombol Masuk/Daftar); tab dan grid disembunyikan.
   2. **Sudah masuk, koleksi kosong** → tab tetap tampil, tiap tab menampilkan state kosong dengan pesan khas dan tombol "Jelajahi buku"; statistik dan lencana mengikuti data yang tersimpan.
-  3. **Sudah masuk, ada isi** → hanya buku yang tersimpan di `pustakaPurnamaKoleksi` ditampilkan. Buku dari tombol "Tambah ke Koleksi" masuk ke tab "Ingin Dibaca"; progres membaca dan status selesai belum disimpan.
-  - `pustakaPurnamaKoleksi` berisi array data buku (`id`, metadata, dan `collectionStatus`). Entri ID string dari prototipe lama tetap dibaca sebagai data lama.
+  3. **Sudah masuk, ada isi** → hanya buku yang tersimpan di `pustakaPurnamaKoleksi` ditampilkan. Buku dari tombol "Tambah ke Koleksi" masuk ke tab "Ingin Dibaca"; reader menyimpan progres serta mengubah status menjadi "Sedang Dibaca" atau "Selesai" saat halaman ditinggalkan.
+  - `pustakaPurnamaKoleksi` berisi array data buku (`id`, metadata, `collectionStatus`, dan `progress` 0–100). Reader memperbarui buku yang sudah ada di koleksi; entri ID string lama diubah menjadi objek saat progres pertama kali disimpan.
   - `?kosong=1` (mis. `koleksi.html?kosong=1`) memunculkan keadaan kosong untuk keperluan prototipe. **Ini hanya alat demo** dan akan diganti dengan hasil query database.
   - Tab mengganti buku dan pesan kosong sesuai status yang dipilih.
 
@@ -128,7 +128,7 @@ Semua kunci berikut hanya simulasi browser; **tidak ada** yang menyimpan kata sa
 | `pp_session` | `{ name, email }` | sesi publik (header semua halaman, `masuk`, `daftar`, `koleksi`) |
 | `pp_admin` | `{ name, role: "admin" }` | sesi `admin/` |
 | `pp_admin_books` | array buku admin (seed dari `BOOKS`) | `admin/buku.html`, `admin/buku-form.html`, `admin/index.html` |
-| `pustakaPurnamaKoleksi` | array data buku dengan `collectionStatus` | `buku.html` (tulis) ↔ `koleksi.html` (baca) |
+| `pustakaPurnamaKoleksi` | array data buku dengan `collectionStatus` dan `progress` 0–100 | `buku.html` (tulis), `reader.html` (progres), `koleksi.html` (baca) |
 | `pustakaPurnamaReaderPreferences` | objek preferensi tampilan | `reader.html` |
 | `pustakaPurnamaReaderBookmark` | `"true"`/`"false"` | `reader.html` |
 

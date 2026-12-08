@@ -750,6 +750,8 @@
             const fontSizes = [18, 19, 20, 21, 22];
             const preferenceKey = 'pustakaPurnamaReaderPreferences';
             const bookmarkKey = 'pustakaPurnamaReaderBookmark';
+            const collectionKey = 'pustakaPurnamaKoleksi';
+            const readingBookId = new URLSearchParams(window.location.search).get('id');
             const defaultPreferences = { theme: 'light', font: 'serif', sizeIndex: 2 };
             const validThemes = ['light', 'sepia', 'dark'];
             const validFonts = ['serif', 'sans'];
@@ -970,6 +972,10 @@
             const progressLabel = document.getElementById('progressLabel');
 
             function updateProgress() {
+                if (!currentChapter.available) {
+                    progressLabel.textContent = 'Progres membaca: ' + readingProgress.value + '%';
+                    return;
+                }
                 const scrollable = document.documentElement.scrollHeight - window.innerHeight;
                 const progress = scrollable <= 0
                     ? 100
@@ -978,8 +984,57 @@
                 progressLabel.textContent = 'Progres membaca: ' + progress + '%';
             }
 
+            function saveReadingProgress() {
+                if (!readingBookId) return;
+
+                updateProgress();
+                try {
+                    const raw = localStorage.getItem(collectionKey);
+                    const books = raw === null ? [] : JSON.parse(raw);
+                    if (!Array.isArray(books)) {
+                        throw new Error('Data koleksi bukan array.');
+                    }
+
+                    const bookIndex = books.findIndex(function(book) {
+                        return (typeof book === 'string' ? book : book && book.id) === readingBookId;
+                    });
+                    if (bookIndex === -1) return;
+
+                    const book = books[bookIndex];
+                    const previousProgress = Number(typeof book === 'string' ? 0 : book.progress);
+                    const savedProgress = Number.isFinite(previousProgress)
+                        ? Math.min(100, Math.max(0, previousProgress))
+                        : 0;
+                    const progress = Math.max(savedProgress, Number(readingProgress.value));
+                    let collectionStatus = typeof book === 'string' || !['sedang', 'selesai', 'ingin'].includes(book.collectionStatus)
+                        ? 'ingin'
+                        : book.collectionStatus;
+                    if (progress >= 100) {
+                        collectionStatus = 'selesai';
+                    } else if (progress > 0) {
+                        collectionStatus = 'sedang';
+                    }
+                    const updatedBook = typeof book === 'string'
+                        ? {
+                            id: book,
+                            title: book.split('-').map(function(word) {
+                                return word ? word[0].toUpperCase() + word.slice(1) : '';
+                            }).join(' '),
+                            collectionStatus: collectionStatus,
+                            progress: progress
+                        }
+                        : { ...book, collectionStatus: collectionStatus, progress: progress };
+                    books[bookIndex] = updatedBook;
+                    localStorage.setItem(collectionKey, JSON.stringify(books));
+                } catch (error) {
+                    progressLabel.textContent = 'Progres membaca tidak dapat disimpan di browser ini.';
+                    console.error('Gagal menyimpan progres membaca.', error);
+                }
+            }
+
             window.addEventListener('scroll', updateProgress, { passive: true });
             window.addEventListener('resize', updateProgress);
+            window.addEventListener('pagehide', saveReadingProgress);
             applyPreferences();
             applyBookmark();
             renderChapterList();

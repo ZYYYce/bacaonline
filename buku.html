@@ -1256,7 +1256,7 @@ function renderBookDetail(main, book) {
 
     const readLink = document.createElement('a');
     readLink.className = 'btn-read';
-    readLink.href = 'reader.html';
+    readLink.href = 'reader.html?id=' + encodeURIComponent(book.id);
     const readIcon = document.createElement('i');
     readIcon.className = 'fas fa-book-reader';
     readIcon.setAttribute('aria-hidden', 'true');
@@ -1401,7 +1401,7 @@ function renderBookDetail(main, book) {
 
         const link = document.createElement('a');
         link.className = 'chapter-link';
-        link.href = 'reader.html';
+        link.href = 'reader.html?id=' + encodeURIComponent(book.id);
 
         const nameSpan = document.createElement('span');
         nameSpan.className = 'chapter-name';

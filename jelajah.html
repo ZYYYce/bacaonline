@@ -689,7 +689,9 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   
   document.querySelector('.btn-read').addEventListener('click', () => {
-    window.location.href = 'reader.html';
+    window.location.href = currentBook
+      ? 'reader.html?id=' + encodeURIComponent(currentBook.id)
+      : 'reader.html';
   });
 
   // Close modal
