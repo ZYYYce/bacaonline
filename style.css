@@ -411,6 +411,13 @@ body {
     background: #5e4739;
 }
 
+.book-modal .btn-read:disabled {
+    background: #ede7de;
+    border: 1px solid #b7a089;
+    color: #5e4739;
+    cursor: not-allowed;
+}
+
 .book-modal .btn-collection {
     background: transparent;
     color: #5e4739;

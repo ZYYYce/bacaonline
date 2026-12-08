@@ -368,6 +368,14 @@
             color: #2c2c2c;
         }
 
+        .card-actions button:disabled,
+        .card-actions button:disabled:hover {
+            background: #ede7de;
+            border-color: #b7a089;
+            color: #5e4739;
+            cursor: not-allowed;
+        }
+
         .card-note {
             color: #6f675d;
             font-size: 0.8rem;
@@ -657,7 +665,7 @@
 
 <!-- Isi koleksi berasal dari penyimpanan browser, bukan data contoh. -->
 <script>
-    (function() {
+    document.addEventListener('DOMContentLoaded', function() {
         const collectionKey = 'pustakaPurnamaKoleksi';
         const panelMasuk = document.getElementById('panelMasuk');
         const panelKosong = document.getElementById('panelKosong');
@@ -830,15 +838,24 @@
 
             const actions = document.createElement('div');
             actions.className = 'card-actions';
-            const readLink = document.createElement('a');
-            const readLabel = book.progress > 0 || book.collectionStatus === 'sedang'
-                ? 'Lanjut Baca'
-                : 'Mulai Baca';
-            readLink.className = 'card-read';
-            readLink.href = 'reader.html?id=' + encodeURIComponent(book.id);
-            readLink.textContent = readLabel;
-            readLink.setAttribute('aria-label', readLabel + ' ' + book.title);
-            actions.appendChild(readLink);
+            if (window.PustakaPurnama.hasReadableChapters(book.id)) {
+                const readLink = document.createElement('a');
+                const readLabel = book.progress > 0 || book.collectionStatus === 'sedang'
+                    ? 'Lanjut Baca'
+                    : 'Mulai Baca';
+                readLink.className = 'card-read';
+                readLink.href = 'reader.html?id=' + encodeURIComponent(book.id);
+                readLink.textContent = readLabel;
+                readLink.setAttribute('aria-label', readLabel + ' ' + book.title);
+                actions.appendChild(readLink);
+            } else {
+                const unavailableButton = document.createElement('button');
+                unavailableButton.type = 'button';
+                unavailableButton.className = 'card-read';
+                window.PustakaPurnama.syncReadButton(unavailableButton, book.id, 'Mulai Baca');
+                unavailableButton.setAttribute('aria-label', 'Isi bab untuk ' + book.title + ' belum tersedia');
+                actions.appendChild(unavailableButton);
+            }
 
             const removeButton = document.createElement('button');
             removeButton.type = 'button';
@@ -964,7 +981,7 @@
         }
         setActiveTab(pickInitialStatus(savedBooks));
         renderCollection();
-    })();
+    });
 </script>
 <!-- Modal Detail Buku -->
 <dialog id="bookModal" class="book-modal" aria-labelledby="bookModalTitle">
@@ -981,7 +998,7 @@
       </div>
       <div class="modal-genre"></div>
       <div class="modal-actions">
-        <button class="btn-read"><i class="fas fa-book-reader"></i> Lanjut Baca</button>
+        <button class="btn-read" type="button" disabled><i class="fas fa-book-reader" aria-hidden="true"></i> Isi bab belum tersedia</button>
         <button class="btn-collection" type="button" aria-pressed="true"><i class="far fa-bookmark" aria-hidden="true"></i> Favorit</button>
         <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
       </div>
@@ -1002,6 +1019,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const detailLink = document.querySelector('.btn-detail');
   const collectionButton = document.querySelector('.btn-collection');
   const collectionFeedback = document.querySelector('.collection-feedback');
+  const readButton = document.querySelector('.btn-read');
   const {
     createBookSlug,
     isBookSaved,
@@ -1040,6 +1058,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const quoteType = cover.dataset.quoteType;
     const iconClass = cover.querySelector('i').className;
     currentBook = createBookFromCover(cover);
+    window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Lanjut Baca');
     const savedState = isBookSaved(currentBook.id);
 
     document.querySelector('.modal-title').textContent = displayValue(title);
@@ -1063,10 +1082,9 @@ document.addEventListener('DOMContentLoaded', function() {
     modal.showModal();
   });
   
-  document.querySelector('.btn-read').addEventListener('click', () => {
-    window.location.href = currentBook
-      ? 'reader.html?id=' + encodeURIComponent(currentBook.id)
-      : 'reader.html';
+  readButton.addEventListener('click', () => {
+    if (!currentBook || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
+    window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
   });
 
   // Close modal

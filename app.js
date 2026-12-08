@@ -11,6 +11,26 @@
             .replace(/^-+|-+$/g, '');
     }
 
+    function hasReadableChapters(bookId) {
+        return bookId === 'contoh-buku';
+    }
+
+    function syncReadButton(button, bookId, actionLabel) {
+        if (!button) return false;
+
+        const isReadable = hasReadableChapters(bookId);
+        button.disabled = !isReadable;
+
+        const icon = document.createElement('i');
+        icon.className = 'fas fa-book-reader';
+        icon.setAttribute('aria-hidden', 'true');
+        button.replaceChildren(
+            icon,
+            document.createTextNode(' ' + (isReadable ? actionLabel : 'Isi bab belum tersedia'))
+        );
+        return isReadable;
+    }
+
     function getBookId(item) {
         return typeof item === 'string' ? item : item && item.id;
     }
@@ -129,6 +149,8 @@
 
     window.PustakaPurnama = {
         createBookSlug: createBookSlug,
+        hasReadableChapters: hasReadableChapters,
+        syncReadButton: syncReadButton,
         readStoredCollection: readStoredCollection,
         isBookSaved: isBookSaved,
         toggleCollection: toggleCollection,

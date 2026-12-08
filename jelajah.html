@@ -422,6 +422,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const detailLink = document.querySelector('.btn-detail');
   const collectionButton = document.querySelector('.btn-collection');
   const collectionFeedback = document.querySelector('.collection-feedback');
+  const readButton = document.querySelector('.btn-read');
   const exploreGrid = document.querySelector('.explore-grid');
   const bookCards = Array.from(exploreGrid.querySelectorAll('.book-card'));
   const filterTabs = document.querySelectorAll('.filter-tab');
@@ -569,6 +570,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const quoteType = this.dataset.quoteType;
       const iconClass = this.querySelector('i').className;
       currentBook = createBookFromCover(this);
+      window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Mulai Baca');
       const savedState = isBookSaved(currentBook.id);
       
       document.querySelector('.modal-title').textContent = displayValue(title);
@@ -593,10 +595,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
   
-  document.querySelector('.btn-read').addEventListener('click', () => {
-    window.location.href = currentBook
-      ? 'reader.html?id=' + encodeURIComponent(currentBook.id)
-      : 'reader.html';
+  readButton.addEventListener('click', () => {
+    if (!currentBook || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
+    window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
   });
 
   // Close modal
@@ -965,7 +966,7 @@ document.addEventListener('DOMContentLoaded', function() {
       </div>
       <div class="modal-genre"></div>
       <div class="modal-actions">
-        <button class="btn-read"><i class="fas fa-book-reader"></i> Mulai Baca</button>
+        <button class="btn-read" type="button" disabled><i class="fas fa-book-reader" aria-hidden="true"></i> Isi bab belum tersedia</button>
         <button class="btn-collection" type="button" aria-pressed="false"><i class="far fa-bookmark" aria-hidden="true"></i> Ke Koleksi</button>
         <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
       </div>
