@@ -1213,7 +1213,7 @@
                     let collectionStatus = typeof book === 'string' || !['sedang', 'selesai', 'ingin'].includes(book.collectionStatus)
                         ? 'ingin'
                         : book.collectionStatus;
-                    if (currentChapter.number === chapters.length && chapterProgress >= 100) {
+                    if (progress >= 100) {
                         collectionStatus = 'selesai';
                     } else if (progress > 0) {
                         collectionStatus = 'sedang';

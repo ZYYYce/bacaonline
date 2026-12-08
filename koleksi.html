@@ -806,14 +806,27 @@
             renderCollection();
         });
 
+        function setActiveTab(status) {
+            selectedStatus = status;
+            tabs.forEach(function(item) {
+                const selected = item.dataset.status === status;
+                item.classList.toggle('active', selected);
+                item.setAttribute('aria-selected', String(selected));
+            });
+        }
+
+        function pickInitialStatus(books) {
+            const firstNonEmpty = ['sedang', 'selesai', 'ingin'].find(function(status) {
+                return books.some(function(book) {
+                    return book.collectionStatus === status;
+                });
+            });
+            return firstNonEmpty || 'ingin';
+        }
+
         tabs.forEach(function(tab) {
             tab.addEventListener('click', function() {
-                selectedStatus = this.dataset.status;
-                tabs.forEach(function(item) {
-                    const selected = item === tab;
-                    item.classList.toggle('active', selected);
-                    item.setAttribute('aria-selected', String(selected));
-                });
+                setActiveTab(this.dataset.status);
                 renderCollection();
             });
         });
@@ -832,6 +845,7 @@
         if (forceEmpty) {
             savedBooks = [];
         }
+        setActiveTab(pickInitialStatus(savedBooks));
         renderCollection();
     })();
 </script>
