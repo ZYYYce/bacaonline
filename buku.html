@@ -249,7 +249,7 @@
             display: inline-flex;
             align-items: center;
             gap: 3px;
-            color: #9b7348;
+            color: #7a5d4a;
         }
 
         .rating-value {
@@ -291,6 +291,13 @@
         .btn-read:hover {
             background: #5e4739;
             border-color: #5e4739;
+        }
+
+        .btn-read:disabled {
+            background: #ede7de;
+            border-color: #b7a089;
+            color: #5e4739;
+            cursor: not-allowed;
         }
 
         .btn-collection {
@@ -401,12 +408,22 @@
             max-width: 760px;
         }
 
+        .chapter-unavailable {
+            max-width: 760px;
+            padding: 1rem 1.4rem;
+            border: 1px solid #e0dcd3;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #5f584f;
+        }
+
         .chapter-item + .chapter-item {
             border-top: 1px solid #efeae1;
         }
 
         .chapter-link {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
@@ -432,10 +449,12 @@
         }
 
         .chapter-link.is-disabled .chapter-action {
-            color: #8c847a;
+            color: #6b635a;
         }
 
         .chapter-name {
+            min-width: 0;
+            overflow-wrap: anywhere;
             font-weight: 500;
         }
 
@@ -446,6 +465,7 @@
             align-items: center;
             gap: 0.4rem;
             flex-shrink: 0;
+            margin-left: auto;
         }
 
         /* === BUKU SERUPA === */
@@ -613,6 +633,60 @@
         }
 
         /* === RESPONSIF (mobile-first: 375px -> 768px -> desktop) === */
+        @media (max-width: 600px) {
+            .book-hero {
+                flex-direction: row;
+                align-items: flex-start;
+                gap: 1rem;
+                margin-bottom: 2.5rem;
+                padding-bottom: 2rem;
+            }
+
+            .hero-cover {
+                flex: 0 0 120px;
+                width: 120px;
+                margin: 0;
+                border-radius: 12px;
+                font-size: 2.5rem;
+            }
+
+            .genre-badge {
+                padding: 0.25rem 0.65rem;
+                font-size: 0.75rem;
+                margin-bottom: 0.6rem;
+            }
+
+            .book-title {
+                font-size: clamp(1.65rem, 7vw, 2rem);
+                line-height: 1.05;
+                margin-bottom: 0.35rem;
+            }
+
+            .book-author {
+                font-size: 0.9rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .book-meta-row {
+                gap: 0.5rem 0.9rem;
+                margin-bottom: 1rem;
+                font-size: 0.8rem;
+            }
+
+            .hero-actions {
+                gap: 0.5rem;
+            }
+
+            .btn-read,
+            .btn-collection,
+            .btn-share {
+                min-height: 44px;
+                padding: 0.55rem 0.45rem;
+                font-size: 0.82rem;
+                gap: 0.4rem;
+            }
+        }
+
         @media (min-width: 600px) {
             body {
                 padding: 2rem 1.5rem;
@@ -913,15 +987,6 @@ const BOOKS = [
     }
 ];
 
-// Struktur bab contoh sementara karena data bab sungguhan belum tersedia
-const SAMPLE_CHAPTERS = [
-    'Bab 1 · Permulaan',
-    'Bab 2 · Jejak Langkah',
-    'Bab 3 · Persimpangan',
-    'Bab 4 · Di Balik Kabut',
-    'Bab 5 · Menuju Purnama'
-];
-
 function fallbackText(value, fallback = 'Belum tersedia') {
     const trimmed = String(value || '').trim();
     return trimmed ? trimmed : fallback;
@@ -1200,20 +1265,20 @@ function renderBookDetail(main, book) {
     const actions = document.createElement('div');
     actions.className = 'hero-actions';
 
-    const readLink = document.createElement('a');
-    readLink.className = 'btn-read';
-    readLink.href = 'reader.html?id=' + encodeURIComponent(book.id);
-    const readIcon = document.createElement('i');
-    readIcon.className = 'fas fa-book-reader';
-    readIcon.setAttribute('aria-hidden', 'true');
-    readLink.appendChild(readIcon);
-    readLink.appendChild(document.createTextNode(' Mulai Baca'));
+    const collectionHelpers = window.PustakaPurnama;
+    const readButton = document.createElement('button');
+    readButton.type = 'button';
+    readButton.className = 'btn-read';
+    collectionHelpers.syncReadButton(readButton, book.id, 'Mulai Baca');
+    readButton.addEventListener('click', function () {
+        if (!collectionHelpers.hasReadableChapters(book.id)) return;
+        window.location.href = 'reader.html?id=' + encodeURIComponent(book.id);
+    });
 
     const collectionBtn = document.createElement('button');
     collectionBtn.type = 'button';
     collectionBtn.className = 'btn-collection';
 
-    const collectionHelpers = window.PustakaPurnama;
     collectionHelpers.syncCollectionButton(
         collectionBtn,
         collectionHelpers.isBookSaved(book.id) === true,
@@ -1249,7 +1314,7 @@ function renderBookDetail(main, book) {
     shareBtn.appendChild(document.createTextNode(' Bagikan'));
     shareBtn.addEventListener('click', copyCurrentUrl);
 
-    actions.appendChild(readLink);
+    actions.appendChild(readButton);
     actions.appendChild(collectionBtn);
     actions.appendChild(shareBtn);
 
@@ -1329,33 +1394,11 @@ function renderBookDetail(main, book) {
     chapterHeading.className = 'section-heading';
     chapterHeading.textContent = 'Daftar bab';
 
-    const chapterList = document.createElement('ul');
-    chapterList.className = 'chapter-list';
-
-    SAMPLE_CHAPTERS.forEach((chapterTitle) => {
-        const li = document.createElement('li');
-        li.className = 'chapter-item';
-
-        const row = document.createElement('span');
-        row.className = 'chapter-link is-disabled';
-        row.setAttribute('aria-disabled', 'true');
-
-        const nameSpan = document.createElement('span');
-        nameSpan.className = 'chapter-name';
-        nameSpan.textContent = chapterTitle;
-
-        const actionSpan = document.createElement('span');
-        actionSpan.className = 'chapter-action';
-        actionSpan.textContent = 'Belum tersedia';
-
-        row.appendChild(nameSpan);
-        row.appendChild(actionSpan);
-        li.appendChild(row);
-        chapterList.appendChild(li);
-    });
-
     chapterSection.appendChild(chapterHeading);
-    chapterSection.appendChild(chapterList);
+    const chapterUnavailable = document.createElement('p');
+    chapterUnavailable.className = 'chapter-unavailable';
+    chapterUnavailable.textContent = 'Isi bab belum tersedia.';
+    chapterSection.appendChild(chapterUnavailable);
     article.appendChild(chapterSection);
 
     main.appendChild(article);

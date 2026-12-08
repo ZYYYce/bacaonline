@@ -53,7 +53,7 @@ body {
     font-weight: 300;
     font-size: 0.9rem;
     letter-spacing: 3px;
-    color: #7e7a72;
+    color: #6b635a;
     margin-left: 8px;
 }
 
@@ -63,6 +63,9 @@ body {
 }
 
 .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     text-decoration: none;
     font-weight: 400;
     color: #3e3a34;
@@ -122,10 +125,14 @@ body {
 }
 
 .btn-keluar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     background: transparent;
     border: 1px solid #e0dcd3;
     border-radius: 30px;
-    padding: 0.2rem 0.75rem;
+    padding: 0 0.75rem;
     font-family: 'Inter', sans-serif;
     font-size: 0.78rem;
     color: #5e4739;
@@ -176,6 +183,11 @@ body {
 }
 
 .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     text-decoration: none;
     color: #6f685f;
     font-weight: 300;
@@ -194,6 +206,7 @@ body {
     width: 90%;
     max-width: 850px;
     max-height: 90vh;
+    max-height: min(90vh, calc(100dvh - 24px));
     overflow: visible;
 }
 
@@ -208,6 +221,7 @@ body {
     border-radius: 28px;
     width: 100%;
     max-height: 90vh;
+    max-height: min(90vh, calc(100dvh - 24px));
     display: flex;
     box-shadow: 0 30px 60px -20px rgba(70, 50, 35, 0.3);
     position: relative;
@@ -220,6 +234,12 @@ body {
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .modal-content {
+        animation: none;
+    }
+}
+
 .modal-close {
     position: absolute;
     top: 20px;
@@ -230,8 +250,8 @@ body {
     color: #7a5d4a;
     cursor: pointer;
     z-index: 10;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -242,6 +262,14 @@ body {
 .modal-close:hover {
     background: #e8e2d9;
     color: #5e4739;
+}
+
+.modal-close:focus-visible,
+.book-modal .btn-read:focus-visible,
+.book-modal .btn-collection:focus-visible,
+.book-modal .btn-detail:focus-visible {
+    outline: 2px solid #7a5d4a;
+    outline-offset: 3px;
 }
 
 .modal-cover {
@@ -291,7 +319,7 @@ body {
 
 .modal-meta i {
     margin-right: 6px;
-    color: #a48e7a;
+    color: #7a5d4a;
 }
 
 .modal-genre {
@@ -383,6 +411,13 @@ body {
     background: #5e4739;
 }
 
+.book-modal .btn-read:disabled {
+    background: #ede7de;
+    border: 1px solid #b7a089;
+    color: #5e4739;
+    cursor: not-allowed;
+}
+
 .book-modal .btn-collection {
     background: transparent;
     color: #5e4739;
@@ -417,6 +452,58 @@ body {
 }
 
 @media (max-width: 600px) {
+    .modal-cover {
+        flex-basis: 140px;
+        height: 140px;
+    }
+
+    .modal-details {
+        padding: 3.5rem 1.25rem 1.25rem;
+    }
+
+    .modal-title {
+        font-size: 2rem;
+    }
+
+    .modal-author {
+        font-size: 1.05rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .modal-meta {
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        margin-bottom: 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .modal-genre {
+        margin-bottom: 1rem;
+    }
+
+    .modal-actions {
+        gap: 0.6rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .book-modal .btn-read,
+    .book-modal .btn-collection,
+    .book-modal .btn-detail {
+        min-height: 44px;
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    .modal-synopsis {
+        margin-bottom: 1.25rem;
+    }
+
+    .modal-quote {
+        padding: 1rem;
+        margin: 1.25rem 0;
+        font-size: 1rem;
+    }
+
     html body {
         padding: 1rem;
     }
@@ -467,12 +554,16 @@ body {
         width: 100%;
         max-width: 100%;
         flex-wrap: nowrap;
-        gap: 1.25rem;
+        gap: 0.9rem;
         overflow-x: auto;
         overflow-y: hidden;
         padding-bottom: 0.25rem;
-        scrollbar-width: thin;
+        scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
+    }
+
+    html body .nav-links::-webkit-scrollbar {
+        display: none;
     }
 
     html body .nav-links a {

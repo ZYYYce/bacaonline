@@ -111,6 +111,10 @@
         }
 
         .filter-tab {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
             background: transparent;
             border: none;
             font-family: 'Inter', sans-serif;
@@ -141,7 +145,27 @@
             color: #4f4940;
         }
 
+        .filter-options {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .genre-filter-area {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: #4f4940;
+        }
+
+        .genre-filter-area label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
         .sort-select {
+            min-height: 44px;
             border: none;
             background: transparent;
             font-family: 'Inter', sans-serif;
@@ -152,6 +176,11 @@
             border: 1px solid #ddd6cd;
             cursor: pointer;
             outline: none;
+        }
+
+        .sort-select:focus {
+            outline: 2px solid #7a5d4a;
+            outline-offset: 2px;
         }
 
         /* === GRID JELAJAH (lebih besar, 3 kolom untuk fokus) === */
@@ -231,7 +260,7 @@
         }
 
         .rating-stars {
-            color: #b28b5e;
+            color: #7a5d4a;
             letter-spacing: 2px;
         }
 
@@ -398,6 +427,24 @@
                 flex-wrap: wrap;
                 gap: 0.6rem 1.2rem;
             }
+            .filter-options {
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.6rem;
+            }
+            .genre-filter-area,
+            .sort-area {
+                width: 100%;
+            }
+            .genre-filter-area .sort-select {
+                flex: 1;
+                min-width: 0;
+            }
+            .sort-area .sort-select {
+                flex: 1;
+                min-width: 0;
+            }
             .nav-links {
                 max-width: 100%;
                 flex-wrap: wrap;
@@ -412,10 +459,12 @@ document.addEventListener('DOMContentLoaded', function() {
   const detailLink = document.querySelector('.btn-detail');
   const collectionButton = document.querySelector('.btn-collection');
   const collectionFeedback = document.querySelector('.collection-feedback');
+  const readButton = document.querySelector('.btn-read');
   const exploreGrid = document.querySelector('.explore-grid');
   const bookCards = Array.from(exploreGrid.querySelectorAll('.book-card'));
   const filterTabs = document.querySelectorAll('.filter-tab');
-  const sortSelect = document.querySelector('.sort-select');
+  const sortSelect = document.getElementById('catalogSortSelect');
+  const genreFilter = document.getElementById('genreFilterSelect');
   const searchInput = document.getElementById('catalogSearchInput');
   const activeFilterLabel = document.getElementById('activeFilterLabel');
   const emptyState = document.getElementById('catalogEmptyState');
@@ -429,6 +478,46 @@ document.addEventListener('DOMContentLoaded', function() {
   const displayValue = value => String(value || '').trim() || 'Belum tersedia';
   let currentBook = null;
   let lastFocusedElement = null;
+
+  const categoryGenres = [
+    { value: 'fiksi', label: 'Fiksi' },
+    { value: 'sejarah', label: 'Sejarah' },
+    { value: 'sains', label: 'Sains' },
+    { value: 'seni & rupa', label: 'Seni & Rupa' }
+  ];
+  const catalogGenres = Array.from(new Set(bookCards.map(card => {
+    return card.querySelector('.cover-wrapper').dataset.genre.trim();
+  })))
+    .filter(genre => !categoryGenres.some(category => category.value === genre.toLocaleLowerCase('id')))
+    .sort((firstGenre, secondGenre) => firstGenre.localeCompare(secondGenre, 'id', { sensitivity: 'base' }));
+  const categoryOptions = document.createElement('optgroup');
+  categoryOptions.label = 'Kategori';
+  categoryGenres.forEach(genre => {
+    const option = document.createElement('option');
+    option.value = genre.value;
+    option.textContent = genre.label;
+    categoryOptions.appendChild(option);
+  });
+  const genreOptions = document.createElement('optgroup');
+  genreOptions.label = 'Genre buku';
+  catalogGenres.forEach(genre => {
+    const option = document.createElement('option');
+    option.value = genre.toLocaleLowerCase('id');
+    option.textContent = genre;
+    genreOptions.appendChild(option);
+  });
+  genreFilter.append(categoryOptions, genreOptions);
+
+  const searchParams = new URLSearchParams(window.location.search);
+  const requestedGenre = searchParams.get('genre');
+  if (requestedGenre) {
+    const normalizedGenre = requestedGenre.trim().toLocaleLowerCase('id');
+    if (Array.from(genreFilter.options).some(option => option.value === normalizedGenre)) {
+      genreFilter.value = normalizedGenre;
+    }
+  }
+  const requestedQuery = searchParams.get('q');
+  if (requestedQuery !== null) searchInput.value = requestedQuery.trim();
 
   const cardCollectionControls = Array.from(document.querySelectorAll('.btn-save')).map(button => {
     const cover = button.closest('.book-card').querySelector('.cover-wrapper');
@@ -483,6 +572,7 @@ document.addEventListener('DOMContentLoaded', function() {
   function updateCatalog() {
     const activeTab = document.querySelector('.filter-tab.active');
     const activeFilter = activeTab.dataset.filter;
+    const selectedGenre = genreFilter.value;
     const searchTerm = searchInput.value.trim().toLocaleLowerCase('id');
     let visibleCount = 0;
 
@@ -490,11 +580,13 @@ document.addEventListener('DOMContentLoaded', function() {
       const cover = card.querySelector('.cover-wrapper');
       const labels = (cover.dataset.label || '').split(/\s+/);
       const genre = cover.dataset.genre.toLocaleLowerCase('id');
+      const badgeGenre = cover.querySelector('.badge-genre').textContent.trim().toLocaleLowerCase('id');
       const searchableText = [cover.dataset.title, cover.dataset.author, cover.dataset.genre]
         .join(' ')
         .toLocaleLowerCase('id');
       const matchesFilter = activeFilter === 'semua' || labels.includes(activeFilter) || genre.includes(activeFilter);
-      const matches = matchesFilter && searchableText.includes(searchTerm);
+      const matchesGenre = !selectedGenre || genre.includes(selectedGenre) || badgeGenre.includes(selectedGenre);
+      const matches = matchesFilter && matchesGenre && searchableText.includes(searchTerm);
 
       card.hidden = !matches;
       if (matches) visibleCount += 1;
@@ -519,7 +611,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     bookCards.forEach(card => exploreGrid.appendChild(card));
 
-    activeFilterLabel.textContent = activeTab.textContent.trim();
+    const genreLabel = selectedGenre ? genreFilter.selectedOptions[0].textContent : '';
+    activeFilterLabel.textContent = [activeTab.textContent.trim(), genreLabel].filter(Boolean).join(' · ');
+    emptyState.textContent = selectedGenre
+      ? 'Tidak ada buku yang cocok dengan genre ' + genreLabel + '.'
+      : 'Tidak ada buku yang cocok dengan pencarian atau filter ini.';
     emptyState.hidden = visibleCount > 0;
   }
 
@@ -543,6 +639,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   searchInput.addEventListener('input', updateCatalog);
   sortSelect.addEventListener('change', updateCatalog);
+  genreFilter.addEventListener('change', updateCatalog);
   updateCatalog();
 
   covers.forEach(cover => {
@@ -559,6 +656,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const quoteType = this.dataset.quoteType;
       const iconClass = this.querySelector('i').className;
       currentBook = createBookFromCover(this);
+      window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Mulai Baca');
       const savedState = isBookSaved(currentBook.id);
       
       document.querySelector('.modal-title').textContent = displayValue(title);
@@ -583,10 +681,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
   
-  document.querySelector('.btn-read').addEventListener('click', () => {
-    window.location.href = currentBook
-      ? 'reader.html?id=' + encodeURIComponent(currentBook.id)
-      : 'reader.html';
+  readButton.addEventListener('click', () => {
+    if (!currentBook || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
+    window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
   });
 
   // Close modal
@@ -653,14 +750,22 @@ document.addEventListener('DOMContentLoaded', function() {
             <button type="button" class="filter-tab" data-filter="terbaru" aria-pressed="false"><i class="fas fa-clock" aria-hidden="true"></i> Terbaru</button>
             <button type="button" class="filter-tab" data-filter="editor" aria-pressed="false"><i class="fas fa-star" aria-hidden="true"></i> Pilihan Editor</button>
         </div>
-        <div class="sort-area">
-            <i class="fas fa-arrow-up-wide-short"></i>
-            <select class="sort-select" aria-label="Urutkan">
-                <option value="populer">Terpopuler</option>
-                <option value="terbaru">Terbaru</option>
-                <option value="rating">Rating tertinggi</option>
-                <option value="judul">A-Z</option>
-            </select>
+        <div class="filter-options">
+            <div class="genre-filter-area">
+                <label for="genreFilterSelect">Genre</label>
+                <select id="genreFilterSelect" class="sort-select">
+                    <option value="">Semua genre</option>
+                </select>
+            </div>
+            <div class="sort-area">
+                <i class="fas fa-arrow-up-wide-short" aria-hidden="true"></i>
+                <select id="catalogSortSelect" class="sort-select" aria-label="Urutkan">
+                    <option value="populer">Terpopuler</option>
+                    <option value="terbaru">Terbaru</option>
+                    <option value="rating">Rating tertinggi</option>
+                    <option value="judul">A-Z</option>
+                </select>
+            </div>
         </div>
     </div>
 
@@ -954,15 +1059,15 @@ document.addEventListener('DOMContentLoaded', function() {
         <span class="modal-pages"></span>
       </div>
       <div class="modal-genre"></div>
+      <div class="modal-actions">
+        <button class="btn-read" type="button" disabled><i class="fas fa-book-reader" aria-hidden="true"></i> Isi bab belum tersedia</button>
+        <button class="btn-collection" type="button" aria-pressed="false"><i class="far fa-bookmark" aria-hidden="true"></i> Ke Koleksi</button>
+        <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
+      </div>
       <div class="modal-synopsis"></div>
       <div class="modal-quote">
         <small class="modal-quote-type"></small>
         <span class="modal-quote-text"></span>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-read"><i class="fas fa-book-reader"></i> Mulai Baca</button>
-        <button class="btn-collection" type="button" aria-pressed="false"><i class="far fa-bookmark" aria-hidden="true"></i> Ke Koleksi</button>
-        <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
       </div>
       <p class="collection-feedback" role="status" aria-live="polite"></p>
     </div>

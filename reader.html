@@ -63,13 +63,11 @@
         }
 
         html {
-            min-width: 320px;
             scroll-behavior: smooth;
             background: var(--page-bg);
         }
 
         body {
-            min-width: 320px;
             min-height: 100vh;
             margin: 0;
             background: var(--page-bg);
@@ -588,7 +586,7 @@
             }
 
             .icon-button {
-                width: 40px;
+                width: 44px;
                 height: 44px;
             }
 
@@ -713,7 +711,7 @@
             <h1 id="unavailableHeading">Bab ini belum tersedia</h1>
             <p id="unavailableMessage">Isi bab untuk buku ini belum tersedia di prototipe. Kamu tetap bisa membaca bab contoh.</p>
             <button class="text-button" id="returnToFirst" type="button">Kembali ke Bab 1</button>
-            <a class="text-button" href="reader.html?id=contoh-buku">Baca contoh bab</a>
+            <a class="text-button" id="sampleChapterLink" href="reader.html?id=contoh-buku">Baca contoh bab</a>
             <a class="text-button" id="unavailableBackLink" href="jelajah.html" hidden>Kembali ke detail buku</a>
         </section>
 
@@ -788,13 +786,6 @@
             };
             const sampleChapters = [
                 { number: 1, title: 'Halaman yang Menyimpan Hujan', available: true }
-            ];
-            const placeholderChapters = [
-                { number: 1, title: 'Permulaan', available: false },
-                { number: 2, title: 'Jejak Langkah', available: false },
-                { number: 3, title: 'Persimpangan', available: false },
-                { number: 4, title: 'Di Balik Kabut', available: false },
-                { number: 5, title: 'Menuju Purnama', available: false }
             ];
             const preferenceKey = 'pustakaPurnamaReaderPreferences';
             const bookmarkKey = 'pustakaPurnamaReaderBookmark';
@@ -875,7 +866,36 @@
                 document.getElementById('backLink').href = 'jelajah.html';
                 return;
             }
-            const chapters = currentBook.isSampleBook ? sampleChapters : placeholderChapters;
+            if (!currentBook.isSampleBook) {
+                const detailHref = currentBook.hasDetailPage
+                    ? 'buku.html?id=' + encodeURIComponent(currentBook.id)
+                    : 'jelajah.html';
+                document.title = currentBook.title + ' · Pustaka Purnama';
+                document.getElementById('bookName').textContent = currentBook.title + ' · ' + currentBook.author;
+                document.getElementById('toolbarChapter').hidden = true;
+                document.querySelector('.toolbar-actions').hidden = true;
+                document.querySelector('.progress-track').hidden = true;
+                document.getElementById('progressLabel').hidden = true;
+                document.getElementById('readingArticle').hidden = true;
+                document.getElementById('chapterNavigation').hidden = true;
+
+                document.getElementById('unavailableState').hidden = false;
+                document.getElementById('unavailableHeading').textContent = 'Isi bab belum tersedia';
+                document.getElementById('unavailableMessage').textContent =
+                    'Isi bab untuk "' + currentBook.title + '" belum tersedia. Kamu dapat kembali ke detail buku.';
+                document.getElementById('returnToFirst').hidden = true;
+                document.getElementById('sampleChapterLink').hidden = true;
+                const unavailableBackLink = document.getElementById('unavailableBackLink');
+                unavailableBackLink.href = detailHref;
+                unavailableBackLink.textContent = currentBook.hasDetailPage
+                    ? 'Kembali ke detail buku'
+                    : 'Jelajahi buku lain';
+                unavailableBackLink.hidden = false;
+                document.getElementById('backLink').href = detailHref;
+                document.querySelector('.reader-footer').textContent = 'Pustaka Purnama · Isi bab belum tersedia';
+                return;
+            }
+            const chapters = sampleChapters;
             const defaultPreferences = { theme: 'light', font: 'serif', sizePx: 20 };
             const validThemes = ['light', 'sepia', 'dark'];
             const validFonts = ['serif', 'sans'];
@@ -907,21 +927,6 @@
                 const label = currentBook.title + ' · ' + currentBook.author;
                 bookName.textContent = label;
                 chapterByline.textContent = label;
-                if (!currentBook.isSampleBook) {
-                    document.title = currentBook.title + ' · Pustaka Purnama';
-                    const detailHref = currentBook.hasDetailPage
-                        ? 'buku.html?id=' + encodeURIComponent(currentBook.id)
-                        : 'jelajah.html';
-                    backLink.href = detailHref;
-                    unavailableHeading.textContent = 'Bab belum tersedia';
-                    unavailableMessage.textContent = 'Isi bab untuk "' + currentBook.title + '" belum tersedia. Progres contoh akan disimpan di Koleksi sebagai Contoh Buku setelah kamu mulai membaca.';
-                    returnToFirst.hidden = true;
-                    unavailableBackLink.href = detailHref;
-                    unavailableBackLink.textContent = currentBook.hasDetailPage
-                        ? 'Kembali ke detail buku'
-                        : 'Jelajahi buku lain';
-                    unavailableBackLink.hidden = false;
-                }
             }
 
             function readPreferences() {
@@ -957,7 +962,7 @@
                 document.querySelectorAll('[data-font-choice]').forEach(function (button) {
                     button.setAttribute('aria-pressed', String(button.dataset.fontChoice === preferences.font));
                 });
-                document.getElementById('fontSizeValue').textContent = preferences.sizePx + ' px';
+                document.getElementById('fontSizeValue').textContent = preferences.sizePx + ' piksel';
                 document.getElementById('fontDecrease').disabled = preferences.sizePx <= 16;
                 document.getElementById('fontIncrease').disabled = preferences.sizePx >= 28;
             }

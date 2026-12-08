@@ -180,7 +180,7 @@
             font-family: 'Cormorant Garamond', serif;
             font-size: 1.8rem;
             font-weight: 500;
-            color: #8c8277;
+            color: #6b635a;
             cursor: pointer;
             padding: 0.2rem 0;
             transition: color 0.2s;
@@ -267,6 +267,7 @@
         }
 
         .card-cover:focus-visible,
+        .card-actions a:focus-visible,
         .card-actions button:focus-visible,
         .tab-btn:focus-visible {
             outline: 2px solid #7a5d4a;
@@ -322,26 +323,57 @@
 
         .card-actions {
             display: flex;
+            flex-wrap: wrap;
             gap: 0.8rem;
             margin-top: 0.6rem;
         }
 
+        .card-actions a,
         .card-actions button {
-            background: none;
-            border: 1px solid #b7a089;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
             border-radius: 6px;
-            color: #5e4739;
             font-family: 'Inter', sans-serif;
             font-size: 0.8rem;
             cursor: pointer;
             transition: background-color 0.2s, color 0.2s;
             padding: 0.35rem 0.6rem;
-            min-height: 44px;
+        }
+
+        .card-actions a {
+            background: #7a5d4a;
+            border: 1px solid #7a5d4a;
+            color: #ffffff;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .card-actions a:hover,
+        .card-actions a:active {
+            background: #5e4739;
+            border-color: #5e4739;
+            color: #ffffff;
+        }
+
+        .card-actions button {
+            background: none;
+            border: 1px solid #b7a089;
+            color: #5e4739;
         }
 
         .card-actions button:hover {
             background: #f0ebe3;
             color: #2c2c2c;
+        }
+
+        .card-actions button:disabled,
+        .card-actions button:disabled:hover {
+            background: #ede7de;
+            border-color: #b7a089;
+            color: #5e4739;
+            cursor: not-allowed;
         }
 
         .card-note {
@@ -458,6 +490,79 @@
             .collection-grid, .suggestion-grid {
                 grid-template-columns: 1fr;
             }
+            .reader-profile {
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+                padding: 1rem;
+            }
+            .stats {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.35rem;
+                width: 100%;
+            }
+            .stat-item {
+                min-width: 0;
+                text-align: center;
+            }
+            .stat-number {
+                font-family: 'Inter', sans-serif;
+                font-size: 1.45rem;
+                font-weight: 600;
+            }
+            .stat-label {
+                font-size: 0.68rem;
+                letter-spacing: 0;
+                line-height: 1.25;
+            }
+            .collection-tabs {
+                display: flex;
+                gap: 0.5rem;
+                margin-bottom: 1.4rem;
+                border-bottom: 0;
+                padding-bottom: 0.35rem;
+                overflow-x: auto;
+                overflow-y: hidden;
+                overscroll-behavior-x: contain;
+                scrollbar-width: thin;
+            }
+            .tab-btn {
+                display: flex;
+                flex: 0 0 auto;
+                flex-wrap: nowrap;
+                align-items: center;
+                justify-content: center;
+                gap: 0.3rem;
+                min-height: 52px;
+                padding: 0.4rem 0.7rem;
+                border: 1px solid #e0dcd3;
+                border-radius: 5px;
+                background: #fffdf9;
+                font-family: 'Inter', sans-serif;
+                font-size: 0.85rem;
+                line-height: 1.2;
+                text-align: center;
+                color: #6b635a;
+                white-space: nowrap;
+            }
+            .tab-btn:hover:not(.active) {
+                background: #f0ebe3;
+            }
+            .tab-btn.active,
+            .tab-btn[aria-selected="true"] {
+                background: #eee8df;
+                border-color: #b7a089;
+            }
+            .tab-btn.active::after {
+                display: none;
+            }
+            .tab-btn .count-badge {
+                flex-shrink: 0;
+                margin-left: 0;
+                padding: 2px 7px;
+                font-size: 0.75rem;
+                white-space: nowrap;
+            }
             .nav-links {
                 max-width: 100%;
                 flex-wrap: wrap;
@@ -560,7 +665,7 @@
 
 <!-- Isi koleksi berasal dari penyimpanan browser, bukan data contoh. -->
 <script>
-    (function() {
+    document.addEventListener('DOMContentLoaded', function() {
         const collectionKey = 'pustakaPurnamaKoleksi';
         const panelMasuk = document.getElementById('panelMasuk');
         const panelKosong = document.getElementById('panelKosong');
@@ -569,6 +674,7 @@
         const emptyIcon = document.getElementById('kosongIkon');
         const grid = document.getElementById('gridKoleksi');
         const errorMessage = document.getElementById('koleksiError');
+        const tabList = document.querySelector('.collection-tabs');
         const tabs = Array.from(document.querySelectorAll('.tab-btn'));
         const emptyStates = {
             sedang: { message: 'Belum ada buku yang sedang dibaca', icon: 'fas fa-book-open' },
@@ -732,6 +838,25 @@
 
             const actions = document.createElement('div');
             actions.className = 'card-actions';
+            if (window.PustakaPurnama.hasReadableChapters(book.id)) {
+                const readLink = document.createElement('a');
+                const readLabel = book.progress > 0 || book.collectionStatus === 'sedang'
+                    ? 'Lanjut Baca'
+                    : 'Mulai Baca';
+                readLink.className = 'card-read';
+                readLink.href = 'reader.html?id=' + encodeURIComponent(book.id);
+                readLink.textContent = readLabel;
+                readLink.setAttribute('aria-label', readLabel + ' ' + book.title);
+                actions.appendChild(readLink);
+            } else {
+                const unavailableButton = document.createElement('button');
+                unavailableButton.type = 'button';
+                unavailableButton.className = 'card-read';
+                window.PustakaPurnama.syncReadButton(unavailableButton, book.id, 'Mulai Baca');
+                unavailableButton.setAttribute('aria-label', 'Isi bab untuk ' + book.title + ' belum tersedia');
+                actions.appendChild(unavailableButton);
+            }
+
             const removeButton = document.createElement('button');
             removeButton.type = 'button';
             removeButton.textContent = 'Hapus';
@@ -810,11 +935,18 @@
 
         function setActiveTab(status) {
             selectedStatus = status;
+            let activeTab = null;
             tabs.forEach(function(item) {
                 const selected = item.dataset.status === status;
                 item.classList.toggle('active', selected);
                 item.setAttribute('aria-selected', String(selected));
+                if (selected) activeTab = item;
             });
+            if (activeTab && window.matchMedia('(max-width: 550px)').matches) {
+                const tabOffset = activeTab.getBoundingClientRect().left -
+                    tabList.getBoundingClientRect().left + tabList.scrollLeft;
+                tabList.scrollLeft = tabOffset;
+            }
         }
 
         function pickInitialStatus(books) {
@@ -849,7 +981,7 @@
         }
         setActiveTab(pickInitialStatus(savedBooks));
         renderCollection();
-    })();
+    });
 </script>
 <!-- Modal Detail Buku -->
 <dialog id="bookModal" class="book-modal" aria-labelledby="bookModalTitle">
@@ -865,15 +997,15 @@
         <span class="modal-pages"></span>
       </div>
       <div class="modal-genre"></div>
+      <div class="modal-actions">
+        <button class="btn-read" type="button" disabled><i class="fas fa-book-reader" aria-hidden="true"></i> Isi bab belum tersedia</button>
+        <button class="btn-collection" type="button" aria-pressed="true"><i class="far fa-bookmark" aria-hidden="true"></i> Favorit</button>
+        <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
+      </div>
       <div class="modal-synopsis"></div>
       <div class="modal-quote">
         <small class="modal-quote-type"></small>
         <span class="modal-quote-text"></span>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-read"><i class="fas fa-book-reader"></i> Lanjut Baca</button>
-        <button class="btn-collection" type="button" aria-pressed="true"><i class="far fa-bookmark" aria-hidden="true"></i> Favorit</button>
-        <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
       </div>
       <p class="collection-feedback" role="status" aria-live="polite"></p>
     </div>
@@ -887,6 +1019,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const detailLink = document.querySelector('.btn-detail');
   const collectionButton = document.querySelector('.btn-collection');
   const collectionFeedback = document.querySelector('.collection-feedback');
+  const readButton = document.querySelector('.btn-read');
   const {
     createBookSlug,
     isBookSaved,
@@ -925,6 +1058,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const quoteType = cover.dataset.quoteType;
     const iconClass = cover.querySelector('i').className;
     currentBook = createBookFromCover(cover);
+    window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Lanjut Baca');
     const savedState = isBookSaved(currentBook.id);
 
     document.querySelector('.modal-title').textContent = displayValue(title);
@@ -948,10 +1082,9 @@ document.addEventListener('DOMContentLoaded', function() {
     modal.showModal();
   });
   
-  document.querySelector('.btn-read').addEventListener('click', () => {
-    window.location.href = currentBook
-      ? 'reader.html?id=' + encodeURIComponent(currentBook.id)
-      : 'reader.html';
+  readButton.addEventListener('click', () => {
+    if (!currentBook || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
+    window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
   });
 
   // Close modal

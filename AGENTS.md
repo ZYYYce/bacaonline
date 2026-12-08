@@ -6,7 +6,7 @@ Panduan untuk AI coding agent (Claude Code, Codex, Cursor, dll.) yang bekerja di
 
 **Pustaka Purnama** (repo: `bacaonline`) adalah situs baca buku online berbahasa Indonesia dengan tampilan yang tenang dan elegan (nuansa kertas krem, tipografi serif).
 
-Status saat ini: **prototipe front-end statis** yang disiapkan untuk migrasi ke PHP native (lihat *Arah pengembangan*). Tidak ada backend, database, build step, maupun package manager. Data buku ditulis langsung di HTML atau JavaScript. Sebagian alur sudah berfungsi: pencarian beranda memfilter rekomendasi, filter dan urutan Jelajah bekerja, tombol modal dapat menambah/menghapus koleksi, "Mulai Baca"/"Lanjut Baca" membuka `reader.html`, dan status masuk/koleksi memakai **simulasi browser** — lihat bagian *Alur akun*. `reader.html` masih berisi satu bab contoh; progres disimpan setelah scroll berhenti, saat halaman disembunyikan, atau ketika ditinggalkan. Contoh bab memakai `id=contoh-buku` dan membuat entri demo di koleksi setelah progres bertambah.
+Status saat ini: **prototipe front-end statis** yang disiapkan untuk migrasi ke PHP native (lihat *Arah pengembangan*). Tidak ada backend, database, build step, maupun package manager. Data buku ditulis langsung di HTML atau JavaScript. Sebagian alur sudah berfungsi: pencarian beranda membuka Jelajah dan memfilter seluruh katalog, kartu kategori mengarah ke Jelajah dengan filter genre, filter dan urutan Jelajah bekerja, tombol modal dapat menambah/menghapus koleksi, dan status masuk/koleksi memakai **simulasi browser** — lihat bagian *Alur akun*. `reader.html` hanya memiliki satu bab contoh dengan ID `contoh-buku`. Sampai isi bab katalog tersedia, aksi baca untuk buku katalog dinonaktifkan dan halaman reader menampilkan keterangan bahwa bab belum tersedia. Progres hanya disimpan untuk bab yang benar-benar dapat dibaca.
 
 Arah teknologi **sudah diputuskan**: **PHP native**, dideploy di **InfinityFree** (hosting gratis, ringan untuk server). Jangan menambah framework, bundler, atau package manager.
 
@@ -16,9 +16,9 @@ Arah teknologi **sudah diputuskan**: **PHP native**, dideploy di **InfinityFree*
 bacaonline/
 ├── index.html     # Beranda: hero + pencarian, Kategori pilihan, Rekomendasi untukmu, modal detail buku
 ├── jelajah.html   # Jelajah: katalog buku, Pilihan Editor, modal detail buku
-├── buku.html      # Detail buku: halaman mandiri via parameter ?id=<slug>, sinopsis, kutipan, bab contoh
+├── buku.html      # Detail buku: halaman mandiri via parameter ?id=<slug>, sinopsis, kutipan, status ketersediaan bab
 ├── koleksi.html   # Koleksi saya: isi dari localStorage, tab status, keadaan kosong, modal detail buku
-├── reader.html    # Pembaca buku: contoh satu bab, pengaturan tampilan, daftar bab, dan progres membaca
+├── reader.html    # Pembaca buku: contoh satu bab, keadaan bab belum tersedia, pengaturan, dan progres
 ├── style.css      # Gaya bersama halaman publik
 ├── app.js         # Fungsi bersama koleksi, progres, dan header publik
 ├── bisnis.html    # Keanggotaan: paket harga (bulanan, per buku, seikhlasnya)
@@ -117,8 +117,8 @@ Tahap ini memutuskan tampilan dan alur sebelum proyek pindah ke PHP native. **Ti
   1. **Belum masuk** → seluruh isi koleksi diganti panel ajakan ("Masuk untuk melihat koleksimu", tombol Masuk/Daftar); tab dan grid disembunyikan.
   2. **Sudah masuk, koleksi kosong** → tab tetap tampil, tiap tab menampilkan state kosong dengan pesan khas dan tombol "Jelajahi buku"; statistik dan lencana mengikuti data yang tersimpan.
   3. **Sudah masuk, ada isi** → hanya buku yang tersimpan di `pustakaPurnamaKoleksi` ditampilkan. Buku dari tombol "Tambah ke Koleksi" masuk ke tab "Ingin Dibaca"; reader memperbarui progres berdasarkan bab aktif dan mengubah status menjadi "Sedang Dibaca" atau "Selesai". Status "Selesai" hanya diberikan setelah progres mencapai 100% di bab terakhir.
-  - `pustakaPurnamaKoleksi` berisi array data buku (`id`, metadata, `collectionStatus`, dan `progress` 0–100). Reader memperbarui buku yang sudah ada di koleksi; entri ID string lama diubah menjadi objek saat progres pertama kali disimpan. Progres tersimpan setelah scroll berhenti sekitar 1,5 detik, saat tab disembunyikan, dan saat halaman ditinggalkan. Tautan "Baca contoh bab" membuka `reader.html?id=contoh-buku`; setelah progres bertambah, reader membuat entri "Contoh Buku" bila belum ada. Bab buku katalog nyata masih belum tersedia.
-  - `pustakaPurnamaReaderProgress` menyimpan posisi terakhir per ID buku (`chapter` dan `scrollY`). Tautan mulai/lanjut membaca memulihkan posisi tersebut; parameter `?bab=` yang diminta secara eksplisit tetap diprioritaskan.
+  - `pustakaPurnamaKoleksi` berisi array data buku (`id`, metadata, `collectionStatus`, dan `progress` 0–100). Reader memperbarui buku yang sudah ada di koleksi hanya untuk bab yang tersedia; entri ID string lama diubah menjadi objek saat progres pertama kali disimpan. Progres tersimpan setelah scroll berhenti sekitar 1,5 detik, saat tab disembunyikan, dan saat halaman ditinggalkan. Tautan "Baca contoh bab" membuka `reader.html?id=contoh-buku`; setelah progres bertambah, reader membuat entri "Contoh Buku" bila belum ada. Aksi baca untuk buku katalog tetap nonaktif sampai isi bab tersedia.
+  - `pustakaPurnamaReaderProgress` menyimpan posisi terakhir per ID buku (`chapter` dan `scrollY`) hanya untuk bacaan yang tersedia. Tautan mulai/lanjut membaca memulihkan posisi tersebut; parameter `?bab=` yang diminta secara eksplisit tetap diprioritaskan.
   - `?kosong=1` (mis. `koleksi.html?kosong=1`) memunculkan keadaan kosong untuk keperluan prototipe. **Ini hanya alat demo** dan akan diganti dengan hasil query database.
   - Tab mengganti buku dan pesan kosong sesuai status yang dipilih.
 
@@ -154,7 +154,7 @@ Penamaan sengaja tidak seragam (`pp_*` snake_case vs `pustakaPurnama*` camelCase
 Ini kondisi nyata kode saat ini. Jangan "memperbaiki" secara diam-diam saat mengerjakan tugas lain; sebutkan di ringkasan, atau perbaiki hanya jika diminta.
 
 1. **Tautan placeholder `href="#"`** masih ada di footer (Privasi, Bantuan, Kontak, dan sosial media) serta pada "Lupa kata sandi?" di `masuk.html`.
-2. **Isi bab masih terbatas.** Reader hanya memiliki satu bab contoh; belum ada isi bab untuk buku sungguhan.
+2. **Isi bab masih terbatas.** Reader hanya memiliki satu bab contoh; belum ada isi bab untuk buku katalog. Aksi baca buku katalog sengaja dinonaktifkan sampai isi yang boleh digunakan tersedia.
 3. **Keamanan modal:** beberapa nilai `data-*` (`year`, `rating`, `pages`) masih dimasukkan melalui `innerHTML`. Nilainya saat ini hardcoded; jika kelak berasal dari sumber eksternal/pengguna, gunakan `textContent` atau sanitasi.
 
 ## Catatan deploy InfinityFree
