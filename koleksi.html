@@ -686,7 +686,8 @@
             cover.dataset.synopsis = book.synopsis;
             cover.dataset.genre = book.genre;
             cover.dataset.pages = book.pages;
-            cover.dataset.quote = book.quoteType ? book.quoteType + ': ' + book.quote : book.quote;
+            cover.dataset.quote = book.quote;
+            cover.dataset.quoteType = book.quoteType;
 
             const coverIcon = document.createElement('i');
             coverIcon.className = book.icon;
@@ -865,7 +866,10 @@
       </div>
       <div class="modal-genre"></div>
       <div class="modal-synopsis"></div>
-      <div class="modal-quote"></div>
+      <div class="modal-quote">
+        <small class="modal-quote-type"></small>
+        <span class="modal-quote-text"></span>
+      </div>
       <div class="modal-actions">
         <button class="btn-read"><i class="fas fa-book-reader"></i> Lanjut Baca</button>
         <button class="btn-collection" type="button" aria-pressed="true"><i class="far fa-bookmark" aria-hidden="true"></i> Favorit</button>
@@ -890,6 +894,7 @@ document.addEventListener('DOMContentLoaded', function() {
     createBookFromCover,
     syncCollectionButton
   } = window.PustakaPurnama;
+  const displayValue = value => String(value || '').trim() || 'Belum tersedia';
   let currentBook = null;
   let lastFocusedElement = null;
 
@@ -917,18 +922,20 @@ document.addEventListener('DOMContentLoaded', function() {
     const genre = cover.dataset.genre;
     const pages = cover.dataset.pages;
     const quote = cover.dataset.quote;
+    const quoteType = cover.dataset.quoteType;
     const iconClass = cover.querySelector('i').className;
     currentBook = createBookFromCover(cover);
     const savedState = isBookSaved(currentBook.id);
 
-    document.querySelector('.modal-title').textContent = title;
-    document.querySelector('.modal-author').textContent = author;
-    document.querySelector('.modal-year').innerHTML = `<i class="far fa-calendar-alt"></i> ${year}`;
-    document.querySelector('.modal-rating').innerHTML = `<span class="rating"><i class="fas fa-star"></i> ${rating}</span>`;
-    document.querySelector('.modal-pages').innerHTML = `<i class="fas fa-file-alt"></i> ${pages} halaman`;
-    document.querySelector('.modal-genre').textContent = genre;
-    document.querySelector('.modal-synopsis').textContent = synopsis;
-    document.querySelector('.modal-quote').textContent = quote;
+    document.querySelector('.modal-title').textContent = displayValue(title);
+    document.querySelector('.modal-author').textContent = displayValue(author);
+    document.querySelector('.modal-year').innerHTML = `<i class="far fa-calendar-alt"></i> ${displayValue(year)}`;
+    document.querySelector('.modal-rating').innerHTML = `<span class="rating"><i class="fas fa-star"></i> ${displayValue(rating)}</span>`;
+    document.querySelector('.modal-pages').innerHTML = `<i class="fas fa-file-alt"></i> ${pages && pages !== 'Belum tersedia' ? displayValue(pages) + ' halaman' : 'Belum tersedia'}`;
+    document.querySelector('.modal-genre').textContent = displayValue(genre);
+    document.querySelector('.modal-synopsis').textContent = displayValue(synopsis);
+    document.querySelector('.modal-quote-type').textContent = displayValue(quoteType || 'Kutipan');
+    document.querySelector('.modal-quote-text').textContent = displayValue(quote);
     document.querySelector('.modal-cover i').className = iconClass;
     syncCollectionButton(collectionButton, savedState === null ? false : savedState, ' Tambah ke Koleksi');
     collectionFeedback.textContent = savedState === null ? 'Koleksi tidak dapat dibaca di browser ini.' : '';

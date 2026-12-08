@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
+# Disallow bukan pengaman akses.
 Disallow: /admin/
 
-# Ganti dengan URL penuh domain produksi saat deploy.
-Sitemap: /sitemap.xml
+# Ganti domain placeholder saat deploy.
+Sitemap: https://pustakapurnama.example/sitemap.xml

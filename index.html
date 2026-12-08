@@ -347,6 +347,15 @@
                 align-items: flex-start;
                 gap: 1.5rem;
             }
+            .featured-text {
+                min-width: 0;
+                max-width: 100%;
+                overflow-wrap: anywhere;
+            }
+            .featured-cta {
+                width: 100%;
+                flex-wrap: wrap;
+            }
         }
     </style>
 </head>
@@ -426,19 +435,20 @@
             <div class="book-cover cover-1" 
                  data-title="Laut Bercerita"
                  data-author="Leila S. Chudori"
-                 data-year="1998"
+                 data-year="2017"
                  data-rating="4.8"
                  data-synopsis="Novel sejarah Leila S. Chudori ini mengisahkan perjuangan intelektual di era Orde Baru. Melalui kisah Mai dan teman-temannya, buku ini mengeksplorasi tema pengkhianatan, cinta, dan pencarian jati diri di tengah tekanan politik."
                  data-genre="Fiksi Sejarah"
                  data-pages="342"
-                 data-quote="'Kita harus berani memilih, meski pilihan itu menyakitkan.'">
+                 data-quote="'Kita harus berani memilih, meski pilihan itu menyakitkan.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <i class="fas fa-feather" style="opacity: 0.4; font-size: 2.8rem;"></i>
             </div>
             <div class="book-info">
                 <h4>Laut Bercerita</h4>
                 <div class="book-author">Leila S. Chudori</div>
                 <div class="book-meta">
-                    <span><i class="far fa-clock"></i> 1998</span>
+                    <span><i class="far fa-clock"></i> 2017</span>
                     <span class="rating"><i class="fas fa-star"></i> 4.8</span>
                 </div>
             </div>
@@ -453,7 +463,8 @@
                  data-synopsis="Kisah tragis Srintil, penari ronggeng di Dukuh Paruk, yang menjadi simbol kebebasan di tengah kemiskinan dan tradisi desa. Novel trilogi ini menggambarkan konflik antara hasrat individu dan norma sosial masyarakat Jawa."
                  data-genre="Fiksi Desa"
                  data-pages="306"
-                 data-quote="'Ronggeng bukan hanya tarian, tapi juga pemberontakan.'">
+                 data-quote="'Ronggeng bukan hanya tarian, tapi juga pemberontakan.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <i class="fas fa-tree" style="opacity: 0.3; font-size: 2.6rem;"></i>
             </div>
             <div class="book-info">
@@ -469,20 +480,21 @@
         <div class="book-item">
             <div class="book-cover cover-3" 
                  data-title="Pulang"
-                 data-author="Tere Liye"
-                 data-year="2015"
+                 data-author="Leila S. Chudori"
+                 data-year="2012"
                  data-rating="4.7"
-                 data-synopsis="Dimas Suryo, seorang penggiat seni dari Indonesia yang terdampar di Belanda selama 22 tahun, berjuang untuk pulang ke tanah air. Novel ini mengisahkan perjuangan keluarga, pengorbanan, dan makna 'pulang' bagi diaspora."
+                 data-synopsis="Dimas Suryo, seorang penggiat seni dari Indonesia yang terdampar di Paris selama 22 tahun, berjuang untuk pulang ke tanah air. Novel ini mengisahkan perjuangan keluarga, pengorbanan, dan makna 'pulang' bagi diaspora."
                  data-genre="Fiksi Keluarga"
-                 data-pages="512"
-                 data-quote="'Pulang bukan hanya soal tempat, tapi hati.'">
+                 data-pages=""
+                 data-quote="'Pulang bukan hanya soal tempat, tapi hati.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <i class="fas fa-mountain" style="opacity: 0.35; font-size: 2.6rem;"></i>
             </div>
             <div class="book-info">
                 <h4>Pulang</h4>
-                <div class="book-author">Tere Liye</div>
+                <div class="book-author">Leila S. Chudori</div>
                 <div class="book-meta">
-                    <span><i class="far fa-clock"></i> 2015</span>
+                    <span><i class="far fa-clock"></i> 2012</span>
                     <span class="rating"><i class="fas fa-star"></i> 4.7</span>
                 </div>
             </div>
@@ -497,7 +509,8 @@
                  data-synopsis="Novel magis Eka Kurniawan mengisahkan sejarah keluarga dan bangsa Indonesia melalui tiga generasi perempuan. Dari masa penjajahan Jepang hingga era Soeharto, cerita penuh kekerasan, cinta, dan mistisisme Jawa."
                  data-genre="Magis Realisme"
                  data-pages="500"
-                 data-quote="'Cantik itu luka, karena selalu ada yang ingin melukainya.'">
+                 data-quote="'Cantik itu luka, karena selalu ada yang ingin melukainya.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <i class="fas fa-crown" style="opacity: 0.3; font-size: 2.5rem;"></i>
             </div>
             <div class="book-info">
@@ -519,7 +532,8 @@
                  data-synopsis="Buku pertama Tetralogi Buru ini mengisahkan Minke, pemuda Jawa cerdas yang terdidik di sekolah Belanda. Melalui kisah cintanya dengan Annelies, Pramoedya menggambarkan kesadaran nasionalisme dan perjuangan melawan kolonialisme."
                  data-genre="Sastra Kolonial"
                  data-pages="268"
-                 data-quote="'Manusia Indonesia harus bangkit dari tanah dan budayanya sendiri.'">
+                 data-quote="'Manusia Indonesia harus bangkit dari tanah dan budayanya sendiri.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <i class="fas fa-cloud-sun" style="opacity: 0.3; font-size: 2.8rem;"></i>
             </div>
             <div class="book-info">
@@ -538,10 +552,11 @@
                  data-author="Ratih Kumala"
                  data-year="2012"
                  data-rating="4.5"
-                 data-synopsis="Novel sejarah modern tentang SoeKARNO, pendiri Djarum, dari anak pedagang rokok kretek hingga pengusaha sukses. Kisah cinta, ambisi, dan industri kretek di Kudus tahun 1960an."
-                 data-genre="Biografi Fiksi"
+                 data-synopsis="Menjelang ajalnya, Soeraja, pemilik pabrik kretek, menyebut nama Jeng Yah. Tiga anaknya menelusuri siapa perempuan itu dan menemukan kisah cinta, persaingan, dan ambisi di balik industri kretek Indonesia sejak masa kolonial."
+                 data-genre="Fiksi Sejarah"
                  data-pages="384"
-                 data-quote="'Dari asap kretek lahir mimpi besar.'">
+                 data-quote="'Dari asap kretek lahir mimpi besar.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <i class="fas fa-compass" style="opacity: 0.35; font-size: 2.8rem;"></i>
             </div>
             <div class="book-info">
@@ -563,7 +578,8 @@
                  data-synopsis="Dee Lestari menyajikan kisah cinta Kugy dan Keenan yang terhubung melalui lagu dan buku anak. Novel romansa ini juga mengeksplorasi passion menulis, bermusik, dan bagaimana seni menyatukan jiwa-jiwa yang berbeda."
                  data-genre="Romansa"
                  data-pages="448"
-                 data-quote="'Cinta sejati ditemukan di tempat yang tak terduga.'">
+                 data-quote="'Cinta sejati ditemukan di tempat yang tak terduga.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <i class="fas fa-water" style="opacity: 0.3; font-size: 2.7rem;"></i>
             </div>
             <div class="book-info">
@@ -582,10 +598,11 @@
                  data-author="Andrea Hirata"
                  data-year="2005"
                  data-rating="4.9"
-                 data-synopsis="Ikal dan teman-temannya berjuang mengejar mimpi di Belitung miskin. Kisah nyata tentang persahabatan, guru Lintang yang berjalan kaki 25km sekolah, dan semangat belajar anak desa yang menginspirasi jutaan pembaca."
+                 data-synopsis="Ikal dan teman-temannya berjuang mengejar mimpi di Belitung miskin. Kisah nyata tentang persahabatan, Lintang, murid cerdas yang menempuh perjalanan jauh setiap hari ke sekolah, dan semangat belajar anak desa yang menginspirasi jutaan pembaca."
                  data-genre="Semi-Autobiografi"
                  data-pages="508"
-                 data-quote="'Kegagalan hanyalah awal dari kisah sukses.'">
+                 data-quote="'Kegagalan hanyalah awal dari kisah sukses.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <i class="fas fa-moon" style="opacity: 0.3; font-size: 2.5rem;"></i>
             </div>
             <div class="book-info">
@@ -640,7 +657,10 @@
       </div>
       <div class="modal-genre"></div>
       <div class="modal-synopsis"></div>
-      <div class="modal-quote"></div>
+      <div class="modal-quote">
+        <small class="modal-quote-type"></small>
+        <span class="modal-quote-text"></span>
+      </div>
       <div class="modal-actions">
         <button class="btn-read"><i class="fas fa-book-reader"></i> Mulai Baca</button>
         <button class="btn-collection" type="button" aria-pressed="false"><i class="far fa-bookmark" aria-hidden="true"></i> Ke Koleksi</button>
@@ -669,6 +689,7 @@ document.addEventListener('DOMContentLoaded', function() {
     createBookFromCover,
     syncCollectionButton
   } = window.PustakaPurnama;
+  const displayValue = value => String(value || '').trim() || 'Belum tersedia';
   let currentBook = null;
   let lastFocusedElement = null;
 
@@ -725,18 +746,20 @@ document.addEventListener('DOMContentLoaded', function() {
       const genre = this.dataset.genre;
       const pages = this.dataset.pages;
       const quote = this.dataset.quote;
+      const quoteType = this.dataset.quoteType;
       const iconClass = this.querySelector('i').className;
       currentBook = createBookFromCover(this);
       const savedState = isBookSaved(currentBook.id);
       
       document.querySelector('.modal-title').textContent = title;
-      document.querySelector('.modal-author').textContent = author;
-      document.querySelector('.modal-year').innerHTML = `<i class="far fa-calendar-alt"></i> ${year}`;
-      document.querySelector('.modal-rating').innerHTML = `<span class="rating"><i class="fas fa-star"></i> ${rating}</span>`;
-      document.querySelector('.modal-pages').innerHTML = `<i class="fas fa-file-alt"></i> ${pages} halaman`;
-      document.querySelector('.modal-genre').textContent = genre;
-      document.querySelector('.modal-synopsis').textContent = synopsis;
-      document.querySelector('.modal-quote').textContent = quote;
+      document.querySelector('.modal-author').textContent = displayValue(author);
+      document.querySelector('.modal-year').innerHTML = `<i class="far fa-calendar-alt"></i> ${displayValue(year)}`;
+      document.querySelector('.modal-rating').innerHTML = `<span class="rating"><i class="fas fa-star"></i> ${displayValue(rating)}</span>`;
+      document.querySelector('.modal-pages').innerHTML = `<i class="fas fa-file-alt"></i> ${pages && pages !== 'Belum tersedia' ? displayValue(pages) + ' halaman' : 'Belum tersedia'}`;
+      document.querySelector('.modal-genre').textContent = displayValue(genre);
+      document.querySelector('.modal-synopsis').textContent = displayValue(synopsis);
+      document.querySelector('.modal-quote-type').textContent = displayValue(quoteType || 'Kutipan');
+      document.querySelector('.modal-quote-text').textContent = displayValue(quote);
       document.querySelector('.modal-cover i').className = iconClass;
       syncCollectionButton(collectionButton, savedState === null ? false : savedState);
       collectionFeedback.textContent = savedState === null ? 'Koleksi tidak dapat dibaca di browser ini.' : '';

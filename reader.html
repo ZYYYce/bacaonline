@@ -345,6 +345,11 @@
             display: none;
         }
 
+        .toolbar-actions[hidden],
+        .chapter-navigation[hidden] {
+            display: none;
+        }
+
         .text-button:disabled {
             border-color: var(--line);
             color: var(--muted);
@@ -712,7 +717,7 @@
             <a class="text-button" id="unavailableBackLink" href="jelajah.html" hidden>Kembali ke detail buku</a>
         </section>
 
-        <nav class="chapter-navigation" aria-label="Navigasi bab">
+        <nav class="chapter-navigation" id="chapterNavigation" aria-label="Navigasi bab">
             <button class="text-button" id="previousChapter" type="button" disabled>Bab sebelumnya</button>
             <button class="text-button" id="nextChapter" type="button">Bab berikutnya</button>
         </nav>
@@ -769,7 +774,7 @@
             const BOOK_CATALOG = {
                 'laut-bercerita': { title: 'Laut Bercerita', author: 'Leila S. Chudori' },
                 'ronggeng-dukuh-paruk': { title: 'Ronggeng Dukuh Paruk', author: 'Ahmad Tohari' },
-                'pulang': { title: 'Pulang', author: 'Tere Liye' },
+                'pulang': { title: 'Pulang', author: 'Leila S. Chudori' },
                 'cantik-itu-luka': { title: 'Cantik Itu Luka', author: 'Eka Kurniawan' },
                 'bumi-manusia': { title: 'Bumi Manusia', author: 'Pramoedya Ananta Toer' },
                 'gadis-kretek': { title: 'Gadis Kretek', author: 'Ratih Kumala' },
@@ -791,7 +796,6 @@
                 { number: 4, title: 'Di Balik Kabut', available: false },
                 { number: 5, title: 'Menuju Purnama', available: false }
             ];
-            const fontSizes = [18, 19, 20, 21, 22];
             const preferenceKey = 'pustakaPurnamaReaderPreferences';
             const bookmarkKey = 'pustakaPurnamaReaderBookmark';
             const collectionKey = 'pustakaPurnamaKoleksi';
@@ -802,12 +806,6 @@
             const requestedChapterParam = hasRequestedChapter
                 ? Number.parseInt(urlParams.get('bab'), 10)
                 : null;
-
-            function formatBookSlug(slug) {
-                return slug.split('-').filter(Boolean).map(function (word) {
-                    return word[0].toUpperCase() + word.slice(1);
-                }).join(' ');
-            }
 
             function findStoredBook(bookId) {
                 try {
@@ -852,18 +850,33 @@
                         hasDetailPage: false
                     };
                 }
-                return {
-                    id: bookId,
-                    title: formatBookSlug(bookId) || 'Buku tidak diketahui',
-                    author: 'Pustaka Purnama',
-                    isSampleBook: false,
-                    hasDetailPage: false
-                };
+                return null;
             }
 
             const currentBook = resolveBookContext(readingBookId);
+            if (!currentBook) {
+                document.title = 'Buku Tidak Ditemukan · Pustaka Purnama';
+                document.getElementById('bookName').textContent = 'Buku tidak ditemukan';
+                document.getElementById('toolbarChapter').hidden = true;
+                document.querySelector('.toolbar-actions').hidden = true;
+                document.getElementById('progressLabel').hidden = true;
+                document.getElementById('readingArticle').hidden = true;
+                document.getElementById('chapterNavigation').hidden = true;
+
+                const unavailableState = document.getElementById('unavailableState');
+                unavailableState.hidden = false;
+                document.getElementById('unavailableHeading').textContent = 'Buku tidak ditemukan';
+                document.getElementById('unavailableMessage').textContent = 'Buku yang kamu cari tidak ditemukan.';
+                document.getElementById('returnToFirst').hidden = true;
+                const unavailableBackLink = document.getElementById('unavailableBackLink');
+                unavailableBackLink.href = 'jelajah.html';
+                unavailableBackLink.textContent = 'Jelajahi buku';
+                unavailableBackLink.hidden = false;
+                document.getElementById('backLink').href = 'jelajah.html';
+                return;
+            }
             const chapters = currentBook.isSampleBook ? sampleChapters : placeholderChapters;
-            const defaultPreferences = { theme: 'light', font: 'serif', sizeIndex: 2 };
+            const defaultPreferences = { theme: 'light', font: 'serif', sizePx: 20 };
             const validThemes = ['light', 'sepia', 'dark'];
             const validFonts = ['serif', 'sans'];
             const root = document.documentElement;
@@ -888,6 +901,7 @@
             const dialogOpeners = new WeakMap();
             let currentChapter = chapters[0];
             let preferences = readPreferences();
+            let progressSaveTimer = null;
 
             function applyBookContext() {
                 const label = currentBook.title + ' · ' + currentBook.author;
@@ -916,9 +930,7 @@
                     return {
                         theme: validThemes.includes(saved.theme) ? saved.theme : defaultPreferences.theme,
                         font: validFonts.includes(saved.font) ? saved.font : defaultPreferences.font,
-                        sizeIndex: Number.isInteger(saved.sizeIndex) && saved.sizeIndex >= 0 && saved.sizeIndex < fontSizes.length
-                            ? saved.sizeIndex
-                            : defaultPreferences.sizeIndex
+                        sizePx: window.PustakaPurnama.readerFontSizeFromPreferences(saved)
                     };
                 } catch (error) {
                     return { ...defaultPreferences };
@@ -938,16 +950,16 @@
                 root.style.setProperty('--reader-font', preferences.font === 'sans'
                     ? "'Inter', sans-serif"
                     : "'Cormorant Garamond', Georgia, serif");
-                root.style.setProperty('--reader-size', fontSizes[preferences.sizeIndex] + 'px');
+                root.style.setProperty('--reader-size', preferences.sizePx + 'px');
                 document.querySelectorAll('[data-theme-choice]').forEach(function (button) {
                     button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preferences.theme));
                 });
                 document.querySelectorAll('[data-font-choice]').forEach(function (button) {
                     button.setAttribute('aria-pressed', String(button.dataset.fontChoice === preferences.font));
                 });
-                document.getElementById('fontSizeValue').textContent = fontSizes[preferences.sizeIndex] + ' piksel';
-                document.getElementById('fontDecrease').disabled = preferences.sizeIndex === 0;
-                document.getElementById('fontIncrease').disabled = preferences.sizeIndex === fontSizes.length - 1;
+                document.getElementById('fontSizeValue').textContent = preferences.sizePx + ' px';
+                document.getElementById('fontDecrease').disabled = preferences.sizePx <= 16;
+                document.getElementById('fontIncrease').disabled = preferences.sizePx >= 28;
             }
 
             function openDialog(dialog, opener, selector) {
@@ -988,13 +1000,13 @@
             });
 
             document.getElementById('fontDecrease').addEventListener('click', function () {
-                preferences.sizeIndex = Math.max(0, preferences.sizeIndex - 1);
+                preferences.sizePx = window.PustakaPurnama.adjustReaderFontSize(preferences.sizePx, -1);
                 applyPreferences();
                 savePreferences();
             });
 
             document.getElementById('fontIncrease').addEventListener('click', function () {
-                preferences.sizeIndex = Math.min(fontSizes.length - 1, preferences.sizeIndex + 1);
+                preferences.sizePx = window.PustakaPurnama.adjustReaderFontSize(preferences.sizePx, 1);
                 applyPreferences();
                 savePreferences();
             });
@@ -1221,9 +1233,27 @@
                 }
             }
 
+            function scheduleReadingProgressSave() {
+                window.clearTimeout(progressSaveTimer);
+                progressSaveTimer = window.setTimeout(function () {
+                    progressSaveTimer = null;
+                    saveReadingProgress();
+                }, 1500);
+            }
+
+            function saveBeforeLeaving() {
+                window.clearTimeout(progressSaveTimer);
+                progressSaveTimer = null;
+                saveReadingProgress();
+            }
+
             window.addEventListener('scroll', updateProgress, { passive: true });
+            window.addEventListener('scroll', scheduleReadingProgressSave, { passive: true });
             window.addEventListener('resize', updateProgress);
-            window.addEventListener('pagehide', saveReadingProgress);
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'hidden') saveBeforeLeaving();
+            });
+            window.addEventListener('pagehide', saveBeforeLeaving);
             const savedPosition = hasRequestedChapter ? null : readSavedPosition(readingBookId);
             const initialChapter = hasRequestedChapter
                 ? Number.isInteger(requestedChapterParam) && requestedChapterParam >= 1 && requestedChapterParam <= chapters.length

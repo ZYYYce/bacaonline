@@ -73,6 +73,22 @@
         return { progress: progress, collectionStatus: collectionStatus };
     }
 
+    function readerFontSizeFromPreferences(saved) {
+        if (saved && Number.isInteger(saved.sizePx) && saved.sizePx >= 16 && saved.sizePx <= 28) {
+            return saved.sizePx;
+        }
+        if (saved && Number.isInteger(saved.sizeIndex) && saved.sizeIndex >= 0 && saved.sizeIndex <= 4) {
+            return 18 + saved.sizeIndex;
+        }
+        return 20;
+    }
+
+    function adjustReaderFontSize(sizePx, direction) {
+        const step = direction < 0 ? -2 : direction > 0 ? 2 : 0;
+        const currentSize = Number.isInteger(sizePx) ? sizePx : 20;
+        return Math.max(16, Math.min(28, currentSize + step));
+    }
+
     function createBookFromCover(cover) {
         const coverClass = Array.from(cover.classList).find(function (name) {
             return /^cover-\d+$/.test(name);
@@ -87,6 +103,7 @@
             genre: cover.dataset.genre,
             pages: cover.dataset.pages,
             quote: cover.dataset.quote,
+            quoteType: cover.dataset.quoteType || '',
             coverClass: coverClass,
             icon: cover.querySelector('i').className
         };
@@ -116,6 +133,8 @@
         isBookSaved: isBookSaved,
         toggleCollection: toggleCollection,
         mergeCollectionProgress: mergeCollectionProgress,
+        readerFontSizeFromPreferences: readerFontSizeFromPreferences,
+        adjustReaderFontSize: adjustReaderFontSize,
         createBookFromCover: createBookFromCover,
         syncCollectionButton: syncCollectionButton
     };

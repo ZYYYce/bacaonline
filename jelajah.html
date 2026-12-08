@@ -392,6 +392,12 @@
                 align-items: stretch;
                 gap: 1rem;
             }
+            .filter-tabs {
+                width: 100%;
+                min-width: 0;
+                flex-wrap: wrap;
+                gap: 0.6rem 1.2rem;
+            }
             .nav-links {
                 max-width: 100%;
                 flex-wrap: wrap;
@@ -420,6 +426,7 @@ document.addEventListener('DOMContentLoaded', function() {
     createBookFromCover,
     syncCollectionButton
   } = window.PustakaPurnama;
+  const displayValue = value => String(value || '').trim() || 'Belum tersedia';
   let currentBook = null;
   let lastFocusedElement = null;
 
@@ -549,18 +556,20 @@ document.addEventListener('DOMContentLoaded', function() {
       const genre = this.dataset.genre;
       const pages = this.dataset.pages;
       const quote = this.dataset.quote;
+      const quoteType = this.dataset.quoteType;
       const iconClass = this.querySelector('i').className;
       currentBook = createBookFromCover(this);
       const savedState = isBookSaved(currentBook.id);
       
-      document.querySelector('.modal-title').textContent = title;
-      document.querySelector('.modal-author').textContent = author;
-      document.querySelector('.modal-year').innerHTML = `<i class="far fa-calendar-alt"></i> ${year}`;
-      document.querySelector('.modal-rating').innerHTML = `<span class="rating"><i class="fas fa-star"></i> ${rating}</span>`;
-      document.querySelector('.modal-pages').innerHTML = `<i class="fas fa-file-alt"></i> ${pages} halaman`;
-      document.querySelector('.modal-genre').textContent = genre;
-      document.querySelector('.modal-synopsis').textContent = synopsis;
-      document.querySelector('.modal-quote').textContent = quote;
+      document.querySelector('.modal-title').textContent = displayValue(title);
+      document.querySelector('.modal-author').textContent = displayValue(author);
+      document.querySelector('.modal-year').innerHTML = `<i class="far fa-calendar-alt"></i> ${displayValue(year)}`;
+      document.querySelector('.modal-rating').innerHTML = `<span class="rating"><i class="fas fa-star"></i> ${displayValue(rating)}</span>`;
+      document.querySelector('.modal-pages').innerHTML = `<i class="fas fa-file-alt"></i> ${pages && pages !== 'Belum tersedia' ? displayValue(pages) + ' halaman' : 'Belum tersedia'}`;
+      document.querySelector('.modal-genre').textContent = displayValue(genre);
+      document.querySelector('.modal-synopsis').textContent = displayValue(synopsis);
+      document.querySelector('.modal-quote-type').textContent = displayValue(quoteType || 'Kutipan');
+      document.querySelector('.modal-quote-text').textContent = displayValue(quote);
       document.querySelector('.modal-cover i').className = iconClass;
       syncCollectionControls(currentBook.id, savedState === true);
       collectionFeedback.textContent = savedState === null ? 'Koleksi tidak dapat dibaca di browser ini.' : '';
@@ -662,14 +671,15 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="cover-wrapper cover-1" 
                  data-title="Laut Bercerita"
                  data-author="Leila S. Chudori"
-                 data-year="1998"
+                 data-year="2017"
                  data-rating="4.8"
                  data-views="2300"
                  data-label=""
                  data-synopsis="Novel sejarah Leila S. Chudori ini mengisahkan perjuangan intelektual di era Orde Baru. Melalui kisah Mai dan teman-temannya, buku ini mengeksplorasi tema pengkhianatan, cinta, dan pencarian jati diri di tengah tekanan politik."
                  data-genre="Fiksi Sejarah"
                  data-pages="342"
-                 data-quote="'Kita harus berani memilih, meski pilihan itu menyakitkan.'">
+                 data-quote="'Kita harus berani memilih, meski pilihan itu menyakitkan.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <span class="badge-genre">Fiksi</span>
                 <i class="fas fa-book-open"></i>
             </div>
@@ -693,7 +703,8 @@ document.addEventListener('DOMContentLoaded', function() {
                  data-synopsis="Buku pertama Tetralogi Buru ini mengisahkan Minke, pemuda Jawa cerdas yang terdidik di sekolah Belanda. Melalui kisah cintanya dengan Annelies, Pramoedya menggambarkan kesadaran nasionalisme dan perjuangan melawan kolonialisme."
                  data-genre="Sastra Kolonial"
                  data-pages="268"
-                 data-quote="'Manusia Indonesia harus bangkit dari tanah dan budayanya sendiri.'">
+                 data-quote="'Manusia Indonesia harus bangkit dari tanah dan budayanya sendiri.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <span class="badge-genre">Sejarah</span>
                 <i class="fas fa-landmark"></i>
             </div>
@@ -717,7 +728,8 @@ document.addEventListener('DOMContentLoaded', function() {
                  data-synopsis="Kisah tragis Srintil, penari ronggeng di Dukuh Paruk, yang menjadi simbol kebebasan di tengah kemiskinan dan tradisi desa. Novel trilogi ini menggambarkan konflik antara hasrat individu dan norma sosial masyarakat Jawa."
                  data-genre="Fiksi Desa"
                  data-pages="306"
-                 data-quote="'Ronggeng bukan hanya tarian, tapi juga pemberontakan.'">
+                 data-quote="'Ronggeng bukan hanya tarian, tapi juga pemberontakan.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <span class="badge-genre">Fiksi</span>
                 <i class="fas fa-tree"></i>
             </div>
@@ -741,7 +753,8 @@ document.addEventListener('DOMContentLoaded', function() {
                  data-synopsis="Novel magis Eka Kurniawan mengisahkan sejarah keluarga dan bangsa Indonesia melalui tiga generasi perempuan. Dari masa penjajahan Jepang hingga era Soeharto, cerita penuh kekerasan, cinta, dan mistisisme Jawa."
                  data-genre="Magis Realisme"
                  data-pages="500"
-                 data-quote="'Cantik itu luka, karena selalu ada yang ingin melukainya.'">
+                 data-quote="'Cantik itu luka, karena selalu ada yang ingin melukainya.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <span class="badge-genre">Sastra</span>
                 <i class="fas fa-feather"></i>
             </div>
@@ -757,20 +770,21 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="book-card">
             <div class="cover-wrapper cover-5"
                  data-title="Pulang"
-                 data-author="Tere Liye"
-                 data-year="2015"
+                 data-author="Leila S. Chudori"
+                 data-year="2012"
                  data-rating="4.7"
                  data-views="4700"
                  data-label="populer terbaru"
-                 data-synopsis="Dimas Suryo, seorang penggiat seni dari Indonesia yang terdampar di Belanda selama 22 tahun, berjuang untuk pulang ke tanah air. Novel ini mengisahkan perjuangan keluarga, pengorbanan, dan makna 'pulang' bagi diaspora."
+                 data-synopsis="Dimas Suryo, seorang penggiat seni dari Indonesia yang terdampar di Paris selama 22 tahun, berjuang untuk pulang ke tanah air. Novel ini mengisahkan perjuangan keluarga, pengorbanan, dan makna 'pulang' bagi diaspora."
                  data-genre="Fiksi Keluarga"
-                 data-pages="512"
-                 data-quote="'Pulang bukan hanya soal tempat, tapi hati.'">
+                 data-pages=""
+                 data-quote="'Pulang bukan hanya soal tempat, tapi hati.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
                 <span class="badge-genre">Fiksi</span>
                 <i class="fas fa-cloud-sun"></i>
             </div>
             <div class="book-title">Pulang</div>
-            <div class="book-author">Tere Liye</div>
+            <div class="book-author">Leila S. Chudori</div>
             <div class="explore-meta">
                 <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i> 4.0</span>
                 <span><i class="far fa-eye"></i> 4.7k</span>
@@ -786,11 +800,12 @@ document.addEventListener('DOMContentLoaded', function() {
                  data-rating="4.5"
                  data-views="2900"
                  data-label="terbaru"
-                 data-synopsis="Novel sejarah modern tentang SoeKARNO, pendiri Djarum, dari anak pedagang rokok kretek hingga pengusaha sukses. Kisah cinta, ambisi, dan industri kretek di Kudus tahun 1960an."
-                 data-genre="Biografi Fiksi"
+                 data-synopsis="Menjelang ajalnya, Soeraja, pemilik pabrik kretek, menyebut nama Jeng Yah. Tiga anaknya menelusuri siapa perempuan itu dan menemukan kisah cinta, persaingan, dan ambisi di balik industri kretek Indonesia sejak masa kolonial."
+                 data-genre="Fiksi Sejarah"
                  data-pages="384"
-                 data-quote="'Dari asap kretek lahir mimpi besar.'">
-                <span class="badge-genre">Roman</span>
+                 data-quote="'Dari asap kretek lahir mimpi besar.'"
+                 data-quote-type="Teks contoh, bukan kutipan buku">
+                <span class="badge-genre">Fiksi Sejarah</span>
                 <i class="fas fa-heart"></i>
             </div>
             <div class="book-title">Gadis Kretek</div>
@@ -812,8 +827,9 @@ document.addEventListener('DOMContentLoaded', function() {
                  data-label="populer"
                  data-synopsis="Ikal dan Arai menjalani masa remaja di Belitung sambil menjaga cita-cita untuk melanjutkan pendidikan. Perjalanan mereka memperlihatkan arti persahabatan, ketekunan, dan keberanian untuk membayangkan hidup yang lebih luas."
                  data-genre="Fiksi"
-                 data-pages="289"
-                 data-quote="Catatan editorial, bukan kutipan buku: Kisah tentang persahabatan dan cita-cita yang bertahan di tengah keterbatasan.">
+                 data-pages=""
+                 data-quote="Catatan editorial, bukan kutipan buku: Kisah tentang persahabatan dan cita-cita yang bertahan di tengah keterbatasan."
+                 data-quote-type="Catatan editorial, bukan kutipan buku">
                 <span class="badge-genre">Biografi</span>
                 <i class="fas fa-user"></i>
             </div>
@@ -836,8 +852,9 @@ document.addEventListener('DOMContentLoaded', function() {
                  data-label="terbaru editor"
                  data-synopsis="Pengantar praktis tentang Stoisisme dan penerapannya dalam kehidupan sehari-hari. Buku ini mengajak pembaca membedakan hal yang berada dalam kendali diri, mengelola respons terhadap keadaan, dan membangun ketangguhan menghadapi tekanan."
                  data-genre="Filsafat"
-                 data-pages="344"
-                 data-quote="Catatan editorial, bukan kutipan buku: Panduan untuk memilah hal yang dapat kita kendalikan dari hal yang perlu kita hadapi dengan jernih.">
+                 data-pages=""
+                 data-quote="Catatan editorial, bukan kutipan buku: Panduan untuk memilah hal yang dapat kita kendalikan dari hal yang perlu kita hadapi dengan jernih."
+                 data-quote-type="Catatan editorial, bukan kutipan buku">
                 <span class="badge-genre">Filsafat</span>
                 <i class="fas fa-brain"></i>
             </div>
@@ -860,8 +877,9 @@ document.addEventListener('DOMContentLoaded', function() {
                  data-label="editor"
                  data-synopsis="Carl Sagan membawa pembaca menelusuri sejarah alam semesta, perkembangan pengetahuan astronomi, dan hubungan manusia dengan kosmos. Penjelasan sains disajikan melalui gambaran besar tentang ruang, waktu, dan kehidupan."
                  data-genre="Sains"
-                 data-pages="354"
-                 data-quote="Catatan editorial, bukan kutipan buku: Perjalanan sains yang menempatkan kehidupan manusia dalam keluasan alam semesta.">
+                 data-pages=""
+                 data-quote="Catatan editorial, bukan kutipan buku: Perjalanan sains yang menempatkan kehidupan manusia dalam keluasan alam semesta."
+                 data-quote-type="Catatan editorial, bukan kutipan buku">
                 <span class="badge-genre">Sains</span>
                 <i class="fas fa-flask"></i>
             </div>
@@ -937,7 +955,10 @@ document.addEventListener('DOMContentLoaded', function() {
       </div>
       <div class="modal-genre"></div>
       <div class="modal-synopsis"></div>
-      <div class="modal-quote"></div>
+      <div class="modal-quote">
+        <small class="modal-quote-type"></small>
+        <span class="modal-quote-text"></span>
+      </div>
       <div class="modal-actions">
         <button class="btn-read"><i class="fas fa-book-reader"></i> Mulai Baca</button>
         <button class="btn-collection" type="button" aria-pressed="false"><i class="far fa-bookmark" aria-hidden="true"></i> Ke Koleksi</button>

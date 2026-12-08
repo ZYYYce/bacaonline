@@ -6,9 +6,9 @@ Panduan untuk AI coding agent (Claude Code, Codex, Cursor, dll.) yang bekerja di
 
 **Pustaka Purnama** (repo: `bacaonline`) adalah situs baca buku online berbahasa Indonesia dengan tampilan yang tenang dan elegan (nuansa kertas krem, tipografi serif).
 
-Status saat ini: **prototipe front-end statis** yang disiapkan untuk migrasi ke PHP native (lihat *Arah pengembangan*). Tidak ada backend, database, build step, maupun package manager. Data buku ditulis langsung di HTML atau JavaScript. Sebagian alur sudah berfungsi: pencarian beranda memfilter rekomendasi, filter dan urutan Jelajah bekerja, tombol modal dapat menambah/menghapus koleksi, "Mulai Baca"/"Lanjut Baca" membuka `reader.html`, dan status masuk/koleksi memakai **simulasi browser** — lihat bagian *Alur akun*. `reader.html` masih contoh satu bab; progres buku koleksi disimpan saat halaman ditinggalkan, sedangkan contoh bab memakai `id=contoh-buku` dan membuat entri demo di koleksi setelah progres bertambah.
+Status saat ini: **prototipe front-end statis** yang disiapkan untuk migrasi ke PHP native (lihat *Arah pengembangan*). Tidak ada backend, database, build step, maupun package manager. Data buku ditulis langsung di HTML atau JavaScript. Sebagian alur sudah berfungsi: pencarian beranda memfilter rekomendasi, filter dan urutan Jelajah bekerja, tombol modal dapat menambah/menghapus koleksi, "Mulai Baca"/"Lanjut Baca" membuka `reader.html`, dan status masuk/koleksi memakai **simulasi browser** — lihat bagian *Alur akun*. `reader.html` masih berisi satu bab contoh; progres disimpan setelah scroll berhenti, saat halaman disembunyikan, atau ketika ditinggalkan. Contoh bab memakai `id=contoh-buku` dan membuat entri demo di koleksi setelah progres bertambah.
 
-Arah teknologi **sudah diputuskan**: **PHP native**, dideploy di **InfinityFree** (hosting gratis, ringan untuk server). Jangan menambah framework, bundler, atau package manager. `README.md` saat ini kosong; keputusan stack mengikuti bagian *Arah pengembangan* di dokumen ini.
+Arah teknologi **sudah diputuskan**: **PHP native**, dideploy di **InfinityFree** (hosting gratis, ringan untuk server). Jangan menambah framework, bundler, atau package manager.
 
 ## Struktur repo
 
@@ -19,6 +19,8 @@ bacaonline/
 ├── buku.html      # Detail buku: halaman mandiri via parameter ?id=<slug>, sinopsis, kutipan, bab contoh
 ├── koleksi.html   # Koleksi saya: isi dari localStorage, tab status, keadaan kosong, modal detail buku
 ├── reader.html    # Pembaca buku: contoh satu bab, pengaturan tampilan, daftar bab, dan progres membaca
+├── style.css      # Gaya bersama halaman publik
+├── app.js         # Fungsi bersama koleksi, progres, dan header publik
 ├── bisnis.html    # Keanggotaan: paket harga (bulanan, per buku, seikhlasnya)
 ├── tentang.html   # Tentang: "Di Balik Setiap Halaman" (visi, nilai, tim)
 ├── masuk.html     # Masuk: formulir masuk (simulasi) + keadaan "sudah masuk"
@@ -28,10 +30,16 @@ bacaonline/
 │   ├── index.html      # Dasbor ringkas admin
 │   ├── buku.html       # Daftar, pencarian, filter, dan pengelolaan buku
 │   └── buku-form.html  # Formulir tambah dan ubah buku
+├── tests/
+│   ├── reader-progress.test.js     # Uji regresi progres baca
+│   └── reader-preferences.test.js  # Uji preferensi ukuran huruf
+├── 404.html
+├── robots.txt
+├── sitemap.xml
 └── README.md
 ```
 
-Sembilan halaman situs publik berdiri sendiri di root. Folder `admin/` berisi empat halaman mockup admin agar nanti dapat dilindungi di sisi server. Tidak ada folder `css/`, `js/`, atau `assets/`.
+Halaman publik berada di root; folder `admin/` berisi empat halaman mockup agar nanti dapat dilindungi di sisi server.
 
 ## Menjalankan dan memeriksa
 
@@ -41,7 +49,7 @@ Tidak ada langkah install atau build.
 - Disarankan memakai server statis agar perilaku mirip produksi:
   `python3 -m http.server 8000` lalu buka `http://localhost:8000`.
 - Untuk memeriksa alur akun (simulasi): daftar di `daftar.html` → tiba di `koleksi.html` dan nama muncul di header → klik "Keluar" → kembali ke beranda. Untuk melihat keadaan koleksi kosong: `koleksi.html?kosong=1` setelah masuk.
-- Tidak ada framework test, linter, atau formatter. Uji regresi progres dapat dijalankan dengan `node tests/reader-progress.test.js`. Verifikasi perubahan lainnya secara manual di browser: cek semua halaman, navigasi antarhalaman, modal buku, alur akun, dan tampilan mobile (breakpoint di bawah).
+- Tidak ada framework test, linter, atau formatter. Uji reader dapat dijalankan dengan `node tests/reader-progress.test.js` dan `node tests/reader-preferences.test.js`. Verifikasi perubahan lainnya secara manual di browser: cek semua halaman, navigasi antarhalaman, modal buku, alur akun, dan tampilan mobile (breakpoint di bawah).
 - Font (Google Fonts) dan ikon (Font Awesome 6.0.0-beta3 via cdnjs) dimuat dari CDN, jadi butuh internet saat melihat hasilnya.
 
 ## Teknologi dan konvensi
@@ -57,11 +65,13 @@ Tidak ada langkah install atau build.
 
 ## Pola penting yang harus dipahami
 
-### 1. CSS dan JS ditulis inline per halaman
-Setiap halaman membawa blok `<style>` sendiri, dan CSS dasar (reset, header, footer, grid) **diduplikasi** di kesembilan halaman publik dan keempat halaman `admin/`. `index.html`, `jelajah.html`, dan `koleksi.html` punya blok `<style>` kedua untuk modal. Konsekuensinya:
+### 1. CSS dan JavaScript bersama dan inline
+Halaman publik memakai `style.css` dan `app.js` bersama. Gaya khusus halaman tetap inline, begitu pula blok modal (markup, gaya, atau skrip) pada halaman yang memilikinya. `reader.html` memuat `app.js`, tetapi tidak memakai `style.css` dan menyimpan seluruh gayanya inline. Keempat halaman `admin/` tetap memakai CSS dan JavaScript inline sendiri serta tidak memuat berkas bersama publik.
 
-- Mengubah gaya bersama (mis. warna header, footer, lebar `.wrapper`) harus dilakukan di **semua halaman** yang relevan, atau Anda menyisakan inkonsistensi.
-- Jika diminta merapikan, solusi yang tepat adalah mengekstrak ke satu `style.css` dan satu `app.js` bersama lalu mengganti blok inline di semua halaman. Lakukan hanya jika diminta, dan sebagai satu perubahan terpisah.
+HTML header, navigasi, dan footer masih diduplikasi manual di halaman-halaman terkait sampai dipindahkan ke `include` PHP.
+
+- Mengubah aturan gaya bersama dilakukan di `style.css`; gaya khusus tetap mengikuti blok halaman terkait.
+- Perubahan fungsi bersama publik dilakukan di `app.js`; jangan mengekstrak atau merombak blok inline lain kecuali diminta.
 
 ### 2. Navigasi diduplikasi manual
 Link nav (`Beranda`, `Jelajah`, `Koleksi`, `Bisnis`, `Tentang`) ditulis ulang di tiap halaman. Halaman aktif ditandai dengan `class="active"` pada link-nya. Saat menambah atau mengganti nama halaman, perbarui nav dan footer di semua file, dan pastikan `active` hanya ada di halaman yang sesuai.
@@ -72,7 +82,7 @@ Format `<title>`: `Nama Halaman · Pustaka Purnama` (contoh: `Jelajah · Pustaka
 ### 3. Modal detail buku (index, jelajah, koleksi)
 Data buku disimpan sebagai atribut `data-*` pada elemen sampul, dan satu modal `#bookModal` per halaman diisi lewat JavaScript saat sampul diklik.
 
-Atribut yang dibaca script: `data-title`, `data-author`, `data-year`, `data-rating`, `data-synopsis`, `data-genre`, `data-pages`, `data-quote`. Ikon sampul diambil dari elemen `<i>` di dalam sampul. Kartu koleksi dirender dari data buku yang tersimpan dan mengisi atribut tersebut saat dibuat.
+Atribut yang dibaca script: `data-title`, `data-author`, `data-year`, `data-rating`, `data-synopsis`, `data-genre`, `data-pages`, `data-quote`, dan `data-quote-type`. Ikon sampul diambil dari elemen `<i>` di dalam sampul. Kartu koleksi dirender dari data buku yang tersimpan dan mengisi atribut tersebut saat dibuat. Metadata kosong ditampilkan sebagai "Belum tersedia".
 
 Selektor sampul yang diberi event klik berbeda tiap halaman:
 
@@ -106,8 +116,8 @@ Tahap ini memutuskan tampilan dan alur sebelum proyek pindah ke PHP native. **Ti
 - **Keadaan `koleksi.html`:**
   1. **Belum masuk** → seluruh isi koleksi diganti panel ajakan ("Masuk untuk melihat koleksimu", tombol Masuk/Daftar); tab dan grid disembunyikan.
   2. **Sudah masuk, koleksi kosong** → tab tetap tampil, tiap tab menampilkan state kosong dengan pesan khas dan tombol "Jelajahi buku"; statistik dan lencana mengikuti data yang tersimpan.
-  3. **Sudah masuk, ada isi** → hanya buku yang tersimpan di `pustakaPurnamaKoleksi` ditampilkan. Buku dari tombol "Tambah ke Koleksi" masuk ke tab "Ingin Dibaca"; reader menyimpan progres keseluruhan berdasarkan bab aktif serta mengubah status menjadi "Sedang Dibaca" atau "Selesai" saat halaman ditinggalkan. Status "Selesai" hanya diberikan setelah progres mencapai 100% di bab terakhir.
-  - `pustakaPurnamaKoleksi` berisi array data buku (`id`, metadata, `collectionStatus`, dan `progress` 0–100). Reader memperbarui buku yang sudah ada di koleksi; entri ID string lama diubah menjadi objek saat progres pertama kali disimpan. Tautan "Baca contoh bab" membuka `reader.html?id=contoh-buku`; setelah progres bertambah, reader membuat entri "Contoh Buku" bila belum ada. Bab buku katalog nyata masih belum tersedia, jadi progres baca buku tersebut belum dapat didemokan.
+  3. **Sudah masuk, ada isi** → hanya buku yang tersimpan di `pustakaPurnamaKoleksi` ditampilkan. Buku dari tombol "Tambah ke Koleksi" masuk ke tab "Ingin Dibaca"; reader memperbarui progres berdasarkan bab aktif dan mengubah status menjadi "Sedang Dibaca" atau "Selesai". Status "Selesai" hanya diberikan setelah progres mencapai 100% di bab terakhir.
+  - `pustakaPurnamaKoleksi` berisi array data buku (`id`, metadata, `collectionStatus`, dan `progress` 0–100). Reader memperbarui buku yang sudah ada di koleksi; entri ID string lama diubah menjadi objek saat progres pertama kali disimpan. Progres tersimpan setelah scroll berhenti sekitar 1,5 detik, saat tab disembunyikan, dan saat halaman ditinggalkan. Tautan "Baca contoh bab" membuka `reader.html?id=contoh-buku`; setelah progres bertambah, reader membuat entri "Contoh Buku" bila belum ada. Bab buku katalog nyata masih belum tersedia.
   - `pustakaPurnamaReaderProgress` menyimpan posisi terakhir per ID buku (`chapter` dan `scrollY`). Tautan mulai/lanjut membaca memulihkan posisi tersebut; parameter `?bab=` yang diminta secara eksplisit tetap diprioritaskan.
   - `?kosong=1` (mis. `koleksi.html?kosong=1`) memunculkan keadaan kosong untuk keperluan prototipe. **Ini hanya alat demo** dan akan diganti dengan hasil query database.
   - Tab mengganti buku dan pesan kosong sesuai status yang dipilih.
@@ -117,21 +127,24 @@ Tahap ini memutuskan tampilan dan alur sebelum proyek pindah ke PHP native. **Ti
 - Hanya peran **admin** yang dapat menambah dan mengelola buku. Tidak ada peran penulis atau alur persetujuan.
 - **Kunci sesi simulasi:** `localStorage` `pp_admin`, hanya berisi `{ name, role: "admin" }`. Jangan menyimpan kata sandi di storage mana pun.
 - **Salinan data buku admin:** `localStorage` `pp_admin_books`, di-seed dari array `BOOKS` di `buku.html`. Data admin tidak mengubah halaman publik. Setiap buku memiliki `status` (`draf`/`terbit`), `akses` (`gratis`/`anggota`), dan `bab` berupa array `{ judul, isi }`. Rating hanya baca-saja karena nantinya berasal dari ulasan.
+- **Toast sekali-pakai:** `sessionStorage` `pp_admin_flash` membawa pesan setelah penyimpanan formulir ke `admin/buku.html`, lalu dihapus setelah dibaca.
 - Semua akses storage simulasi dibungkus `try/catch`. Pemeriksaan akses di JavaScript tidak memberi keamanan.
-- Pada versi PHP, penjagaan wajib dilakukan di sisi server: sesi PHP, pemeriksaan peran di setiap halaman admin, kata sandi dengan `password_hash`, dan token CSRF pada setiap form. Berkas unggahan juga harus divalidasi ulang di server.
+- Unggahan sampul diperiksa di prototipe; validasi MIME, ukuran, dan tanda tangan wajib diulang di server PHP.
+- Pada versi PHP, penjagaan wajib dilakukan di sisi server: sesi PHP, pemeriksaan peran di setiap halaman admin, kata sandi dengan `password_hash`, dan token CSRF pada setiap form.
 
-### 8. Kunci `localStorage` simulasi
+### 8. Kunci storage simulasi
 
-Semua kunci berikut hanya simulasi browser; **tidak ada** yang menyimpan kata sandi, dan aksesnya dibungkus `try/catch`.
+Semua kunci berikut hanya simulasi browser; **tidak ada** yang menyimpan kata sandi, dan akses storage dibungkus `try/catch`.
 
 | Kunci | Isi | Dipakai oleh |
 |-------|-----|--------------|
 | `pp_session` | `{ name, email }` | sesi publik (header semua halaman, `masuk`, `daftar`, `koleksi`) |
 | `pp_admin` | `{ name, role: "admin" }` | sesi `admin/` |
 | `pp_admin_books` | array buku admin (seed dari `BOOKS`) | `admin/buku.html`, `admin/buku-form.html`, `admin/index.html` |
+| `pp_admin_flash` (`sessionStorage`) | pesan konfirmasi sekali-pakai | `admin/buku-form.html`, `admin/buku.html` |
 | `pustakaPurnamaKoleksi` | array data buku dengan `collectionStatus` dan `progress` 0–100 | `buku.html` (tulis), `reader.html` (progres), `koleksi.html` (baca) |
 | `pustakaPurnamaReaderProgress` | objek posisi terakhir per ID buku (`chapter`, `scrollY`) | `reader.html` |
-| `pustakaPurnamaReaderPreferences` | objek preferensi tampilan | `reader.html` |
+| `pustakaPurnamaReaderPreferences` | tema, jenis huruf, dan `sizePx` (16–28 px, langkah 2); nilai lama `sizeIndex` (0–4) diterjemahkan menjadi 18–22 px | `reader.html` |
 | `pustakaPurnamaReaderBookmark` | `"true"`/`"false"` | `reader.html` |
 
 Penamaan sengaja tidak seragam (`pp_*` snake_case vs `pustakaPurnama*` camelCase) — warisan prototipe. **Jangan mengganti nama kunci yang sudah ada** (data pengguna prototipe akan hilang); saat migrasi PHP semuanya diganti sesi/tabel server.
@@ -140,9 +153,16 @@ Penamaan sengaja tidak seragam (`pp_*` snake_case vs `pustakaPurnama*` camelCase
 
 Ini kondisi nyata kode saat ini. Jangan "memperbaiki" secara diam-diam saat mengerjakan tugas lain; sebutkan di ringkasan, atau perbaiki hanya jika diminta.
 
-1. **Banyak link placeholder `href="#"`** masih ada, terutama di footer (Privasi, Bantuan, Kontak, sosial media) dan "Lupa kata sandi?" di `masuk.html`. Bukan bug yang harus dibereskan sekaligus, tetapi jangan dianggap sebagai tujuan yang valid.
-2. **Tombol modal.** "Mulai Baca" (modal `index`/`jelajah`), "Lanjut Baca" (modal `koleksi`), dan tombol baca di `buku.html` sudah menuju `reader.html`. "Ke Koleksi" (modal `index`/`jelajah`), "Favorit" (modal `koleksi`), dan "Tambah ke Koleksi" di `buku.html` memakai kunci `pustakaPurnamaKoleksi` untuk menambah atau menghapus buku. `reader.html` masih contoh satu bab, belum pembaca sungguhan.
-3. Keamanan: script modal memasukkan nilai `data-*` lewat `innerHTML` pada beberapa field (`year`, `rating`, `pages`). Nilainya saat ini hardcoded dan aman. Jika data kelak berasal dari sumber eksternal/pengguna, ganti dengan `textContent` atau sanitasi.
+1. **Tautan placeholder `href="#"`** masih ada di footer (Privasi, Bantuan, Kontak, dan sosial media) serta pada "Lupa kata sandi?" di `masuk.html`.
+2. **Isi bab masih terbatas.** Reader hanya memiliki satu bab contoh; belum ada isi bab untuk buku sungguhan.
+3. **Keamanan modal:** beberapa nilai `data-*` (`year`, `rating`, `pages`) masih dimasukkan melalui `innerHTML`. Nilainya saat ini hardcoded; jika kelak berasal dari sumber eksternal/pengguna, gunakan `textContent` atau sanitasi.
+
+## Catatan deploy InfinityFree
+
+Sebelum deploy:
+- Ganti domain placeholder pada `sitemap.xml` dan `robots.txt`.
+- Atur `ErrorDocument 404 /404.html` melalui `.htaccess`; berkas itu belum dibuat di prototipe.
+- Jangan unggah `AGENTS.md`, `README.md`, atau folder `tests/` ke hosting publik.
 
 ## Aturan kerja untuk agent
 
@@ -158,6 +178,7 @@ Ini kondisi nyata kode saat ini. Jangan "memperbaiki" secara diam-diam saat meng
 - Menambah library CDN baru tanpa alasan kuat. Ketergantungan eksternal yang ada saat ini hanya Google Fonts dan Font Awesome.
 - Mengubah line ending (CRLF) atau memformat ulang seluruh file; itu menyulitkan review.
 - Menghapus atau mengganti data buku yang ada, atau mengarang data/fakta buku yang menyesatkan. Jika menambah contoh buku, tandai jelas bahwa itu data contoh.
+- Jangan mengarang atau "memperbaiki" fakta tentang buku nyata (penulis, tahun, halaman, sinopsis, kutipan) dari pengetahuan sendiri. Hanya terapkan data yang ditetapkan pemilik repo, dan beri label bila teks bukan kutipan asli.
 - Menulis ulang UI ke bahasa lain atau mencampur bahasa Inggris ke teks antarmuka.
 - Menambahkan fitur backend (login, pembayaran, database) tanpa diskusi arsitektur terlebih dahulu.
 
