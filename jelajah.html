@@ -508,13 +508,16 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   genreFilter.append(categoryOptions, genreOptions);
 
-  const requestedGenre = new URLSearchParams(window.location.search).get('genre');
+  const searchParams = new URLSearchParams(window.location.search);
+  const requestedGenre = searchParams.get('genre');
   if (requestedGenre) {
     const normalizedGenre = requestedGenre.trim().toLocaleLowerCase('id');
     if (Array.from(genreFilter.options).some(option => option.value === normalizedGenre)) {
       genreFilter.value = normalizedGenre;
     }
   }
+  const requestedQuery = searchParams.get('q');
+  if (requestedQuery !== null) searchInput.value = requestedQuery.trim();
 
   const cardCollectionControls = Array.from(document.querySelectorAll('.btn-save')).map(button => {
     const cover = button.closest('.book-card').querySelector('.cover-wrapper');

@@ -69,6 +69,13 @@
             font-size: 1.1rem;
         }
 
+        .search-compact-label {
+            color: #5e4739;
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
         .search-compact input {
             border: none;
             padding: 0.9rem 1rem;
@@ -415,9 +422,10 @@
             <div class="accent-line"></div>
             <p>Ribuan buku klasik & kontemporer, dibaca dengan nyaman dan elegan.</p>
         </div>
-        <form class="search-compact" id="bookSearchForm" role="search">
+        <form class="search-compact" action="jelajah.html" method="get" role="search">
             <i class="fas fa-search" aria-hidden="true"></i>
-            <input id="pencarian" type="search" placeholder="Cari judul, penulis, atau genre..." aria-label="Cari buku">
+            <label class="search-compact-label" for="pencarian">Cari buku</label>
+            <input id="pencarian" name="q" type="search" placeholder="Judul, penulis, atau genre">
             <button type="submit"><i class="fas fa-arrow-right" style="margin-left: 6px;" aria-hidden="true"></i> Cari</button>
         </form>
     </section>
@@ -641,8 +649,6 @@
             </div>
         </div>
     </div>
-    <p id="bookSearchStatus" role="status" aria-live="polite" hidden>Tidak ada buku yang cocok dengan pencarian.</p>
-
     <!-- fitur unggulan: klub baca / rekomendasi personal -->
     <div class="featured-spot">
         <div class="featured-text">
@@ -705,10 +711,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const collectionButton = document.querySelector('.btn-collection');
   const collectionFeedback = document.querySelector('.collection-feedback');
   const readButton = document.querySelector('.btn-read');
-  const searchForm = document.getElementById('bookSearchForm');
   const searchInput = document.getElementById('pencarian');
-  const searchStatus = document.getElementById('bookSearchStatus');
-  const bookItems = document.querySelectorAll('.book-grid .book-item');
   const {
     createBookSlug,
     isBookSaved,
@@ -729,30 +732,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     syncCollectionButton(collectionButton, isSaved);
     collectionFeedback.textContent = isSaved ? 'Buku ditambahkan ke koleksi.' : 'Buku dihapus dari koleksi.';
-  });
-
-  function filterBooks() {
-    const query = searchInput.value.trim().toLocaleLowerCase('id');
-    let visibleCount = 0;
-
-    bookItems.forEach(item => {
-      const cover = item.querySelector('.book-cover');
-      const searchableText = [cover.dataset.title, cover.dataset.author, cover.dataset.genre]
-        .join(' ')
-        .toLocaleLowerCase('id');
-      const matches = searchableText.includes(query);
-
-      item.hidden = !matches;
-      if (matches) visibleCount += 1;
-    });
-
-    searchStatus.hidden = query === '' || visibleCount > 0;
-  }
-
-  searchInput.addEventListener('input', filterBooks);
-  searchForm.addEventListener('submit', function(event) {
-    event.preventDefault();
-    filterBooks();
   });
 
   function focusSearchFromHash() {
