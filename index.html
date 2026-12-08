@@ -136,6 +136,7 @@
         }
 
         .category-card {
+            display: block;
             background: white;
             padding: 1.5rem 0.8rem;
             text-align: center;
@@ -143,13 +144,25 @@
             border: 1px solid #ede9e2;
             transition: all 0.25s;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.01);
-            cursor: default;
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
         }
 
         .category-card:hover {
             border-color: #cbbeb0;
             box-shadow: 0 12px 24px -12px rgba(90, 70, 55, 0.08);
             transform: translateY(-3px);
+        }
+
+        .category-card:active {
+            border-color: #7a5d4a;
+            transform: translateY(0);
+        }
+
+        .category-card:focus-visible {
+            outline: 2px solid #7a5d4a;
+            outline-offset: 3px;
         }
 
         .category-icon {
@@ -415,26 +428,26 @@
         <a href="jelajah.html">Lihat semua <i class="fas fa-arrow-right" style="font-size: 0.8rem; margin-left: 4px;"></i></a>
     </div>
     <div class="category-grid">
-        <div class="category-card">
-            <i class="fas fa-book-open category-icon"></i>
+        <a class="category-card" href="jelajah.html?genre=fiksi">
+            <i class="fas fa-book-open category-icon" aria-hidden="true"></i>
             <h3>Fiksi</h3>
             <p>Novel · Cerpen · Puisi</p>
-        </div>
-        <div class="category-card">
-            <i class="fas fa-landmark category-icon"></i>
+        </a>
+        <a class="category-card" href="jelajah.html?genre=sejarah">
+            <i class="fas fa-landmark category-icon" aria-hidden="true"></i>
             <h3>Sejarah</h3>
             <p>Biografi · Peradaban</p>
-        </div>
-        <div class="category-card">
-            <i class="fas fa-flask category-icon"></i>
+        </a>
+        <a class="category-card" href="jelajah.html?genre=sains">
+            <i class="fas fa-flask category-icon" aria-hidden="true"></i>
             <h3>Sains</h3>
             <p>Populer · Alam Semesta</p>
-        </div>
-        <div class="category-card">
-            <i class="fas fa-paint-brush category-icon"></i>
+        </a>
+        <a class="category-card" href="jelajah.html?genre=seni%20%26%20rupa">
+            <i class="fas fa-paint-brush category-icon" aria-hidden="true"></i>
             <h3>Seni & Rupa</h3>
             <p>Fotografi · Desain</p>
-        </div>
+        </a>
     </div>
 
     <!-- buku terbaru / rekomendasi -->
