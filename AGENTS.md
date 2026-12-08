@@ -142,9 +142,7 @@ Ini kondisi nyata kode saat ini. Jangan "memperbaiki" secara diam-diam saat meng
 
 1. **Banyak link placeholder `href="#"`** masih ada, terutama di footer (Privasi, Bantuan, Kontak, sosial media), "Lihat semua" di `jelajah.html`, serta "Lupa kata sandi?" di `masuk.html`. Bukan bug yang harus dibereskan sekaligus, tetapi jangan dianggap sebagai tujuan yang valid.
 2. **Tombol modal.** "Mulai Baca" (modal `index`/`jelajah`), "Lanjut Baca" (modal `koleksi`), dan tombol baca di `buku.html` sudah menuju `reader.html`. "Ke Koleksi" (modal `index`/`jelajah`), "Favorit" (modal `koleksi`), dan "Tambah ke Koleksi" di `buku.html` memakai kunci `pustakaPurnamaKoleksi` untuk menambah atau menghapus buku. `reader.html` masih contoh satu bab, belum pembaca sungguhan.
-3. **Aksesibilitas dan metadata belum lengkap.** Tidak ada `<meta name="description">` maupun favicon. Ikon profil header sudah berlabel `aria-label` di semua halaman, tetapi ikon pencarian di header belum berlabel di `koleksi.html`, `bisnis.html`, dan `tentang.html` (sudah berlabel di `index`, `jelajah`, `buku`, `masuk`, `daftar`).
-4. Keamanan: script modal memasukkan nilai `data-*` lewat `innerHTML` pada beberapa field (`year`, `rating`, `pages`). Nilainya saat ini hardcoded dan aman. Jika data kelak berasal dari sumber eksternal/pengguna, ganti dengan `textContent` atau sanitasi.
-5. **Scroll horizontal di 375px pada halaman lama.** `index.html`, `bisnis.html`, dan `tentang.html` masih memiliki luapan horizontal di lebar 375px: `.greeting`/`.search-compact` (index), `.nav-links` (bisnis), dan `.contact-text` (tentang) belum mengecil di breakpoint terkecil. `jelajah.html` dan `koleksi.html` sudah menyesuaikan navigasi mobile. `masuk.html`, `daftar.html`, dan `buku.html` aman (0px), serta semua halaman aman di 768px dan desktop. Jangan kaitkan masalah yang tersisa dengan perubahan koleksi.
+3. Keamanan: script modal memasukkan nilai `data-*` lewat `innerHTML` pada beberapa field (`year`, `rating`, `pages`). Nilainya saat ini hardcoded dan aman. Jika data kelak berasal dari sumber eksternal/pengguna, ganti dengan `textContent` atau sanitasi.
 
 ## Aturan kerja untuk agent
 
