@@ -1256,7 +1256,7 @@ function renderBookDetail(main, book) {
 
     const readLink = document.createElement('a');
     readLink.className = 'btn-read';
-    readLink.href = 'reader.html?id=' + encodeURIComponent(book.id);
+    readLink.href = 'reader.html?id=' + encodeURIComponent(book.id) + '&bab=1';
     const readIcon = document.createElement('i');
     readIcon.className = 'fas fa-book-reader';
     readIcon.setAttribute('aria-hidden', 'true');
@@ -1395,13 +1395,13 @@ function renderBookDetail(main, book) {
     const chapterList = document.createElement('ul');
     chapterList.className = 'chapter-list';
 
-    SAMPLE_CHAPTERS.forEach(chapterTitle => {
+    SAMPLE_CHAPTERS.forEach((chapterTitle, index) => {
         const li = document.createElement('li');
         li.className = 'chapter-item';
 
         const link = document.createElement('a');
         link.className = 'chapter-link';
-        link.href = 'reader.html?id=' + encodeURIComponent(book.id);
+        link.href = 'reader.html?id=' + encodeURIComponent(book.id) + '&bab=' + (index + 1);
 
         const nameSpan = document.createElement('span');
         nameSpan.className = 'chapter-name';
