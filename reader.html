@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Pembaca Pustaka Purnama · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="Pustaka Purnama">
+    <meta property="og:title" content="Membaca · Pustaka Purnama">
+    <meta property="og:description" content="Pembaca Pustaka Purnama · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Membaca · Pustaka Purnama">
+    <meta name="twitter:description" content="Pembaca Pustaka Purnama · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <title>Membaca · Pustaka Purnama</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -645,7 +653,7 @@
 </head>
 <body>
     <div class="progress-track">
-        <progress id="readingProgress" max="100" value="0" aria-label="Progres membaca"></progress>
+        <progress id="readingProgress" max="100" value="0" aria-label="Progres bab"></progress>
     </div>
     <header class="reader-toolbar">
         <nav aria-label="Navigasi pembaca">
@@ -670,7 +678,7 @@
             </button>
         </div>
     </header>
-    <p class="progress-label" id="progressLabel" aria-live="off">Progres membaca: 0%</p>
+    <p class="progress-label" id="progressLabel" aria-live="off">Progres bab: 0%</p>
 
     <main>
         <article class="reading-article" id="readingArticle">
@@ -1107,7 +1115,7 @@
 
             function updateProgress() {
                 if (!currentChapter.available) {
-                    progressLabel.textContent = 'Progres membaca: ' + readingProgress.value + '%';
+                    progressLabel.textContent = 'Progres bab: ' + readingProgress.value + '%';
                     return;
                 }
                 const scrollable = document.documentElement.scrollHeight - window.innerHeight;
@@ -1115,7 +1123,7 @@
                     ? 100
                     : Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100)));
                 readingProgress.value = progress;
-                progressLabel.textContent = 'Progres membaca: ' + progress + '%';
+                progressLabel.textContent = 'Progres bab: ' + progress + '%';
             }
 
             function readSavedPosition(bookId) {
@@ -1197,11 +1205,15 @@
                     const savedProgress = Number.isFinite(previousProgress)
                         ? Math.min(100, Math.max(0, previousProgress))
                         : 0;
-                    const progress = Math.max(savedProgress, Number(readingProgress.value));
+                    const chapterProgress = Number(readingProgress.value);
+                    const bookProgress = Math.round(
+                        ((currentChapter.number - 1 + chapterProgress / 100) / chapters.length) * 100
+                    );
+                    const progress = Math.max(savedProgress, bookProgress);
                     let collectionStatus = typeof book === 'string' || !['sedang', 'selesai', 'ingin'].includes(book.collectionStatus)
                         ? 'ingin'
                         : book.collectionStatus;
-                    if (progress >= 100) {
+                    if (currentChapter.number === chapters.length && chapterProgress >= 100) {
                         collectionStatus = 'selesai';
                     } else if (progress > 0) {
                         collectionStatus = 'sedang';

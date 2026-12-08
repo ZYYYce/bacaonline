@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Pustaka Purnama · Baca buku online berbahasa Indonesia dengan tampilan tenang dan elegan.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="Pustaka Purnama">
+    <meta property="og:title" content="Pustaka Purnama · Baca Online Elegan">
+    <meta property="og:description" content="Pustaka Purnama · Baca buku online berbahasa Indonesia dengan tampilan tenang dan elegan.">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Pustaka Purnama · Baca Online Elegan">
+    <meta name="twitter:description" content="Pustaka Purnama · Baca buku online berbahasa Indonesia dengan tampilan tenang dan elegan.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <title>Pustaka Purnama · Baca Online Elegan</title>
     <!-- Font & Icons -->
@@ -360,7 +368,7 @@
         </div>
         <div class="user-actions">
             <a href="#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
-            <a href="#" aria-label="Favorit"><i class="far fa-bookmark"></i></a>
+            <a href="koleksi.html" aria-label="Koleksi saya"><i class="far fa-bookmark" aria-hidden="true"></i></a>
             <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
         </div>
     </header>
@@ -382,7 +390,7 @@
     <!-- kategori pilihan -->
     <div class="section-label">
         <h2>Kategori pilihan</h2>
-        <a href="#">Lihat semua <i class="fas fa-arrow-right" style="font-size: 0.8rem; margin-left: 4px;"></i></a>
+        <a href="jelajah.html">Lihat semua <i class="fas fa-arrow-right" style="font-size: 0.8rem; margin-left: 4px;"></i></a>
     </div>
     <div class="category-grid">
         <div class="category-card">
@@ -410,7 +418,7 @@
     <!-- buku terbaru / rekomendasi -->
     <div class="section-label" style="margin-top: 4rem;">
         <h2>Rekomendasi untukmu</h2>
-        <a href="#">Jelajahi lainnya <i class="fas fa-arrow-right"></i></a>
+        <a href="jelajah.html">Jelajahi lainnya <i class="fas fa-arrow-right"></i></a>
     </div>
     <div class="book-grid">
         <!-- item 1 -->
@@ -620,7 +628,7 @@
 <!-- Modal Detail Buku -->
 <dialog id="bookModal" class="book-modal" aria-labelledby="bookModalTitle">
   <div class="modal-content">
-    <button class="modal-close" type="button" aria-label="Tutup detail buku">&amp;#215;</button>
+    <button class="modal-close" type="button" aria-label="Tutup detail buku">&#215;</button>
     <div class="modal-cover"><i aria-hidden="true"></i></div>
     <div class="modal-details">
       <h2 id="bookModalTitle" class="modal-title"></h2>
@@ -654,68 +662,15 @@ document.addEventListener('DOMContentLoaded', function() {
   const searchInput = document.getElementById('pencarian');
   const searchStatus = document.getElementById('bookSearchStatus');
   const bookItems = document.querySelectorAll('.book-grid .book-item');
-  const collectionStorageKey = 'pustakaPurnamaKoleksi';
+  const {
+    createBookSlug,
+    isBookSaved,
+    toggleCollection,
+    createBookFromCover,
+    syncCollectionButton
+  } = window.PustakaPurnama;
   let currentBook = null;
   let lastFocusedElement = null;
-
-  function readStoredCollection() {
-    try {
-      const raw = localStorage.getItem(collectionStorageKey);
-      const books = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(books)) throw new Error('Format koleksi tidak valid');
-      return { books: books, error: null };
-    } catch (error) {
-      return { books: [], error: error };
-    }
-  }
-
-  function isBookSaved(bookId) {
-    const result = readStoredCollection();
-    if (result.error) return null;
-    return result.books.some(item => (typeof item === 'string' ? item : item && item.id) === bookId);
-  }
-
-  function toggleCollection(book) {
-    const result = readStoredCollection();
-    if (result.error) return null;
-
-    const isSaved = result.books.some(item => (typeof item === 'string' ? item : item && item.id) === book.id);
-    const updated = isSaved
-      ? result.books.filter(item => (typeof item === 'string' ? item : item && item.id) !== book.id)
-      : result.books.concat({ ...book, collectionStatus: 'ingin' });
-
-    try {
-      localStorage.setItem(collectionStorageKey, JSON.stringify(updated));
-      return !isSaved;
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function createBookFromCover(cover) {
-    return {
-      id: createBookSlug(cover.dataset.title),
-      title: cover.dataset.title,
-      author: cover.dataset.author,
-      year: cover.dataset.year,
-      rating: cover.dataset.rating,
-      synopsis: cover.dataset.synopsis,
-      genre: cover.dataset.genre,
-      pages: cover.dataset.pages,
-      quote: cover.dataset.quote,
-      coverClass: Array.from(cover.classList).find(name => /^cover-\d+$/.test(name)) || 'cover-1',
-      icon: cover.querySelector('i').className
-    };
-  }
-
-  function syncCollectionButton(isSaved) {
-    collectionButton.replaceChildren();
-    const icon = document.createElement('i');
-    icon.className = isSaved ? 'fas fa-check' : 'far fa-bookmark';
-    icon.setAttribute('aria-hidden', 'true');
-    collectionButton.append(icon, document.createTextNode(isSaved ? ' Hapus dari Koleksi' : ' Ke Koleksi'));
-    collectionButton.setAttribute('aria-pressed', String(isSaved));
-  }
 
   collectionButton.addEventListener('click', function() {
     if (!currentBook) return;
@@ -724,7 +679,7 @@ document.addEventListener('DOMContentLoaded', function() {
       collectionFeedback.textContent = 'Koleksi tidak dapat diperbarui di browser ini.';
       return;
     }
-    syncCollectionButton(isSaved);
+    syncCollectionButton(collectionButton, isSaved);
     collectionFeedback.textContent = isSaved ? 'Buku ditambahkan ke koleksi.' : 'Buku dihapus dari koleksi.';
   });
 
@@ -759,14 +714,6 @@ document.addEventListener('DOMContentLoaded', function() {
   window.addEventListener('hashchange', focusSearchFromHash);
   focusSearchFromHash();
 
-  function createBookSlug(title) {
-    return String(title || '')
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-  }
-  
   covers.forEach(cover => {
     cover.style.cursor = 'pointer';
     cover.addEventListener('click', function() {
@@ -791,7 +738,7 @@ document.addEventListener('DOMContentLoaded', function() {
       document.querySelector('.modal-synopsis').textContent = synopsis;
       document.querySelector('.modal-quote').textContent = quote;
       document.querySelector('.modal-cover i').className = iconClass;
-      syncCollectionButton(savedState === null ? false : savedState);
+      syncCollectionButton(collectionButton, savedState === null ? false : savedState);
       collectionFeedback.textContent = savedState === null ? 'Koleksi tidak dapat dibaca di browser ini.' : '';
       if (detailLink) {
         const slug = createBookSlug(title);

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+# Ganti dengan URL penuh domain produksi saat deploy.
+Sitemap: /sitemap.xml

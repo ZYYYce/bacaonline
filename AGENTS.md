@@ -106,7 +106,7 @@ Tahap ini memutuskan tampilan dan alur sebelum proyek pindah ke PHP native. **Ti
 - **Keadaan `koleksi.html`:**
   1. **Belum masuk** → seluruh isi koleksi diganti panel ajakan ("Masuk untuk melihat koleksimu", tombol Masuk/Daftar); tab dan grid disembunyikan.
   2. **Sudah masuk, koleksi kosong** → tab tetap tampil, tiap tab menampilkan state kosong dengan pesan khas dan tombol "Jelajahi buku"; statistik dan lencana mengikuti data yang tersimpan.
-  3. **Sudah masuk, ada isi** → hanya buku yang tersimpan di `pustakaPurnamaKoleksi` ditampilkan. Buku dari tombol "Tambah ke Koleksi" masuk ke tab "Ingin Dibaca"; reader menyimpan progres serta mengubah status menjadi "Sedang Dibaca" atau "Selesai" saat halaman ditinggalkan.
+  3. **Sudah masuk, ada isi** → hanya buku yang tersimpan di `pustakaPurnamaKoleksi` ditampilkan. Buku dari tombol "Tambah ke Koleksi" masuk ke tab "Ingin Dibaca"; reader menyimpan progres keseluruhan berdasarkan bab aktif serta mengubah status menjadi "Sedang Dibaca" atau "Selesai" saat halaman ditinggalkan. Status "Selesai" hanya diberikan setelah progres mencapai 100% di bab terakhir.
   - `pustakaPurnamaKoleksi` berisi array data buku (`id`, metadata, `collectionStatus`, dan `progress` 0–100). Reader memperbarui buku yang sudah ada di koleksi; entri ID string lama diubah menjadi objek saat progres pertama kali disimpan. Tautan "Baca contoh bab" membuka `reader.html?id=contoh-buku`; setelah progres bertambah, reader membuat entri "Contoh Buku" bila belum ada. Bab buku katalog nyata masih belum tersedia, jadi progres baca buku tersebut belum dapat didemokan.
   - `pustakaPurnamaReaderProgress` menyimpan posisi terakhir per ID buku (`chapter` dan `scrollY`). Tautan mulai/lanjut membaca memulihkan posisi tersebut; parameter `?bab=` yang diminta secara eksplisit tetap diprioritaskan.
   - `?kosong=1` (mis. `koleksi.html?kosong=1`) memunculkan keadaan kosong untuk keperluan prototipe. **Ini hanya alat demo** dan akan diganti dengan hasil query database.
@@ -140,13 +140,11 @@ Penamaan sengaja tidak seragam (`pp_*` snake_case vs `pustakaPurnama*` camelCase
 
 Ini kondisi nyata kode saat ini. Jangan "memperbaiki" secara diam-diam saat mengerjakan tugas lain; sebutkan di ringkasan, atau perbaiki hanya jika diminta.
 
-1. **Karakter tutup modal rusak.** Tombol `.modal-close` di `index.html`, `jelajah.html`, dan `koleksi.html` berisi `&amp;#215;` (ter-escape dua kali), jadi yang tampil literal `&#215;` dan bukan tanda ×. Seharusnya `&#215;` atau `×`. **Sengaja dibiarkan** sesuai instruksi awal proyek — jangan diperbaiki kecuali diminta.
-2. **`bisnis.html`: link "Bisnis" di nav memakai `href="#"`**, bukan `bisnis.html`. Halaman lain sudah memakai `bisnis.html`. **Sengaja dibiarkan** sesuai instruksi awal proyek — jangan diperbaiki kecuali diminta.
-3. **Banyak link placeholder `href="#"`** (ikon pencarian/favorit di header, "Lihat semua", dan footer: Privasi, Bantuan, Kontak, sosial media). Bukan bug yang harus dibereskan sekaligus, tetapi jangan dianggap sebagai tujuan yang valid.
-4. **Tombol modal.** "Mulai Baca" (modal `index`/`jelajah`), "Lanjut Baca" (modal `koleksi`), dan tombol baca di `buku.html` sudah menuju `reader.html`. "Ke Koleksi" (modal `index`/`jelajah`), "Favorit" (modal `koleksi`), dan "Tambah ke Koleksi" di `buku.html` memakai kunci `pustakaPurnamaKoleksi` untuk menambah atau menghapus buku. `reader.html` masih contoh satu bab, belum pembaca sungguhan.
-5. **Aksesibilitas dan metadata belum lengkap.** Tidak ada `<meta name="description">` maupun favicon. Ikon profil header sudah berlabel `aria-label` di semua halaman, tetapi ikon pencarian/favorit di header belum berlabel di `koleksi.html`, `bisnis.html`, dan `tentang.html` (sudah berlabel di `index`, `jelajah`, `buku`, `masuk`, `daftar`).
-6. Keamanan: script modal memasukkan nilai `data-*` lewat `innerHTML` pada beberapa field (`year`, `rating`, `pages`). Nilainya saat ini hardcoded dan aman. Jika data kelak berasal dari sumber eksternal/pengguna, ganti dengan `textContent` atau sanitasi.
-7. **Scroll horizontal di 375px pada halaman lama.** `index.html`, `bisnis.html`, dan `tentang.html` masih memiliki luapan horizontal di lebar 375px: `.greeting`/`.search-compact` (index), `.nav-links` (bisnis), dan `.contact-text` (tentang) belum mengecil di breakpoint terkecil. `jelajah.html` dan `koleksi.html` sudah menyesuaikan navigasi mobile. `masuk.html`, `daftar.html`, dan `buku.html` aman (0px), serta semua halaman aman di 768px dan desktop. Jangan kaitkan masalah yang tersisa dengan perubahan koleksi.
+1. **Banyak link placeholder `href="#"`** masih ada, terutama di footer (Privasi, Bantuan, Kontak, sosial media), "Lihat semua" di `jelajah.html`, serta "Lupa kata sandi?" di `masuk.html`. Bukan bug yang harus dibereskan sekaligus, tetapi jangan dianggap sebagai tujuan yang valid.
+2. **Tombol modal.** "Mulai Baca" (modal `index`/`jelajah`), "Lanjut Baca" (modal `koleksi`), dan tombol baca di `buku.html` sudah menuju `reader.html`. "Ke Koleksi" (modal `index`/`jelajah`), "Favorit" (modal `koleksi`), dan "Tambah ke Koleksi" di `buku.html` memakai kunci `pustakaPurnamaKoleksi` untuk menambah atau menghapus buku. `reader.html` masih contoh satu bab, belum pembaca sungguhan.
+3. **Aksesibilitas dan metadata belum lengkap.** Tidak ada `<meta name="description">` maupun favicon. Ikon profil header sudah berlabel `aria-label` di semua halaman, tetapi ikon pencarian di header belum berlabel di `koleksi.html`, `bisnis.html`, dan `tentang.html` (sudah berlabel di `index`, `jelajah`, `buku`, `masuk`, `daftar`).
+4. Keamanan: script modal memasukkan nilai `data-*` lewat `innerHTML` pada beberapa field (`year`, `rating`, `pages`). Nilainya saat ini hardcoded dan aman. Jika data kelak berasal dari sumber eksternal/pengguna, ganti dengan `textContent` atau sanitasi.
+5. **Scroll horizontal di 375px pada halaman lama.** `index.html`, `bisnis.html`, dan `tentang.html` masih memiliki luapan horizontal di lebar 375px: `.greeting`/`.search-compact` (index), `.nav-links` (bisnis), dan `.contact-text` (tentang) belum mengecil di breakpoint terkecil. `jelajah.html` dan `koleksi.html` sudah menyesuaikan navigasi mobile. `masuk.html`, `daftar.html`, dan `buku.html` aman (0px), serta semua halaman aman di 768px dan desktop. Jangan kaitkan masalah yang tersisa dengan perubahan koleksi.
 
 ## Aturan kerja untuk agent
 
@@ -164,6 +162,25 @@ Ini kondisi nyata kode saat ini. Jangan "memperbaiki" secara diam-diam saat meng
 - Menghapus atau mengganti data buku yang ada, atau mengarang data/fakta buku yang menyesatkan. Jika menambah contoh buku, tandai jelas bahwa itu data contoh.
 - Menulis ulang UI ke bahasa lain atau mencampur bahasa Inggris ke teks antarmuka.
 - Menambahkan fitur backend (login, pembayaran, database) tanpa diskusi arsitektur terlebih dahulu.
+
+## Prinsip Clean Code, Clean Architecture, dan Anti AI Slop
+
+**Clean Code**
+- Buat fungsi kecil, fokus pada satu tanggung jawab (*single responsibility*), dan jaga alur tetap datar (*early return*, hindari percabangan bersarang terlalu dalam).
+- Jangan duplikasi logika: satukan perilaku berulang ke fungsi bersama atau pemetaan data (mis. di `app.js`, `style.css`, atau helper PHP nantinya) alih-alih menyalin blok kode.
+- Gunakan penamaan variabel, fungsi, dan ID yang jelas dan bermakna; hindari nama generik seperti `data`, `item`, atau `temp` bila konteks domain lebih spesifik.
+- Tulis komentar singkat hanya untuk menjelaskan *mengapa* (alasan keputusan, batasan, atau konteks migrasi), bukan mengulang *apa* yang sudah jelas terbaca di kode.
+
+**Clean Architecture**
+- Pisahkan tanggung jawab secara tegas: struktur (HTML), tampilan (CSS), interaksi (JS), dan nantinya logika/data server (PHP + MySQL).
+- Jaga arah ketergantungan tetap bersih: komponen UI tidak mengakses storage mentah secara tersebar — bungkus akses data (saat ini `localStorage` dengan `try/catch`, kelak query/repository PHP) di titik yang terpusat dan konsisten.
+- Pertahankan kontrak data yang eksplisit antar halaman (mis. format slug `id`, struktur objek `pustakaPurnamaKoleksi`, dan parameter URL).
+- Saat migrasi ke PHP native, pisahkan berkas *partial* tampilan (`include`), validasi + CSRF + sesi, serta kueri database (*prepared statement*).
+
+**Anti AI Slop**
+- **Estetika UI**: Jangan mengubah identitas tenang Pustaka Purnama menjadi tampilan generik ala template SaaS (gradien mencolok, bayangan tebal, *glow* neon, *glassmorphism* berlebihan, atau animasi memantul). Tetap gunakan palet krem/cokelat (`#faf9f6`, `#7a5d4a`, `#b7a089`) dan tipografi yang sudah ditetapkan.
+- **Teks antarmuka**: Tulis salinan berbahasa Indonesia yang wajar, ringkas, dan jelas. Hindari kalimat pemasaran bertele-tele, klise superlatif, atau mencampur istilah Inggris tanpa alasan.
+- **Kode & komentar**: Hindari abstraksi prematur, *boilerplate* kosong, komentar normatif yang tidak menambah informasi, atau perubahan di luar cakupan tugas.
 
 ## Arah pengembangan — PHP native di InfinityFree (sudah diputuskan)
 

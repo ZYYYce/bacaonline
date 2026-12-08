@@ -1,5 +1,8 @@
 // Skrip bersama Pustaka Purnama (halaman publik)
 (function () {
+    const COLLECTION_STORAGE_KEY = 'pustakaPurnamaKoleksi';
+    const VALID_COLLECTION_STATUSES = ['sedang', 'selesai', 'ingin'];
+
     function createBookSlug(title) {
         return String(title || '')
             .toLowerCase()
@@ -8,8 +11,94 @@
             .replace(/^-+|-+$/g, '');
     }
 
+    function getBookId(item) {
+        return typeof item === 'string' ? item : item && item.id;
+    }
+
+    function readStoredCollection() {
+        try {
+            const raw = localStorage.getItem(COLLECTION_STORAGE_KEY);
+            const books = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(books)) throw new Error('Format koleksi tidak valid');
+            return { books: books, error: null };
+        } catch (error) {
+            return { books: [], error: error };
+        }
+    }
+
+    function isBookSaved(bookId) {
+        const result = readStoredCollection();
+        if (result.error) return null;
+        return result.books.some(function (item) {
+            return getBookId(item) === bookId;
+        });
+    }
+
+    function toggleCollection(book) {
+        const result = readStoredCollection();
+        if (result.error) return null;
+
+        const isSaved = result.books.some(function (item) {
+            return getBookId(item) === book.id;
+        });
+        const status = VALID_COLLECTION_STATUSES.includes(book.collectionStatus)
+            ? book.collectionStatus
+            : 'ingin';
+        const updated = isSaved
+            ? result.books.filter(function (item) { return getBookId(item) !== book.id; })
+            : result.books.concat(Object.assign({}, book, { collectionStatus: status }));
+
+        try {
+            localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify(updated));
+            return !isSaved;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function createBookFromCover(cover) {
+        const coverClass = Array.from(cover.classList).find(function (name) {
+            return /^cover-\d+$/.test(name);
+        }) || 'cover-1';
+        const book = {
+            id: cover.dataset.id || createBookSlug(cover.dataset.title),
+            title: cover.dataset.title,
+            author: cover.dataset.author,
+            year: cover.dataset.year,
+            rating: cover.dataset.rating,
+            synopsis: cover.dataset.synopsis,
+            genre: cover.dataset.genre,
+            pages: cover.dataset.pages,
+            quote: cover.dataset.quote,
+            coverClass: coverClass,
+            icon: cover.querySelector('i').className
+        };
+        if (cover.dataset.collectionStatus) {
+            book.collectionStatus = cover.dataset.collectionStatus;
+        }
+        return book;
+    }
+
+    function syncCollectionButton(button, isSaved, addLabel, removeLabel) {
+        if (!button) return;
+        button.replaceChildren();
+        const icon = document.createElement('i');
+        icon.className = isSaved ? 'fas fa-check' : 'far fa-bookmark';
+        icon.setAttribute('aria-hidden', 'true');
+        const label = isSaved
+            ? (removeLabel || ' Hapus dari Koleksi')
+            : (addLabel || ' Ke Koleksi');
+        button.append(icon, document.createTextNode(label));
+        button.setAttribute('aria-pressed', String(isSaved));
+    }
+
     window.PustakaPurnama = {
-        createBookSlug: createBookSlug
+        createBookSlug: createBookSlug,
+        readStoredCollection: readStoredCollection,
+        isBookSaved: isBookSaved,
+        toggleCollection: toggleCollection,
+        createBookFromCover: createBookFromCover,
+        syncCollectionButton: syncCollectionButton
     };
 
     // Status masuk hanya simulasi di browser; autentikasi sungguhan nanti dibuat

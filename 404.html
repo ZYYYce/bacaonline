@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Halaman yang kamu cari tidak ditemukan di Pustaka Purnama.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="Pustaka Purnama">
+    <meta property="og:title" content="Halaman Tidak Ditemukan · Pustaka Purnama">
+    <meta property="og:description" content="Halaman yang kamu cari tidak ditemukan di Pustaka Purnama.">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Halaman Tidak Ditemukan · Pustaka Purnama">
+    <meta name="twitter:description" content="Halaman yang kamu cari tidak ditemukan di Pustaka Purnama.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>Halaman Tidak Ditemukan · Pustaka Purnama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+    <style>
+        .not-found-panel {
+            text-align: center;
+            background: #ffffffd6;
+            border: 1px solid #e4dfd7;
+            border-radius: 24px;
+            padding: 4rem 1.5rem;
+            margin: 2rem auto 4rem;
+            max-width: 680px;
+            box-shadow: 0 8px 18px -8px rgba(70, 50, 35, 0.04);
+        }
+
+        .not-found-code {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 4.5rem;
+            font-weight: 600;
+            line-height: 1;
+            color: #b7a089;
+            margin-bottom: 0.75rem;
+        }
+
+        .not-found-panel h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.3rem;
+            font-weight: 600;
+            color: #1f1e1c;
+            margin-bottom: 0.6rem;
+        }
+
+        .not-found-panel p {
+            color: #5f584f;
+            max-width: 44ch;
+            margin: 0 auto 2rem;
+            font-weight: 300;
+        }
+
+        .not-found-actions {
+            display: flex;
+            gap: 0.85rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-kembali,
+        .btn-jelajah {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.9rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .btn-kembali {
+            background: #7a5d4a;
+            color: #ffffff;
+        }
+
+        .btn-kembali:hover {
+            background: #5e4739;
+        }
+
+        .btn-jelajah {
+            background: #ffffff;
+            color: #3a3632;
+            border: 1px solid #d5cdc2;
+        }
+
+        .btn-jelajah:hover {
+            border-color: #7a5d4a;
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <header class="main-header">
+        <a href="index.html" class="logo">Pustaka<span>Purnama</span></a>
+        <div class="nav-links">
+            <a href="index.html">Beranda</a>
+            <a href="jelajah.html">Jelajah</a>
+            <a href="koleksi.html">Koleksi</a>
+            <a href="bisnis.html">Bisnis</a>
+            <a href="tentang.html">Tentang</a>
+        </div>
+        <div class="user-actions">
+            <a href="index.html#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
+            <a href="koleksi.html" aria-label="Koleksi saya"><i class="far fa-bookmark" aria-hidden="true"></i></a>
+            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
+        </div>
+    </header>
+
+    <main>
+        <section class="not-found-panel" aria-labelledby="judul404">
+            <div class="not-found-code" aria-hidden="true">404</div>
+            <h1 id="judul404">Halaman tidak ditemukan</h1>
+            <p>Tautan yang kamu tuju mungkin sudah dipindahkan atau belum tersedia. Mari kembali ke beranda atau jelajahi katalog buku kami.</p>
+            <div class="not-found-actions">
+                <a class="btn-kembali" href="index.html">
+                    <i class="fas fa-home" aria-hidden="true"></i>
+                    <span>Kembali ke Beranda</span>
+                </a>
+                <a class="btn-jelajah" href="jelajah.html">
+                    <i class="fas fa-compass" aria-hidden="true"></i>
+                    <span>Jelajah Katalog</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div>© 2025 Pustaka Purnama · Sebuah perjalanan membaca</div>
+        <div class="footer-links">
+            <a href="#">Privasi</a>
+            <a href="#">Bantuan</a>
+            <a href="#">Kontak</a>
+            <a href="#"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+            <a href="#"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+        </div>
+    </footer>
+</div>
+</body>
+</html>
