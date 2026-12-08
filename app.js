@@ -82,6 +82,7 @@
     function syncCollectionButton(button, isSaved, addLabel, removeLabel) {
         if (!button) return;
         button.replaceChildren();
+        button.classList.toggle('in-collection', isSaved);
         const icon = document.createElement('i');
         icon.className = isSaved ? 'fas fa-check' : 'far fa-bookmark';
         icon.setAttribute('aria-hidden', 'true');

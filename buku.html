@@ -914,38 +914,9 @@ const SAMPLE_CHAPTERS = [
     'Bab 5 · Menuju Purnama'
 ];
 
-const COLLECTION_STORAGE_KEY = 'pustakaPurnamaKoleksi';
-
 function fallbackText(value, fallback = 'Belum tersedia') {
     const trimmed = String(value || '').trim();
     return trimmed ? trimmed : fallback;
-}
-
-function getStoredCollection() {
-    try {
-        const raw = localStorage.getItem(COLLECTION_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(parsed)) return [];
-        return parsed
-            .map(item => {
-                if (typeof item === 'string') {
-                    return BOOKS.find(book => book.id === item) || null;
-                }
-                return item && typeof item.id === 'string' ? item : null;
-            })
-            .filter(Boolean);
-    } catch (err) {
-        return [];
-    }
-}
-
-function saveStoredCollection(books) {
-    try {
-        localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify(books));
-        return true;
-    } catch (err) {
-        return false;
-    }
 }
 
 function showToast(message) {
@@ -1234,39 +1205,30 @@ function renderBookDetail(main, book) {
     collectionBtn.type = 'button';
     collectionBtn.className = 'btn-collection';
 
-    function syncCollectionButton(isSaved) {
-        collectionBtn.textContent = '';
-        const icon = document.createElement('i');
-        icon.setAttribute('aria-hidden', 'true');
-        if (isSaved) {
-            icon.className = 'fas fa-check';
-            collectionBtn.classList.add('in-collection');
-            collectionBtn.setAttribute('aria-pressed', 'true');
-            collectionBtn.appendChild(icon);
-            collectionBtn.appendChild(document.createTextNode(' Ada di Koleksi'));
-        } else {
-            icon.className = 'far fa-bookmark';
-            collectionBtn.classList.remove('in-collection');
-            collectionBtn.setAttribute('aria-pressed', 'false');
-            collectionBtn.appendChild(icon);
-            collectionBtn.appendChild(document.createTextNode(' Tambah ke Koleksi'));
-        }
-    }
-
-    syncCollectionButton(getStoredCollection().some(item => item.id === book.id));
+    const collectionHelpers = window.PustakaPurnama;
+    collectionHelpers.syncCollectionButton(
+        collectionBtn,
+        collectionHelpers.isBookSaved(book.id) === true,
+        ' Tambah ke Koleksi',
+        ' Ada di Koleksi'
+    );
 
     collectionBtn.addEventListener('click', function () {
-        const stored = getStoredCollection();
-        const exists = stored.some(item => item.id === book.id);
-        const updated = exists
-            ? stored.filter(item => item.id !== book.id)
-            : stored.concat({ ...book, collectionStatus: 'ingin' });
-        if (!saveStoredCollection(updated)) {
+        const isSaved = collectionHelpers.toggleCollection({
+            ...book,
+            collectionStatus: 'ingin'
+        });
+        if (isSaved === null) {
             showToast('Koleksi tidak dapat disimpan di browser ini');
             return;
         }
-        syncCollectionButton(!exists);
-        showToast(exists ? 'Buku dihapus dari koleksi' : 'Buku ditambahkan ke koleksi');
+        collectionHelpers.syncCollectionButton(
+            collectionBtn,
+            isSaved,
+            ' Tambah ke Koleksi',
+            ' Ada di Koleksi'
+        );
+        showToast(isSaved ? 'Buku ditambahkan ke koleksi' : 'Buku dihapus dari koleksi');
     });
 
     const shareBtn = document.createElement('button');
