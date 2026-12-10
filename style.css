@@ -632,7 +632,21 @@ body {
     }
 }
 
-@media (max-width: 550px) {
+@media (max-width: 450px) {
+    html body .main-header:has(.btn-keluar) .logo-icon {
+        display: none;
+    }
+
+    html body .main-header:has(.btn-keluar) .logo-text {
+        font-size: 1.15rem;
+    }
+
+    html body .main-header:has(.btn-keluar) .akun-nama {
+        max-width: 4.5em;
+    }
+}
+
+@media (max-width: 600px) {
     .footer-links {
         flex-wrap: wrap;
         gap: 1rem 1.5rem;
