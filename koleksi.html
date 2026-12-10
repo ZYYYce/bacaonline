@@ -487,8 +487,11 @@
         }
 
         @media (max-width: 550px) {
-            .collection-grid, .suggestion-grid {
+            .collection-grid {
                 grid-template-columns: 1fr;
+            }
+            .suggestion-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
             .reader-profile {
                 gap: 1rem;
@@ -562,11 +565,6 @@
                 padding: 2px 7px;
                 font-size: 0.75rem;
                 white-space: nowrap;
-            }
-            .nav-links {
-                max-width: 100%;
-                flex-wrap: wrap;
-                gap: 0.8rem;
             }
         }
     </style>

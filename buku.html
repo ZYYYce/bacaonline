@@ -166,7 +166,7 @@
         .book-hero {
             display: flex;
             flex-direction: column;
-            gap: 2rem;
+            gap: 0;
             margin-bottom: 3.5rem;
             padding-bottom: 3rem;
             border-bottom: 1px solid #e0dcd3;
@@ -176,7 +176,7 @@
             width: 100%;
             max-width: 260px;
             aspect-ratio: 2 / 3;
-            margin: 0 auto;
+            margin: 0 auto 2rem;
             border-radius: 18px;
             border: 1px solid #e0dcd3;
             box-shadow: 0 18px 36px -14px rgba(70, 50, 35, 0.16);
@@ -634,10 +634,16 @@
 
         /* === RESPONSIF (mobile-first: 375px -> 768px -> desktop) === */
         @media (max-width: 600px) {
+            .similar-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
             .book-hero {
-                flex-direction: row;
+                display: grid;
+                grid-template-columns: 120px minmax(0, 1fr);
+                column-gap: 1rem;
+                row-gap: 1rem;
                 align-items: flex-start;
-                gap: 1rem;
                 margin-bottom: 2.5rem;
                 padding-bottom: 2rem;
             }
@@ -674,6 +680,8 @@
             }
 
             .hero-actions {
+                grid-column: 1 / -1;
+                width: 100%;
                 gap: 0.5rem;
             }
 
@@ -709,9 +717,11 @@
 
         @media (min-width: 768px) {
             .book-hero {
-                flex-direction: row;
+                display: grid;
+                grid-template-columns: 260px minmax(0, 1fr);
+                column-gap: 3rem;
+                row-gap: 0;
                 align-items: flex-start;
-                gap: 3rem;
             }
 
             .hero-cover {
@@ -724,6 +734,7 @@
             }
 
             .hero-actions {
+                grid-column: 2;
                 flex-direction: row;
                 flex-wrap: wrap;
             }
@@ -1322,10 +1333,10 @@ function renderBookDetail(main, book) {
     info.appendChild(titleEl);
     info.appendChild(authorEl);
     info.appendChild(metaRow);
-    info.appendChild(actions);
 
     hero.appendChild(cover);
     hero.appendChild(info);
+    hero.appendChild(actions);
     article.appendChild(hero);
 
     // 3. Sinopsis

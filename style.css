@@ -458,7 +458,7 @@ body {
     }
 
     .modal-details {
-        padding: 3.5rem 1.25rem 1.25rem;
+        padding: 1.25rem;
     }
 
     .modal-title {
@@ -482,16 +482,28 @@ body {
     }
 
     .modal-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.6rem;
         margin-bottom: 1.25rem;
+    }
+
+    .book-modal .modal-actions .btn-read {
+        grid-column: 1 / -1;
     }
 
     .book-modal .btn-read,
     .book-modal .btn-collection,
     .book-modal .btn-detail {
         min-height: 44px;
-        padding: 0.75rem 1rem;
+        width: 100%;
+        min-width: 0;
+        padding: 0.75rem 0.5rem;
         font-size: 0.9rem;
+    }
+
+    .book-modal .modal-actions .btn-detail {
+        justify-content: center;
     }
 
     .modal-synopsis {
@@ -557,9 +569,10 @@ body {
         gap: 0.9rem;
         overflow-x: auto;
         overflow-y: hidden;
-        padding-bottom: 0.25rem;
+        padding: 0 1.25rem 0.25rem 0;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
+        box-shadow: inset -12px 0 8px -8px rgba(122, 93, 74, 0.35);
     }
 
     html body .nav-links::-webkit-scrollbar {
@@ -584,6 +597,16 @@ body {
         justify-self: end;
     }
 
+    html body .main-header:has(.btn-keluar) .akun-nama {
+        max-width: clamp(3em, 18vw, 6em);
+    }
+
+    html body .main-header:has(.btn-keluar) .logo-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
     html body .user-actions > a {
         display: inline-flex;
         align-items: center;
@@ -599,13 +622,13 @@ body {
     }
 
     html body .main-header:has(.btn-keluar) {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto;
     }
 
     html body .main-header:has(.btn-keluar) .user-actions {
-        grid-column: 1;
-        grid-row: 3;
-        justify-self: start;
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
     }
 }
 
@@ -623,5 +646,13 @@ body {
 
     html body .logo-text {
         font-size: 1.2rem;
+    }
+
+    .book-modal .modal-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .book-modal .modal-actions .btn-read {
+        grid-column: 1;
     }
 }

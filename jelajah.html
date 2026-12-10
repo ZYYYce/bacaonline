@@ -398,7 +398,7 @@
 
         @media (max-width: 550px) {
             .explore-grid, .rec-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
             .catalog-search {
                 max-width: 100%;
@@ -444,11 +444,6 @@
             .sort-area .sort-select {
                 flex: 1;
                 min-width: 0;
-            }
-            .nav-links {
-                max-width: 100%;
-                flex-wrap: wrap;
-                gap: 0.8rem;
             }
         }
 </style>
