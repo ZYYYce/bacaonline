@@ -715,6 +715,9 @@ document.addEventListener('DOMContentLoaded', function() {
   const readButton = document.querySelector('.btn-read');
   const searchInput = document.getElementById('pencarian');
   const {
+    isLoggedIn,
+    canAccessBook,
+    renderLoginPrompt,
     createBookSlug,
     isBookSaved,
     toggleCollection,
@@ -727,6 +730,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
   collectionButton.addEventListener('click', function() {
     if (!currentBook) return;
+    if (!isLoggedIn()) {
+      renderLoginPrompt(collectionFeedback, 'Masuk untuk menyimpan buku ke koleksimu.');
+      return;
+    }
     const isSaved = toggleCollection(currentBook);
     if (isSaved === null) {
       collectionFeedback.textContent = 'Koleksi tidak dapat diperbarui di browser ini.';
@@ -757,7 +764,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const quoteType = this.dataset.quoteType;
       const iconClass = this.querySelector('i').className;
       currentBook = createBookFromCover(this);
-      window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Mulai Baca');
+      window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Mulai Baca', currentBook);
       const savedState = isBookSaved(currentBook.id);
       
       document.querySelector('.modal-title').textContent = title;
@@ -783,7 +790,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   
   readButton.addEventListener('click', () => {
-    if (!currentBook || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
+    if (!currentBook || !canAccessBook(currentBook) || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
     window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
   });
 

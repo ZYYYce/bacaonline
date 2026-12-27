@@ -765,25 +765,20 @@
         <ol class="chapter-list" id="chapterList"></ol>
     </dialog>
 
+    <script src="books-data.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
-            const BOOK_CATALOG = {
-                'laut-bercerita': { title: 'Laut Bercerita', author: 'Leila S. Chudori' },
-                'ronggeng-dukuh-paruk': { title: 'Ronggeng Dukuh Paruk', author: 'Ahmad Tohari' },
-                'pulang': { title: 'Pulang', author: 'Leila S. Chudori' },
-                'cantik-itu-luka': { title: 'Cantik Itu Luka', author: 'Eka Kurniawan' },
-                'bumi-manusia': { title: 'Bumi Manusia', author: 'Pramoedya Ananta Toer' },
-                'gadis-kretek': { title: 'Gadis Kretek', author: 'Ratih Kumala' },
-                'perahu-kertas': { title: 'Perahu Kertas', author: 'Dee Lestari' },
-                'laskar-pelangi': { title: 'Laskar Pelangi', author: 'Andrea Hirata' },
-                'sang-pemimpi': { title: 'Sang Pemimpi', author: 'Andrea Hirata' },
-                'filosofi-teras': { title: 'Filosofi Teras', author: 'Henry Manampiring' },
-                'cosmos': { title: 'Cosmos', author: 'Carl Sagan' },
-                'negeri-5-menara': { title: 'Negeri 5 Menara', author: 'A. Fuadi' },
-                'supernova': { title: 'Supernova', author: 'Dee Lestari' }
-            };
+            const BOOK_CATALOG = (Array.isArray(window.PUSTAKA_BOOKS) ? window.PUSTAKA_BOOKS : [])
+                .reduce(function (catalog, book) {
+                    catalog[book.id] = {
+                        title: book.title,
+                        author: book.author,
+                        akses: book.akses === 'anggota' ? 'anggota' : 'gratis'
+                    };
+                    return catalog;
+                }, {});
             const sampleChapters = [
                 { number: 1, title: 'Halaman yang Menyimpan Hujan', available: true }
             ];
@@ -827,6 +822,7 @@
                         id: bookId,
                         title: catalogBook.title,
                         author: catalogBook.author,
+                        akses: catalogBook.akses,
                         isSampleBook: false,
                         hasDetailPage: true
                     };
@@ -837,6 +833,7 @@
                         id: bookId,
                         title: storedBook.title,
                         author: storedBook.author || 'Penulis belum tersedia',
+                        akses: storedBook.akses === 'anggota' ? 'anggota' : 'gratis',
                         isSampleBook: false,
                         hasDetailPage: false
                     };
@@ -867,9 +864,12 @@
                 return;
             }
             if (!currentBook.isSampleBook) {
-                const detailHref = currentBook.hasDetailPage
-                    ? 'buku.html?id=' + encodeURIComponent(currentBook.id)
-                    : 'jelajah.html';
+                const isMemberBlocked = !window.PustakaPurnama.canAccessBook(currentBook);
+                const detailHref = isMemberBlocked
+                    ? 'bisnis.html'
+                    : (currentBook.hasDetailPage
+                        ? 'buku.html?id=' + encodeURIComponent(currentBook.id)
+                        : 'jelajah.html');
                 document.title = currentBook.title + ' · Pustaka Purnama';
                 document.getElementById('bookName').textContent = currentBook.title + ' · ' + currentBook.author;
                 document.getElementById('toolbarChapter').hidden = true;
@@ -880,19 +880,26 @@
                 document.getElementById('chapterNavigation').hidden = true;
 
                 document.getElementById('unavailableState').hidden = false;
-                document.getElementById('unavailableHeading').textContent = 'Isi bab belum tersedia';
-                document.getElementById('unavailableMessage').textContent =
-                    'Isi bab untuk "' + currentBook.title + '" belum tersedia. Kamu dapat kembali ke detail buku.';
+                document.getElementById('unavailableHeading').textContent = isMemberBlocked
+                    ? 'Khusus anggota'
+                    : 'Isi bab belum tersedia';
+                document.getElementById('unavailableMessage').textContent = isMemberBlocked
+                    ? 'Buku "' + currentBook.title + '" hanya dapat dibaca oleh anggota Pustaka Purnama.'
+                    : 'Isi bab untuk "' + currentBook.title + '" belum tersedia. Kamu dapat kembali ke detail buku.';
                 document.getElementById('returnToFirst').hidden = true;
                 document.getElementById('sampleChapterLink').hidden = true;
                 const unavailableBackLink = document.getElementById('unavailableBackLink');
                 unavailableBackLink.href = detailHref;
-                unavailableBackLink.textContent = currentBook.hasDetailPage
-                    ? 'Kembali ke detail buku'
-                    : 'Jelajahi buku lain';
+                unavailableBackLink.textContent = isMemberBlocked
+                    ? 'Lihat keanggotaan'
+                    : (currentBook.hasDetailPage
+                        ? 'Kembali ke detail buku'
+                        : 'Jelajahi buku lain');
                 unavailableBackLink.hidden = false;
                 document.getElementById('backLink').href = detailHref;
-                document.querySelector('.reader-footer').textContent = 'Pustaka Purnama · Isi bab belum tersedia';
+                document.querySelector('.reader-footer').textContent = isMemberBlocked
+                    ? 'Pustaka Purnama · Khusus anggota'
+                    : 'Pustaka Purnama · Isi bab belum tersedia';
                 return;
             }
             const chapters = sampleChapters;
@@ -1033,14 +1040,36 @@
             });
 
             const bookmarkToggle = document.getElementById('bookmarkToggle');
-            let bookmarked = false;
-            try {
-                bookmarked = localStorage.getItem(bookmarkKey) === 'true';
-            } catch (error) {
-                bookmarked = false;
+            const bookmarkBookId = readingBookId || 'contoh-buku';
+
+            function readBookmarkMap() {
+                try {
+                    const raw = localStorage.getItem(bookmarkKey);
+                    if (!raw || raw === 'false') return {};
+                    if (raw === 'true') {
+                        const migrated = {};
+                        migrated[bookmarkBookId] = { '1': true };
+                        return migrated;
+                    }
+                    const parsed = JSON.parse(raw);
+                    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+                        ? parsed
+                        : {};
+                } catch (error) {
+                    return {};
+                }
+            }
+
+            let bookmarkMap = readBookmarkMap();
+
+            function isCurrentChapterBookmarked() {
+                const chapterKey = String(currentChapter.number);
+                const entry = bookmarkMap[bookmarkBookId];
+                return Boolean(entry && typeof entry === 'object' && entry[chapterKey] === true);
             }
 
             function applyBookmark() {
+                const bookmarked = isCurrentChapterBookmarked();
                 const icon = bookmarkToggle.querySelector('i');
                 icon.className = bookmarked ? 'fas fa-bookmark' : 'far fa-bookmark';
                 bookmarkToggle.setAttribute('aria-pressed', String(bookmarked));
@@ -1048,10 +1077,22 @@
             }
 
             bookmarkToggle.addEventListener('click', function () {
-                bookmarked = !bookmarked;
+                const chapterKey = String(currentChapter.number);
+                const nextState = !isCurrentChapterBookmarked();
+                if (!bookmarkMap[bookmarkBookId] || typeof bookmarkMap[bookmarkBookId] !== 'object') {
+                    bookmarkMap[bookmarkBookId] = {};
+                }
+                if (nextState) {
+                    bookmarkMap[bookmarkBookId][chapterKey] = true;
+                } else {
+                    delete bookmarkMap[bookmarkBookId][chapterKey];
+                    if (Object.keys(bookmarkMap[bookmarkBookId]).length === 0) {
+                        delete bookmarkMap[bookmarkBookId];
+                    }
+                }
                 applyBookmark();
                 try {
-                    localStorage.setItem(bookmarkKey, String(bookmarked));
+                    localStorage.setItem(bookmarkKey, JSON.stringify(bookmarkMap));
                 } catch (error) {
                     return;
                 }
@@ -1102,6 +1143,7 @@
                 nextChapter.disabled = currentChapter.number === chapters.length;
                 endingNext.disabled = currentChapter.number === chapters.length;
                 renderChapterList();
+                applyBookmark();
                 updateProgress();
                 window.scrollTo({ top: 0, behavior: 'auto' });
             }

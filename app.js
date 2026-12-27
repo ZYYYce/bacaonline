@@ -1,7 +1,53 @@
 // Skrip bersama Pustaka Purnama (halaman publik)
 (function () {
+    const SESSION_STORAGE_KEY = 'pp_session';
     const COLLECTION_STORAGE_KEY = 'pustakaPurnamaKoleksi';
     const VALID_COLLECTION_STATUSES = ['sedang', 'selesai', 'ingin'];
+
+    function readSession() {
+        try {
+            const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+            const session = raw ? JSON.parse(raw) : null;
+            return session && typeof session.name === 'string' && session.name.trim()
+                ? session
+                : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function isLoggedIn() {
+        return readSession() !== null;
+    }
+
+    function canAccessBook(book) {
+        if (!book || book.akses !== 'anggota') return true;
+        const session = readSession();
+        return Boolean(session && session.membership === 'anggota');
+    }
+
+    function getLoginUrl(nextPath) {
+        let target = nextPath;
+        if (!target) {
+            const fileName = (window.location.pathname.split('/').pop() || 'index.html');
+            target = fileName + (window.location.search || '');
+        }
+        return 'masuk.html?next=' + encodeURIComponent(target);
+    }
+
+    function renderLoginPrompt(container, message) {
+        if (!container) return;
+        const link = document.createElement('a');
+        link.href = getLoginUrl();
+        link.textContent = 'Masuk';
+        link.style.color = '#7a5d4a';
+        link.style.fontWeight = '500';
+        container.replaceChildren(
+            document.createTextNode((message || 'Masuk untuk menyimpan buku ke koleksimu.') + ' '),
+            link
+        );
+        container.hidden = false;
+    }
 
     function createBookSlug(title) {
         return String(title || '')
@@ -15,18 +61,22 @@
         return bookId === 'contoh-buku';
     }
 
-    function syncReadButton(button, bookId, actionLabel) {
+    function syncReadButton(button, bookId, actionLabel, book) {
         if (!button) return false;
 
-        const isReadable = hasReadableChapters(bookId);
+        const isMemberBlocked = Boolean(book && !canAccessBook(book));
+        const isReadable = !isMemberBlocked && hasReadableChapters(bookId);
         button.disabled = !isReadable;
 
         const icon = document.createElement('i');
-        icon.className = 'fas fa-book-reader';
+        icon.className = isMemberBlocked ? 'fas fa-lock' : 'fas fa-book-reader';
         icon.setAttribute('aria-hidden', 'true');
+        const label = isMemberBlocked
+            ? 'Khusus anggota'
+            : (isReadable ? actionLabel : 'Isi bab belum tersedia');
         button.replaceChildren(
             icon,
-            document.createTextNode(' ' + (isReadable ? actionLabel : 'Isi bab belum tersedia'))
+            document.createTextNode(' ' + label)
         );
         return isReadable;
     }
@@ -93,6 +143,29 @@
         return { progress: progress, collectionStatus: collectionStatus };
     }
 
+    function setCollectionStatus(books, bookId, nextStatus) {
+        if (!Array.isArray(books) || !VALID_COLLECTION_STATUSES.includes(nextStatus)) {
+            return null;
+        }
+        let changed = false;
+        const updated = books.map(function (item) {
+            if (getBookId(item) !== bookId) return item;
+            changed = true;
+            const currentProgress = Number(typeof item === 'string' ? 0 : item.progress);
+            const safeProgress = Number.isFinite(currentProgress)
+                ? Math.min(100, Math.max(0, Math.round(currentProgress)))
+                : 0;
+            const nextProgress = nextStatus === 'selesai'
+                ? 100
+                : (nextStatus === 'ingin' ? 0 : safeProgress);
+            if (typeof item === 'string') {
+                return { id: item, collectionStatus: nextStatus, progress: nextProgress };
+            }
+            return Object.assign({}, item, { collectionStatus: nextStatus, progress: nextProgress });
+        });
+        return changed ? updated : null;
+    }
+
     function readerFontSizeFromPreferences(saved) {
         if (saved && Number.isInteger(saved.sizePx) && saved.sizePx >= 16 && saved.sizePx <= 28) {
             return saved.sizePx;
@@ -130,6 +203,9 @@
         if (cover.dataset.collectionStatus) {
             book.collectionStatus = cover.dataset.collectionStatus;
         }
+        if (cover.dataset.akses) {
+            book.akses = cover.dataset.akses;
+        }
         return book;
     }
 
@@ -148,6 +224,11 @@
     }
 
     window.PustakaPurnama = {
+        readSession: readSession,
+        isLoggedIn: isLoggedIn,
+        canAccessBook: canAccessBook,
+        getLoginUrl: getLoginUrl,
+        renderLoginPrompt: renderLoginPrompt,
         createBookSlug: createBookSlug,
         hasReadableChapters: hasReadableChapters,
         syncReadButton: syncReadButton,
@@ -155,6 +236,7 @@
         isBookSaved: isBookSaved,
         toggleCollection: toggleCollection,
         mergeCollectionProgress: mergeCollectionProgress,
+        setCollectionStatus: setCollectionStatus,
         readerFontSizeFromPreferences: readerFontSizeFromPreferences,
         adjustReaderFontSize: adjustReaderFontSize,
         createBookFromCover: createBookFromCover,
@@ -167,14 +249,8 @@
         var tautan = document.getElementById('profilLink');
         if (!tautan) return;
 
-        var sesi = null;
-        try {
-            var mentah = localStorage.getItem('pp_session');
-            sesi = mentah ? JSON.parse(mentah) : null;
-        } catch (err) {
-            sesi = null; // penyimpanan gagal: anggap belum masuk
-        }
-        if (!sesi || typeof sesi.name !== 'string' || !sesi.name.trim()) return;
+        var sesi = readSession();
+        if (!sesi) return;
 
         var nama = sesi.name.trim();
         var tampil = nama.length > 16 ? nama.slice(0, 15) + '…' : nama;

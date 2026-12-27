@@ -376,6 +376,29 @@
             cursor: not-allowed;
         }
 
+        .card-status-select {
+            min-height: 44px;
+            padding: 0.35rem 0.6rem;
+            border: 1px solid #b7a089;
+            border-radius: 6px;
+            background: #fffdf9;
+            color: #5e4739;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .card-status-select:focus-visible {
+            outline: 2px solid #7a5d4a;
+            outline-offset: 3px;
+        }
+
+        .koleksi-status-feedback {
+            color: #5e4739;
+            font-size: 0.9rem;
+            margin: 0 0 1rem;
+        }
+
         .card-note {
             color: #6f675d;
             font-size: 0.8rem;
@@ -644,6 +667,7 @@
         <a class="btn-ajakan-utama" href="jelajah.html">Jelajahi buku</a>
     </div>
     <p id="koleksiError" class="koleksi-error" role="alert" hidden>Koleksi tidak dapat dibaca dari penyimpanan browser.</p>
+    <p id="koleksiStatusFeedback" class="koleksi-status-feedback" role="status" aria-live="polite" hidden></p>
 
     <div id="gridKoleksi" class="collection-grid" hidden></div>
 
@@ -673,6 +697,12 @@
         const emptyIcon = document.getElementById('kosongIkon');
         const grid = document.getElementById('gridKoleksi');
         const errorMessage = document.getElementById('koleksiError');
+        const statusFeedback = document.getElementById('koleksiStatusFeedback');
+        const statusLabels = {
+            ingin: 'Ingin Dibaca',
+            sedang: 'Sedang Dibaca',
+            selesai: 'Selesai'
+        };
         const tabList = document.querySelector('.collection-tabs');
         const tabs = Array.from(document.querySelectorAll('.tab-btn'));
         const emptyStates = {
@@ -733,6 +763,7 @@
                 pages: String(item.pages || 'Belum tersedia'),
                 quote: typeof item.quote === 'string' && item.quote.trim() ? item.quote : 'Catatan editorial belum tersedia.',
                 quoteType: typeof item.quoteType === 'string' ? item.quoteType : '',
+                akses: item.akses === 'anggota' ? 'anggota' : 'gratis',
                 coverClass: /^cover-\d+$/.test(item.coverClass) ? item.coverClass : 'cover-1',
                 icon: typeof item.icon === 'string' ? item.icon : 'fas fa-book-open',
                 collectionStatus: ['sedang', 'selesai', 'ingin'].includes(item.collectionStatus)
@@ -793,6 +824,7 @@
             cover.dataset.pages = book.pages;
             cover.dataset.quote = book.quote;
             cover.dataset.quoteType = book.quoteType;
+            cover.dataset.akses = book.akses;
 
             const coverIcon = document.createElement('i');
             coverIcon.className = book.icon;
@@ -837,7 +869,8 @@
 
             const actions = document.createElement('div');
             actions.className = 'card-actions';
-            if (window.PustakaPurnama.hasReadableChapters(book.id)) {
+            const canRead = window.PustakaPurnama.canAccessBook(book) && window.PustakaPurnama.hasReadableChapters(book.id);
+            if (canRead) {
                 const readLink = document.createElement('a');
                 const readLabel = book.progress > 0 || book.collectionStatus === 'sedang'
                     ? 'Lanjut Baca'
@@ -851,10 +884,41 @@
                 const unavailableButton = document.createElement('button');
                 unavailableButton.type = 'button';
                 unavailableButton.className = 'card-read';
-                window.PustakaPurnama.syncReadButton(unavailableButton, book.id, 'Mulai Baca');
-                unavailableButton.setAttribute('aria-label', 'Isi bab untuk ' + book.title + ' belum tersedia');
+                window.PustakaPurnama.syncReadButton(unavailableButton, book.id, 'Mulai Baca', book);
+                unavailableButton.setAttribute(
+                    'aria-label',
+                    window.PustakaPurnama.canAccessBook(book)
+                        ? 'Isi bab untuk ' + book.title + ' belum tersedia'
+                        : book.title + ' khusus untuk anggota'
+                );
                 actions.appendChild(unavailableButton);
             }
+
+            const statusSelect = document.createElement('select');
+            statusSelect.className = 'card-status-select';
+            statusSelect.setAttribute('aria-label', 'Ubah status baca ' + book.title);
+            ['ingin', 'sedang', 'selesai'].forEach(function(statusKey) {
+                const option = document.createElement('option');
+                option.value = statusKey;
+                option.textContent = statusLabels[statusKey];
+                option.selected = book.collectionStatus === statusKey;
+                statusSelect.appendChild(option);
+            });
+            statusSelect.addEventListener('change', function() {
+                const nextStatus = statusSelect.value;
+                const updated = window.PustakaPurnama.setCollectionStatus(savedBooks, book.id, nextStatus);
+                if (!updated || !saveCollection(updated)) {
+                    statusSelect.value = book.collectionStatus;
+                    errorMessage.textContent = 'Status baca tidak dapat disimpan di browser ini.';
+                    errorMessage.hidden = false;
+                    return;
+                }
+                savedBooks = updated;
+                statusFeedback.textContent = 'Status "' + book.title + '" diubah menjadi ' + statusLabels[nextStatus] + '.';
+                statusFeedback.hidden = false;
+                renderCollection();
+            });
+            actions.appendChild(statusSelect);
 
             const removeButton = document.createElement('button');
             removeButton.type = 'button';
@@ -1057,7 +1121,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const quoteType = cover.dataset.quoteType;
     const iconClass = cover.querySelector('i').className;
     currentBook = createBookFromCover(cover);
-    window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Lanjut Baca');
+    window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Lanjut Baca', currentBook);
     const savedState = isBookSaved(currentBook.id);
 
     document.querySelector('.modal-title').textContent = displayValue(title);
@@ -1082,7 +1146,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   
   readButton.addEventListener('click', () => {
-    if (!currentBook || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
+    if (!currentBook || !window.PustakaPurnama.canAccessBook(currentBook) || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
     window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
   });
 

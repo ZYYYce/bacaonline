@@ -4,15 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Keanggotaan Pustaka Purnama · Pilih paket baca bulanan, per buku, atau seikhlasnya.">
+    <meta name="description" content="Keanggotaan Pustaka Purnama · Pilih akun gratis atau langganan bulanan Purnama Plus.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
     <meta property="og:site_name" content="Pustaka Purnama">
     <meta property="og:title" content="Keanggotaan · Pustaka Purnama">
-    <meta property="og:description" content="Keanggotaan Pustaka Purnama · Pilih paket baca bulanan, per buku, atau seikhlasnya.">
+    <meta property="og:description" content="Keanggotaan Pustaka Purnama · Pilih akun gratis atau langganan bulanan Purnama Plus.">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Keanggotaan · Pustaka Purnama">
-    <meta name="twitter:description" content="Keanggotaan Pustaka Purnama · Pilih paket baca bulanan, per buku, atau seikhlasnya.">
+    <meta name="twitter:description" content="Keanggotaan Pustaka Purnama · Pilih akun gratis atau langganan bulanan Purnama Plus.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <title>Keanggotaan · Pustaka Purnama</title>
     <!-- Font & Icons (konsisten) -->
@@ -54,12 +54,13 @@
             margin: 0 auto;
         }
 
-        /* === TABEL PERBANDINGAN MODEL (FOKUS: SUBSCRIPTION, SEKALI BELI, DUKUNGAN) === */
+        /* === TABEL PERBANDINGAN PAKET (GRATIS VS LANGGANAN BULANAN) === */
         .model-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 2rem;
-            margin: 3.5rem 0 2rem;
+            max-width: 860px;
+            margin: 3.5rem auto 2rem;
         }
 
         .model-card {
@@ -142,10 +143,13 @@
             font-size: 1rem;
         }
 
-        .btn-outline-dark {
-            background: transparent;
-            border: 1px solid #b7a089;
-            color: #5e4739;
+        .btn-outline-dark,
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
             padding: 0.8rem 1.5rem;
             border-radius: 40px;
             font-weight: 400;
@@ -154,20 +158,19 @@
             text-align: center;
             margin-top: auto;
             font-size: 0.95rem;
+            min-height: 44px;
+        }
+
+        .btn-outline-dark {
+            background: transparent;
+            border: 1px solid #b7a089;
+            color: #5e4739;
         }
 
         .btn-primary {
             background: #7a5d4a;
             border: 1px solid #7a5d4a;
             color: white;
-            padding: 0.8rem 1.5rem;
-            border-radius: 40px;
-            font-weight: 400;
-            cursor: pointer;
-            transition: 0.2s;
-            text-align: center;
-            margin-top: auto;
-            font-size: 0.95rem;
         }
 
         .btn-outline-dark:hover {
@@ -361,138 +364,78 @@
 
         <!-- Hero -->
         <div class="page-hero">
-            <h1>Model yang menguntungkan bersama</h1>
+            <h1>Satu langganan sederhana</h1>
             <div class="hero-divider"></div>
-            <div class="subhead">Tanpa iklan. Hanya langganan, kepemilikan, dan apresiasi langsung untuk kreator.</div>
+            <div class="subhead">Baca buku berlabel gratis tanpa biaya, atau berlangganan bulanan untuk membuka akses buku khusus anggota tanpa iklan.</div>
         </div>
 
-        <!-- Tiga pilar bisnis (non-iklan) -->
+        <!-- Perbandingan paket: Gratis vs Langganan Bulanan -->
         <div class="model-grid">
-            <!-- 1. Berlangganan -->
+            <!-- 1. Gratis -->
             <div class="model-card">
-                <div class="model-badge">PALING DIMINATI</div>
-                <div class="model-icon"><i class="fas fa-infinity"></i></div>
+                <div class="model-badge">MULAI MEMBACA</div>
+                <div class="model-icon"><i class="fas fa-book-open" aria-hidden="true"></i></div>
+                <h2>Akun Gratis</h2>
+                <div class="price">Rp 0 <small>/ selamanya</small></div>
+                <div class="model-desc">Cocok untuk mengenal Pustaka Purnama dan menyimpan daftar bacaan pribadimu.</div>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Akses semua buku berlabel Gratis</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Simpan koleksi dan ubah status baca</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Penanda halaman dan progres baca</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Atur tema, jenis, dan ukuran huruf</li>
+                </ul>
+                <a href="daftar.html" class="btn-outline-dark">Daftar gratis</a>
+            </div>
+
+            <!-- 2. Langganan Bulanan -->
+            <div class="model-card featured">
+                <div class="model-badge">AKSES ANGGOTA</div>
+                <div class="model-icon"><i class="fas fa-infinity" aria-hidden="true"></i></div>
                 <h2>Purnama Plus</h2>
                 <div class="price">Rp 89k <small>/ bulan</small></div>
-                <div class="model-desc">Akses tak terbatas ke seluruh katalog, tanpa batasan. Baca sepuasnya, kapan
-                    saja.</div>
+                <div class="model-desc">Satu langganan bulanan untuk membuka seluruh koleksi, termasuk judul khusus anggota.</div>
                 <ul class="feature-list">
-                    <li><i class="fas fa-check"></i> Ribuan buku & naskah eksklusif</li>
-                    <li><i class="fas fa-check"></i> Mode baca luring</li>
-                    <li><i class="fas fa-check"></i> Undangan klub buku virtual</li>
-                    <li><i class="fas fa-check"></i> Bagi hasil langsung ke penulis</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Semua fitur akun Gratis</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Akses penuh buku berlabel Anggota</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Pengalaman baca tenang tanpa iklan</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Dapat dihentikan kapan saja</li>
                 </ul>
-                <button type="button" class="btn-primary">Mulai 7 hari gratis</button>
-            </div>
-
-            <!-- 2. Beli Satuan (A la carte) -->
-            <div class="model-card">
-                <div class="model-badge">KEPEMILIKAN PENUH</div>
-                <div class="model-icon"><i class="fas fa-book"></i></div>
-                <h2>Beli & Miliki</h2>
-                <div class="price">Mulai Rp 35k <small>/ buku</small></div>
-                <div class="model-desc">Buku favorit tetap di rak digitalmu selamanya. Tanpa biaya berulang.</div>
-                <ul class="feature-list">
-                    <li><i class="fas fa-check"></i> Akses permanen, tanpa DRM</li>
-                    <li><i class="fas fa-check"></i> Bisa dibaca di semua perangkat</li>
-                    <li><i class="fas fa-check"></i> Royalti 70% untuk penulis/penerbit</li>
-                    <li><i class="fas fa-check"></i> Diskon khusus anggota Plus</li>
-                </ul>
-                <button type="button" class="btn-outline-dark">Jelajahi toko</button>
-            </div>
-
-            <!-- 3. Dukung Kreator (Pay-what-you-want / patronage) -->
-            <div class="model-card featured">
-                <div class="model-badge">DUKUNGAN LANGSUNG</div>
-                <div class="model-icon"><i class="fas fa-hand-holding-heart"></i></div>
-                <h2>Purnama Patron</h2>
-                <div class="price">Seikhlasnya <small>/ bulan</small></div>
-                <div class="model-desc">Dukung langsung penulis dan kurator favoritmu. Baca dulu, bayar sesuai manfaat.
-                </div>
-                <ul class="feature-list">
-                    <li><i class="fas fa-check"></i> Akses ke konten "baca dulu"</li>
-                    <li><i class="fas fa-check"></i> Nama tercantum di halaman terima kasih</li>
-                    <li><i class="fas fa-check"></i> 85% dana langsung ke kreator</li>
-                    <li><i class="fas fa-check"></i> Bergabung dengan diskusi eksklusif</li>
-                </ul>
-                <button type="button" class="btn-primary">Jadi patron</button>
+                <button type="button" class="btn-primary">Berlangganan sekarang</button>
             </div>
         </div>
 
-        <!-- Transparansi bagi hasil (keuntungan untuk penerbit/penulis) -->
-        <div class="section-label">
-            <h2>Kemitraan yang adil & transparan</h2>
-        </div>
-        <div class="split-benefit">
-            <div class="benefit-card">
-                <h3><i class="fas fa-pen-fancy"></i> Untuk Penulis & Penerbit</h3>
-                <p style="margin-bottom: 1rem; color: #4a443c;">Kami percaya kreator adalah jantung ekosistem. Tanpa
-                    biaya pendaftaran, tanpa biaya tersembunyi.</p>
-                <div class="royalty-info">
-                    <div class="royalty-percent">70% – 85%</div>
-                    <div style="color: #5e554a;">Royalti bersih untuk setiap transaksi</div>
-                </div>
-                <ul class="feature-list" style="margin-top: 1rem;">
-                    <li><i class="fas fa-check"></i> Dasbor real-time pantau pembaca & pendapatan</li>
-                    <li><i class="fas fa-check"></i> Promosi lewat kurasi editor</li>
-                    <li><i class="fas fa-check"></i> Pencairan dana fleksibel</li>
-                </ul>
-            </div>
-            <div class="benefit-card">
-                <h3><i class="fas fa-users"></i> Untuk Pembaca Setia</h3>
-                <p style="margin-bottom: 1rem; color: #4a443c;">Setiap rupiah yang Anda belanjakan kembali ke ekosistem
-                    bacaan berkualitas.</p>
-                <div class="royalty-info" style="background: #e8e2d9;">
-                    <div style="font-size: 1.6rem; font-weight: 500; margin-bottom: 0.5rem;">↻ Dampak langsung</div>
-                    <div>70% dari langganan Anda mendanai produksi konten baru & royalti penulis.</div>
-                </div>
-                <ul class="feature-list" style="margin-top: 1rem;">
-                    <li><i class="fas fa-check"></i> Tidak ada kenaikan harga tersembunyi</li>
-                    <li><i class="fas fa-check"></i> Dapat melihat laporan dampak bulanan</li>
-                    <li><i class="fas fa-check"></i> Prioritas dalam klub baca & acara</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- FAQ singkat bisnis -->
+        <!-- FAQ singkat -->
         <div class="section-label">
             <h2>Hal yang sering ditanyakan</h2>
         </div>
         <div class="faq-grid">
             <div class="faq-item">
-                <h4>Apakah bisa baca gratis?</h4>
-                <p>Kami menyediakan cuplikan panjang untuk semua buku. Untuk akses penuh tersedia melalui langganan,
-                    pembelian, atau program Patron (baca dulu, bayar seikhlasnya).</p>
+                <h4>Apa bedanya akun Gratis dan Purnama Plus?</h4>
+                <p>Akun Gratis dapat membaca buku berlabel Gratis dan mengelola koleksi pribadi. Purnama Plus membuka tambahan akses ke buku berlabel Anggota selama langganan aktif.</p>
             </div>
             <div class="faq-item">
-                <h4>Bagaimana penulis mendapat bayaran?</h4>
-                <p>Setiap kali buku dibaca oleh pelanggan Plus atau dibeli satuan, penulis mendapat royalti sesuai porsi
-                    baca/beli. Sistem kami transparan dan bisa dipantau kapan saja.</p>
+                <h4>Apakah harus berlangganan untuk mulai membaca?</h4>
+                <p>Tidak. Kamu tetap bisa membuat akun gratis, menjelajahi katalog, dan menyimpan daftar bacaan tanpa perlu berlangganan.</p>
             </div>
             <div class="faq-item">
-                <h4>Apa itu "baca dulu, bayar seikhlasnya"?</h4>
-                <p>Beberapa judul bisa diakses penuh tanpa biaya di muka. Jika kamu merasa puas, kamu bisa memberikan
-                    dukungan sukarela yang langsung disalurkan ke penulis.</p>
+                <h4>Bagaimana cara berhenti berlangganan?</h4>
+                <p>Langganan bersifat bulanan tanpa ikatan kontrak. Saat fitur pembayaran aktif nanti, kamu dapat membatalkannya kapan saja sebelum periode berikutnya.</p>
             </div>
             <div class="faq-item">
-                <h4>Apakah ada biaya tersembunyi?</h4>
-                <p>Tidak. Harga yang tertera sudah final. Kami tidak menjual data pribadi atau menampilkan iklan.</p>
+                <h4>Apakah ada iklan atau biaya tersembunyi?</h4>
+                <p>Tidak. Harga yang tertera sudah final, dan kami tidak menampilkan iklan di halaman baca.</p>
             </div>
         </div>
 
-        <!-- CTA gabung sebagai kreator / pembaca -->
+        <!-- CTA pembaca -->
         <div class="cta-box">
-            <h3>Bangun ekosistem baca yang sehat</h3>
-            <p style="margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">Baik sebagai
-                pembaca maupun kreator, setiap kontribusi memperkuat pustaka digital yang adil.</p>
+            <h3>Mulai dari rak bukumu sendiri</h3>
+            <p style="margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">Buat akun gratis untuk menyimpan buku favoritmu, atau jelajahi katalog yang tersedia saat ini.</p>
             <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-                <button type="button" class="btn-primary" style="padding: 1rem 2.5rem;"><i class="fas fa-user-plus"
-                        style="margin-right: 10px;"></i>Daftar sebagai Pembaca</button>
-                <button type="button" class="btn-outline-dark" style="padding: 1rem 2.5rem;"><i class="fas fa-upload"></i> Ajukan
-                    Naskah</button>
+                <a href="daftar.html" class="btn-primary" style="padding: 1rem 2.5rem;"><i class="fas fa-user-plus" style="margin-right: 10px;" aria-hidden="true"></i>Daftar sebagai Pembaca</a>
+                <a href="jelajah.html" class="btn-outline-dark" style="padding: 1rem 2.5rem;">Jelajahi Katalog</a>
             </div>
-            <p style="margin-top: 1.8rem; font-size: 0.9rem; color: #5f584f;"><i class="fas fa-shield-alt"></i> Bebas
-                iklan · Transparan · Berbasis trust</p>
+            <p style="margin-top: 1.8rem; font-size: 0.9rem; color: #5f584f;"><i class="fas fa-shield-alt" aria-hidden="true"></i> Bebas iklan · Langganan bulanan sederhana</p>
         </div>
 
         <!-- Footer -->

@@ -453,6 +453,9 @@ document.addEventListener('DOMContentLoaded', function() {
   const activeFilterLabel = document.getElementById('activeFilterLabel');
   const emptyState = document.getElementById('catalogEmptyState');
   const {
+    isLoggedIn,
+    canAccessBook,
+    renderLoginPrompt,
     createBookSlug,
     isBookSaved,
     toggleCollection,
@@ -516,6 +519,10 @@ document.addEventListener('DOMContentLoaded', function() {
     syncCollectionButton(button, savedState === true, ' Simpan ke koleksi', ' Hapus dari koleksi');
 
     button.addEventListener('click', function() {
+      if (!isLoggedIn()) {
+        renderLoginPrompt(feedback, 'Masuk untuk menyimpan.');
+        return;
+      }
       const isSaved = toggleCollection(book);
       if (isSaved === null) {
         feedback.textContent = 'Koleksi tidak dapat diperbarui di browser ini.';
@@ -544,6 +551,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
   collectionButton.addEventListener('click', function() {
     if (!currentBook) return;
+    if (!isLoggedIn()) {
+      renderLoginPrompt(collectionFeedback, 'Masuk untuk menyimpan buku ke koleksimu.');
+      return;
+    }
     const isSaved = toggleCollection(currentBook);
     if (isSaved === null) {
       collectionFeedback.textContent = 'Koleksi tidak dapat diperbarui di browser ini.';
@@ -640,7 +651,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const quoteType = this.dataset.quoteType;
       const iconClass = this.querySelector('i').className;
       currentBook = createBookFromCover(this);
-      window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Mulai Baca');
+      window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Mulai Baca', currentBook);
       const savedState = isBookSaved(currentBook.id);
       
       document.querySelector('.modal-title').textContent = displayValue(title);
@@ -666,7 +677,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   
   readButton.addEventListener('click', () => {
-    if (!currentBook || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
+    if (!currentBook || !canAccessBook(currentBook) || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
     window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
   });
 
