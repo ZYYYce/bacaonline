@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Koleksi Saya di Pustaka Purnama · Kelola daftar bacaan dan pantau progres membaca.">
+    <meta name="description" content="Koleksi Saya di AryaBook · Kelola daftar bacaan dan pantau progres membaca.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="Pustaka Purnama">
-    <meta property="og:title" content="Koleksi Saya · Pustaka Purnama">
-    <meta property="og:description" content="Koleksi Saya di Pustaka Purnama · Kelola daftar bacaan dan pantau progres membaca.">
+    <meta property="og:site_name" content="AryaBook">
+    <meta property="og:title" content="Koleksi Saya · AryaBook">
+    <meta property="og:description" content="Koleksi Saya di AryaBook · Kelola daftar bacaan dan pantau progres membaca.">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Koleksi Saya · Pustaka Purnama">
-    <meta name="twitter:description" content="Koleksi Saya di Pustaka Purnama · Kelola daftar bacaan dan pantau progres membaca.">
+    <meta name="twitter:title" content="Koleksi Saya · AryaBook">
+    <meta name="twitter:description" content="Koleksi Saya di AryaBook · Kelola daftar bacaan dan pantau progres membaca.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Koleksi Saya · Pustaka Purnama</title>
+    <title>Koleksi Saya · AryaBook</title>
     <!-- Font & Icons (konsisten) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -599,7 +599,7 @@
     <header class="main-header">
         <div class="logo-area">
             <i class="fas fa-feather-alt logo-icon"></i>
-            <span class="logo-text">Pustaka Purnama</span>
+            <span class="logo-text">AryaBook</span>
             <span class="logo-sub">KOLEKSI</span>
         </div>
         <div class="nav-links">
@@ -675,7 +675,7 @@
 
     <!-- Footer -->
     <footer class="main-footer">
-        <div>© 2025 Pustaka Purnama · Koleksi personalmu</div>
+        <div>© 2025 AryaBook · Koleksi personalmu</div>
         <div class="footer-links">
             <a href="#">Privasi</a>
             <a href="#">Bantuan</a>
@@ -891,6 +891,11 @@
                         ? 'Isi bab untuk ' + book.title + ' belum tersedia'
                         : book.title + ' khusus untuk anggota'
                 );
+                if (!window.PustakaPurnama.canAccessBook(book)) {
+                    unavailableButton.addEventListener('click', function() {
+                        window.PustakaPurnama.openMembershipModal(book);
+                    });
+                }
                 actions.appendChild(unavailableButton);
             }
 
@@ -1146,7 +1151,12 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   
   readButton.addEventListener('click', () => {
-    if (!currentBook || !window.PustakaPurnama.canAccessBook(currentBook) || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
+    if (!currentBook) return;
+    if (!window.PustakaPurnama.canAccessBook(currentBook)) {
+      window.PustakaPurnama.openMembershipModal(currentBook);
+      return;
+    }
+    if (!window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
     window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
   });
 

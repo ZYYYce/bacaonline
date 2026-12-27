@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Pustaka Purnama · Baca buku online berbahasa Indonesia dengan tampilan tenang dan elegan.">
+    <meta name="description" content="AryaBook · Baca buku online berbahasa Indonesia dengan tampilan tenang dan elegan.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="Pustaka Purnama">
-    <meta property="og:title" content="Pustaka Purnama · Baca Online Elegan">
-    <meta property="og:description" content="Pustaka Purnama · Baca buku online berbahasa Indonesia dengan tampilan tenang dan elegan.">
+    <meta property="og:site_name" content="AryaBook">
+    <meta property="og:title" content="AryaBook · Baca Online Elegan">
+    <meta property="og:description" content="AryaBook · Baca buku online berbahasa Indonesia dengan tampilan tenang dan elegan.">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Pustaka Purnama · Baca Online Elegan">
-    <meta name="twitter:description" content="Pustaka Purnama · Baca buku online berbahasa Indonesia dengan tampilan tenang dan elegan.">
+    <meta name="twitter:title" content="AryaBook · Baca Online Elegan">
+    <meta name="twitter:description" content="AryaBook · Baca buku online berbahasa Indonesia dengan tampilan tenang dan elegan.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Pustaka Purnama · Baca Online Elegan</title>
+    <title>AryaBook · Baca Online Elegan</title>
     <!-- Font & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -400,7 +400,7 @@
     <header class="main-header">
         <div class="logo-area">
             <i class="fas fa-feather-alt logo-icon"></i>
-            <span class="logo-text">Pustaka Purnama</span>
+            <span class="logo-text">AryaBook</span>
             <span class="logo-sub">BACA</span>
         </div>
         <div class="nav-links">
@@ -665,7 +665,7 @@
 
     <!-- footer -->
     <footer class="main-footer">
-        <div>© 2025 Pustaka Purnama · Baca dengan rasa</div>
+        <div>© 2025 AryaBook · Baca dengan rasa</div>
         <div class="footer-links">
             <a href="#">Privasi</a>
             <a href="#">Bantuan</a>
@@ -790,7 +790,12 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   
   readButton.addEventListener('click', () => {
-    if (!currentBook || !canAccessBook(currentBook) || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
+    if (!currentBook) return;
+    if (!canAccessBook(currentBook)) {
+      window.PustakaPurnama.openMembershipModal(currentBook);
+      return;
+    }
+    if (!window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
     window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
   });
 

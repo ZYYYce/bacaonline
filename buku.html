@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Detail buku di Pustaka Purnama · Baca buku online dengan tampilan tenang dan elegan.">
+    <meta name="description" content="Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.">
     <meta property="og:type" content="book">
     <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="Pustaka Purnama">
-    <meta property="og:title" content="Detail Buku · Pustaka Purnama">
-    <meta property="og:description" content="Detail buku di Pustaka Purnama · Baca buku online dengan tampilan tenang dan elegan.">
+    <meta property="og:site_name" content="AryaBook">
+    <meta property="og:title" content="Detail Buku · AryaBook">
+    <meta property="og:description" content="Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Detail Buku · Pustaka Purnama">
-    <meta name="twitter:description" content="Detail buku di Pustaka Purnama · Baca buku online dengan tampilan tenang dan elegan.">
+    <meta name="twitter:title" content="Detail Buku · AryaBook">
+    <meta name="twitter:description" content="Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Detail Buku · Pustaka Purnama</title>
+    <title>Detail Buku · AryaBook</title>
     <!-- Font & Icons (konsisten dengan halaman lain) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -778,7 +778,7 @@
     <header class="main-header">
         <div class="logo-area">
             <i class="fas fa-feather-alt logo-icon" aria-hidden="true"></i>
-            <span class="logo-text">Pustaka Purnama</span>
+            <span class="logo-text">AryaBook</span>
             <span class="logo-sub">JELAJAH</span>
         </div>
         <nav class="nav-links" aria-label="Navigasi utama">
@@ -798,13 +798,13 @@
     <main id="bookMain"></main>
 
     <footer class="main-footer">
-        <div>© 2025 Pustaka Purnama · Baca dengan rasa</div>
+        <div>© 2025 AryaBook · Baca dengan rasa</div>
         <div class="footer-links">
             <a href="#">Privasi</a>
             <a href="#">Bantuan</a>
             <a href="#">Kontak</a>
-            <a href="#" aria-label="Instagram Pustaka Purnama"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-            <a href="#" aria-label="Twitter Pustaka Purnama"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Instagram AryaBook"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Twitter AryaBook"><i class="fab fa-twitter" aria-hidden="true"></i></a>
         </div>
     </footer>
 </div>
@@ -936,7 +936,7 @@ function updateMetaDescription(text) {
     if (!metaDesc) return;
     const clean = String(text || '').trim();
     if (!clean) {
-        metaDesc.setAttribute('content', 'Detail buku di Pustaka Purnama · Baca buku online dengan tampilan tenang dan elegan.');
+        metaDesc.setAttribute('content', 'Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.');
         return;
     }
     const truncated = clean.length > 150 ? clean.slice(0, 147).trimEnd() + '...' : clean;
@@ -944,8 +944,8 @@ function updateMetaDescription(text) {
 }
 
 function renderNotFound(main) {
-    document.title = 'Buku Tidak Ditemukan · Pustaka Purnama';
-    updateMetaDescription('Buku yang kamu cari tidak ditemukan di Pustaka Purnama.');
+    document.title = 'Buku Tidak Ditemukan · AryaBook';
+    updateMetaDescription('Buku yang kamu cari tidak ditemukan di AryaBook.');
 
     const box = document.createElement('section');
     box.className = 'not-found-box';
@@ -998,8 +998,8 @@ function renderNotFound(main) {
 }
 
 function renderBookDetail(main, book) {
-    document.title = book.title + ' · Pustaka Purnama';
-    updateMetaDescription(book.synopsis || ('Baca ' + book.title + ' oleh ' + book.author + ' di Pustaka Purnama.'));
+    document.title = book.title + ' · AryaBook';
+    updateMetaDescription(book.synopsis || ('Baca ' + book.title + ' oleh ' + book.author + ' di AryaBook.'));
 
     // 1. Breadcrumb
     const breadcrumb = document.createElement('nav');
@@ -1101,7 +1101,11 @@ function renderBookDetail(main, book) {
     readButton.className = 'btn-read';
     collectionHelpers.syncReadButton(readButton, book.id, 'Mulai Baca', book);
     readButton.addEventListener('click', function () {
-        if (isMemberBlocked || !collectionHelpers.hasReadableChapters(book.id)) return;
+        if (isMemberBlocked) {
+            collectionHelpers.openMembershipModal(book);
+            return;
+        }
+        if (!collectionHelpers.hasReadableChapters(book.id)) return;
         window.location.href = 'reader.html?id=' + encodeURIComponent(book.id);
     });
 

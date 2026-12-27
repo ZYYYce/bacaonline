@@ -1,4 +1,4 @@
-// Skrip bersama Pustaka Purnama (halaman publik)
+// Skrip bersama AryaBook (halaman publik)
 (function () {
     const SESSION_STORAGE_KEY = 'pp_session';
     const COLLECTION_STORAGE_KEY = 'pustakaPurnamaKoleksi';
@@ -66,7 +66,14 @@
 
         const isMemberBlocked = Boolean(book && !canAccessBook(book));
         const isReadable = !isMemberBlocked && hasReadableChapters(bookId);
-        button.disabled = !isReadable;
+        // Biarkan tombol buku anggota tetap bisa diklik agar membuka modal Arya Plus.
+        button.disabled = !isMemberBlocked && !isReadable;
+        button.classList.toggle('is-member-locked', isMemberBlocked);
+        if (isMemberBlocked) {
+            button.dataset.memberBlocked = 'true';
+        } else {
+            delete button.dataset.memberBlocked;
+        }
 
         const icon = document.createElement('i');
         icon.className = isMemberBlocked ? 'fas fa-lock' : 'fas fa-book-reader';
@@ -79,6 +86,98 @@
             document.createTextNode(' ' + label)
         );
         return isReadable;
+    }
+
+    let membershipDialog = null;
+    let membershipOpener = null;
+
+    function ensureMembershipModal() {
+        if (membershipDialog) return membershipDialog;
+
+        const dialog = document.createElement('dialog');
+        dialog.id = 'membershipModal';
+        dialog.className = 'membership-modal';
+        dialog.setAttribute('aria-labelledby', 'membershipModalTitle');
+        dialog.setAttribute('aria-describedby', 'membershipModalDesc');
+
+        const inner = document.createElement('div');
+        inner.className = 'membership-modal-inner';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'membership-modal-close';
+        closeBtn.setAttribute('aria-label', 'Tutup penawaran keanggotaan');
+        closeBtn.textContent = '\u00d7';
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'membership-modal-icon';
+        const lockIcon = document.createElement('i');
+        lockIcon.className = 'fas fa-lock';
+        lockIcon.setAttribute('aria-hidden', 'true');
+        iconWrap.appendChild(lockIcon);
+
+        const heading = document.createElement('h2');
+        heading.id = 'membershipModalTitle';
+        heading.textContent = 'Khusus Anggota';
+
+        const desc = document.createElement('p');
+        desc.id = 'membershipModalDesc';
+        desc.className = 'membership-modal-desc';
+
+        const actions = document.createElement('div');
+        actions.className = 'membership-modal-actions';
+
+        const planLink = document.createElement('a');
+        planLink.href = 'bisnis.html';
+        planLink.className = 'membership-modal-primary';
+        planLink.textContent = 'Lihat Arya Plus';
+
+        const dismissBtn = document.createElement('button');
+        dismissBtn.type = 'button';
+        dismissBtn.className = 'membership-modal-secondary';
+
+        actions.append(planLink, dismissBtn);
+
+        const note = document.createElement('p');
+        note.className = 'membership-modal-note';
+        note.textContent = 'Kamu tetap bisa menjelajahi katalog dan membaca buku berlabel gratis tanpa berlangganan.';
+
+        inner.append(closeBtn, iconWrap, heading, desc, actions, note);
+        dialog.appendChild(inner);
+        document.body.appendChild(dialog);
+
+        closeBtn.addEventListener('click', function () { dialog.close(); });
+        dismissBtn.addEventListener('click', function () { dialog.close(); });
+        dialog.addEventListener('click', function (event) {
+            if (event.target === dialog) dialog.close();
+        });
+        dialog.addEventListener('close', function () {
+            if (membershipOpener && membershipOpener.isConnected) {
+                membershipOpener.focus();
+            }
+            membershipOpener = null;
+        });
+
+        membershipDialog = dialog;
+        return dialog;
+    }
+
+    function openMembershipModal(book) {
+        const dialog = ensureMembershipModal();
+        const desc = dialog.querySelector('#membershipModalDesc');
+        const dismissBtn = dialog.querySelector('.membership-modal-secondary');
+        const title = book && typeof book.title === 'string' && book.title.trim()
+            ? book.title.trim()
+            : 'Buku ini';
+
+        desc.textContent = title === 'Buku ini'
+            ? 'Buku ini tersedia untuk anggota Arya Plus.'
+            : 'Buku "' + title + '" tersedia untuk anggota Arya Plus.';
+        dismissBtn.textContent = isLoggedIn() ? 'Tutup' : 'Lanjut sebagai Guest';
+
+        membershipOpener = document.activeElement;
+        dialog.showModal();
+        dialog.querySelector('.membership-modal-primary').focus();
     }
 
     function getBookId(item) {
@@ -232,6 +331,7 @@
         createBookSlug: createBookSlug,
         hasReadableChapters: hasReadableChapters,
         syncReadButton: syncReadButton,
+        openMembershipModal: openMembershipModal,
         readStoredCollection: readStoredCollection,
         isBookSaved: isBookSaved,
         toggleCollection: toggleCollection,

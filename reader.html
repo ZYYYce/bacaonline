@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Pembaca Pustaka Purnama · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
+    <meta name="description" content="Pembaca AryaBook · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="Pustaka Purnama">
-    <meta property="og:title" content="Membaca · Pustaka Purnama">
-    <meta property="og:description" content="Pembaca Pustaka Purnama · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
+    <meta property="og:site_name" content="AryaBook">
+    <meta property="og:title" content="Membaca · AryaBook">
+    <meta property="og:description" content="Pembaca AryaBook · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Membaca · Pustaka Purnama">
-    <meta name="twitter:description" content="Pembaca Pustaka Purnama · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
+    <meta name="twitter:title" content="Membaca · AryaBook">
+    <meta name="twitter:description" content="Pembaca AryaBook · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Membaca · Pustaka Purnama</title>
+    <title>Membaca · AryaBook</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -721,7 +721,7 @@
         </nav>
     </main>
 
-    <footer class="reader-footer">Pustaka Purnama · Teks contoh untuk prototipe pembaca</footer>
+    <footer class="reader-footer">AryaBook · Teks contoh untuk prototipe pembaca</footer>
 
     <dialog class="panel" id="settingsDialog" aria-labelledby="settingsHeading">
         <div class="panel-heading">
@@ -843,7 +843,7 @@
 
             const currentBook = resolveBookContext(readingBookId);
             if (!currentBook) {
-                document.title = 'Buku Tidak Ditemukan · Pustaka Purnama';
+                document.title = 'Buku Tidak Ditemukan · AryaBook';
                 document.getElementById('bookName').textContent = 'Buku tidak ditemukan';
                 document.getElementById('toolbarChapter').hidden = true;
                 document.querySelector('.toolbar-actions').hidden = true;
@@ -870,7 +870,7 @@
                     : (currentBook.hasDetailPage
                         ? 'buku.html?id=' + encodeURIComponent(currentBook.id)
                         : 'jelajah.html');
-                document.title = currentBook.title + ' · Pustaka Purnama';
+                document.title = currentBook.title + ' · AryaBook';
                 document.getElementById('bookName').textContent = currentBook.title + ' · ' + currentBook.author;
                 document.getElementById('toolbarChapter').hidden = true;
                 document.querySelector('.toolbar-actions').hidden = true;
@@ -884,7 +884,7 @@
                     ? 'Khusus anggota'
                     : 'Isi bab belum tersedia';
                 document.getElementById('unavailableMessage').textContent = isMemberBlocked
-                    ? 'Buku "' + currentBook.title + '" hanya dapat dibaca oleh anggota Pustaka Purnama.'
+                    ? 'Buku "' + currentBook.title + '" hanya dapat dibaca oleh anggota AryaBook.'
                     : 'Isi bab untuk "' + currentBook.title + '" belum tersedia. Kamu dapat kembali ke detail buku.';
                 document.getElementById('returnToFirst').hidden = true;
                 document.getElementById('sampleChapterLink').hidden = true;
@@ -898,8 +898,8 @@
                 unavailableBackLink.hidden = false;
                 document.getElementById('backLink').href = detailHref;
                 document.querySelector('.reader-footer').textContent = isMemberBlocked
-                    ? 'Pustaka Purnama · Khusus anggota'
-                    : 'Pustaka Purnama · Isi bab belum tersedia';
+                    ? 'AryaBook · Khusus anggota'
+                    : 'AryaBook · Isi bab belum tersedia';
                 return;
             }
             const chapters = sampleChapters;

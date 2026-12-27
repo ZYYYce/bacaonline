@@ -4,4 +4,4 @@ Allow: /
 Disallow: /admin/
 
 # Ganti domain placeholder saat deploy.
-Sitemap: https://pustakapurnama.example/sitemap.xml
+Sitemap: https://aryabook.example/sitemap.xml

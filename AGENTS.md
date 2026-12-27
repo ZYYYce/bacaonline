@@ -4,7 +4,7 @@ Panduan untuk AI coding agent (Claude Code, Codex, Cursor, dll.) yang bekerja di
 
 ## Ringkasan proyek
 
-**Pustaka Purnama** (repo: `bacaonline`) adalah situs baca buku online berbahasa Indonesia dengan tampilan yang tenang dan elegan (nuansa kertas krem, tipografi serif).
+**AryaBook** (repo: `bacaonline`) adalah situs baca buku online berbahasa Indonesia dengan tampilan yang tenang dan elegan (nuansa kertas krem, tipografi serif).
 
 Status saat ini: **prototipe front-end statis** yang disiapkan untuk migrasi ke PHP native (lihat *Arah pengembangan*). Tidak ada backend, database, build step, maupun package manager. Data buku ditulis langsung di HTML atau JavaScript. Sebagian alur sudah berfungsi: pencarian beranda membuka Jelajah dan memfilter seluruh katalog, kartu kategori mengarah ke Jelajah dengan filter genre, filter dan urutan Jelajah bekerja, tombol modal dapat menambah/menghapus koleksi, dan status masuk/koleksi memakai **simulasi browser** — lihat bagian *Alur akun*. `reader.html` hanya memiliki satu bab contoh dengan ID `contoh-buku`. Sampai isi bab katalog tersedia, aksi baca untuk buku katalog dinonaktifkan dan halaman reader menampilkan keterangan bahwa bab belum tersedia. Progres hanya disimpan untuk bab yang benar-benar dapat dibaca.
 
@@ -77,7 +77,7 @@ HTML header, navigasi, dan footer masih diduplikasi manual di halaman-halaman te
 Link nav (`Beranda`, `Jelajah`, `Koleksi`, `Bisnis`, `Tentang`) ditulis ulang di tiap halaman. Halaman aktif ditandai dengan `class="active"` pada link-nya. Saat menambah atau mengganti nama halaman, perbarui nav dan footer di semua file, dan pastikan `active` hanya ada di halaman yang sesuai.
 
 ### 2b. Judul halaman
-Format `<title>`: `Nama Halaman · Pustaka Purnama` (contoh: `Jelajah · Pustaka Purnama`). Beranda memakai `Pustaka Purnama · Baca Online Elegan`.
+Format `<title>`: `Nama Halaman · AryaBook` (contoh: `Jelajah · AryaBook`). Beranda memakai `AryaBook · Baca Online Elegan`.
 
 ### 3. Modal detail buku (index, jelajah, koleksi)
 Data buku disimpan sebagai atribut `data-*` pada elemen sampul, dan satu modal `#bookModal` per halaman diisi lewat JavaScript saat sampul diklik.
@@ -197,7 +197,7 @@ Sebelum deploy:
 - Saat migrasi ke PHP native, pisahkan berkas *partial* tampilan (`include`), validasi + CSRF + sesi, serta kueri database (*prepared statement*).
 
 **Anti AI Slop**
-- **Estetika UI**: Jangan mengubah identitas tenang Pustaka Purnama menjadi tampilan generik ala template SaaS (gradien mencolok, bayangan tebal, *glow* neon, *glassmorphism* berlebihan, atau animasi memantul). Tetap gunakan palet krem/cokelat (`#faf9f6`, `#7a5d4a`, `#b7a089`) dan tipografi yang sudah ditetapkan.
+- **Estetika UI**: Jangan mengubah identitas tenang AryaBook menjadi tampilan generik ala template SaaS (gradien mencolok, bayangan tebal, *glow* neon, *glassmorphism* berlebihan, atau animasi memantul). Tetap gunakan palet krem/cokelat (`#faf9f6`, `#7a5d4a`, `#b7a089`) dan tipografi yang sudah ditetapkan.
 - **Teks antarmuka**: Tulis salinan berbahasa Indonesia yang wajar, ringkas, dan jelas. Hindari kalimat pemasaran bertele-tele, klise superlatif, atau mencampur istilah Inggris tanpa alasan.
 - **Kode & komentar**: Hindari abstraksi prematur, *boilerplate* kosong, komentar normatif yang tidak menambah informasi, atau perubahan di luar cakupan tugas.
 

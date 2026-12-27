@@ -1,4 +1,4 @@
-# Pustaka Purnama
+# AryaBook
 
 Situs baca buku online berbahasa Indonesia dengan tampilan bernuansa kertas dan tipografi serif.
 
